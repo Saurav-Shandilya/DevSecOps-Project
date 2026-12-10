@@ -18,7 +18,7 @@ from .scanning import api as scanning
 from .schemas import Health
 from .security import cache
 
-SCHEMA_VERSION = "20261210_08"
+SCHEMA_VERSION = "20261210_09"
 logger = logging.getLogger(__name__)
 app = FastAPI(title="DevSecOps Control Plane", version="0.1.0", docs_url=None, redoc_url=None,
               openapi_url="/api/v1/openapi.json")

@@ -6,6 +6,7 @@ from sqlalchemy import create_engine, pool
 from devsecops.agents import models as ai_models  # noqa: F401
 from devsecops.models import Base
 from devsecops.pipelines import models as pipeline_models  # noqa: F401
+from devsecops.remediation import models as remediation_models  # noqa: F401
 from devsecops.repositories import models as repository_models  # noqa: F401
 from devsecops.scanning import models as scan_models  # noqa: F401
 

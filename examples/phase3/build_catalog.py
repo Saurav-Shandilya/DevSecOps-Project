@@ -10,6 +10,9 @@ from pathlib import Path
 
 EXAMPLES = Path(__file__).resolve().parent
 DEFINITIONS = {
+    **{f"remediation-{key}": (f"remediation-{key}", f"Remediation · {label}", {
+        "node": ["npm run build", "node --test"],
+    }) for key, label in (("build", "Build manifest"), ("test", "Application test"), ("docker", "Dockerfile"))},
     "security": ("security", "Synthetic security coverage", {
         "python": ["python -m compileall -q .", "python -m unittest -v"],
         "node": ["npm run build", "node --test"],
@@ -37,8 +40,10 @@ def run(repo: Path, *args: str) -> bytes:
     return subprocess.check_output(["git", "-C", str(repo), *args], env={**os.environ, **fixed})
 
 
-def main(destination: Path):
+def main(destination: Path, seeds: Path | None = None):
     destination.mkdir(parents=True, exist_ok=True)
+    if seeds:
+        seeds.mkdir(parents=True, exist_ok=True)
     catalog = {}
     for key, (source, label, commands) in DEFINITIONS.items():
         with tempfile.TemporaryDirectory(prefix="devsecops-fixture-") as temporary:
@@ -56,6 +61,8 @@ def main(destination: Path):
             run(repo, "add", ".")
             run(repo, "commit", "-qm", "Phase 3 synthetic example")
             sha = run(repo, "rev-parse", "HEAD").decode().strip()
+            if seeds and key.startswith("remediation-"):
+                run(repo, "clone", "--quiet", "--bare", "--no-local", str(repo), str(seeds / f"{key}.git"))
             data = run(repo, "archive", "--format=tar.gz", "--prefix=snapshot/", sha)
             (destination / f"{key}.tgz").write_bytes(data)
             catalog[key] = {"sha": sha, "sha256": hashlib.sha256(data).hexdigest(), "label": label,
@@ -67,4 +74,6 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("destination", type=Path)
-    main(parser.parse_args().destination)
+    parser.add_argument("--seeds", type=Path)
+    args = parser.parse_args()
+    main(args.destination, args.seeds)
