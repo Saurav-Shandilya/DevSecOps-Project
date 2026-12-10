@@ -1,0 +1,22 @@
+FROM ghcr.io/gitleaks/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 AS gitleaks
+FROM aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08 AS trivy
+FROM hadolint/hadolint:v2.14.0 AS hadolint
+FROM anchore/syft:v1.54.1 AS syft
+FROM anchore/grype:v0.121.3 AS grype
+FROM securego/gosec:2.22.11 AS gosec
+FROM golang:1.24-bookworm AS golang
+
+FROM python:3.12-slim-bookworm
+RUN pip install --no-cache-dir --timeout 35 --retries 5 bandit==1.9.2 semgrep==1.145.0
+COPY --from=gitleaks /usr/bin/gitleaks /usr/local/bin/gitleaks
+COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
+COPY --from=hadolint /bin/hadolint /usr/local/bin/hadolint
+COPY --from=syft /syft /usr/local/bin/syft
+COPY --from=grype /grype /usr/local/bin/grype
+COPY --from=gosec /bin/gosec /usr/local/bin/gosec
+COPY --from=golang /usr/local/go /usr/local/go
+ENV PATH="/usr/local/go/bin:${PATH}"
+COPY services/worker/rules/ /opt/devsecops/rules/
+RUN pip install --no-cache-dir --timeout 35 --retries 5 pydantic==2.12.5 && printf "%s\n" 2.22.11 > /opt/devsecops/gosec-version
+RUN install -d -m 0700 -o 65532 -g 65532 /scanner-cache
+USER 65532:65532

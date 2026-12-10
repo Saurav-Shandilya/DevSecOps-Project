@@ -1,0 +1,27 @@
+.security-surface { margin-top: 16px; min-width: 0; }
+.security-metrics .metric { text-align: start; background: var(--surface); }
+.security-metrics .metric:hover { background: var(--subtle); }
+.security-metrics .metric span, .security-pill { text-transform: capitalize; }
+.security-row { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(95px, .5fr) minmax(0, 1fr) auto;
+  align-items: center; gap: 13px; padding: 12px 16px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.security-row:last-child { border-bottom: 0; }
+.security-row small, .security-observation small { display: block; color: var(--muted); }
+.security-pill { display: inline-flex; width: fit-content; border-radius: 5px; padding: 3px 8px;
+  font-size: 11px; color: var(--foreground); font-weight: 600; background: var(--subtle); }
+.security-pill[data-level=critical], .security-pill[data-level=high], .security-pill[data-level=failed] { background: #dc262623; }
+.security-pill[data-level=critical]:before, .security-pill[data-level=high]:before { background: #dc2626; }
+.security-pill[data-level=medium], .security-pill[data-level=incomplete] { background: #d977062b; }
+.security-pill[data-level=completed], .security-pill[data-level=low] { background: #16a34a24; }
+.security-detail-body { display: grid; gap: 12px; overflow-wrap: anywhere; }
+.security-detail-body dl { display: grid; grid-template-columns: minmax(115px, .25fr) minmax(0, 1fr); gap: 9px; margin: 0; }
+.security-detail-body dt { color: var(--muted); }
+.security-detail-body dd { margin: 0; }
+.security-observation { border-bottom: 1px solid var(--border); padding: 7px 0; }
+.security-records .button { justify-self: end; }
+@media(max-width: 680px) { .security-row { grid-template-columns: minmax(0, 1fr) minmax(70px, auto); gap: 8px 12px; } }
+
+.security-policy-controls { display: grid; gap: 12px; }
+.security-policy-controls select { display: block; max-width: 280px; }
+.security-scanner-checks { display: flex; flex-wrap: wrap; gap: 9px 18px; }
+.security-policy-controls .checkbox-field { display: flex; align-items: center; gap: 8px; }
+.security-policy-controls .checkbox-field input { width: auto; }

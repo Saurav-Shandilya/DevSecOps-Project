@@ -1,0 +1,102 @@
+:root {
+  --pipeline-grid: #c9d4e3;
+  --pipeline-edge: #9aaec8;
+  --pipeline-terminal: #0f172a;
+  --pipeline-terminal-text: #dbe7f6;
+}
+:root.dark {
+  --pipeline-grid: #334155;
+  --pipeline-edge: #536a88;
+}
+.pipeline-heading-actions, .pipeline-toolbar, .pipeline-filters, .pipeline-breadcrumb-line, .graph-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.pipeline-toolbar { padding: 12px 16px; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.pipeline-toolbar input, .pipeline-toolbar select, .pipeline-filters input, .pipeline-filters select { width: auto; max-width: 100%; }
+.pipeline-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(235px, 290px); gap: 16px; }
+.pipeline-stack { display: grid; gap: 16px; min-width: 0; }
+.pipeline-stack > * { min-width: 0; }
+.pipeline-canvas { position: relative; height: 440px; overflow: hidden; background: var(--background); }
+.pipeline-expanded { position: fixed; inset: 0; height: auto; z-index: 40; }
+.pipeline-canvas .react-flow { --xy-background-color: transparent; --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--subtle); --xy-controls-button-color: var(--foreground);
+  --xy-minimap-background-color: var(--surface); --xy-edge-stroke: var(--pipeline-edge); }
+.pipeline-canvas .react-flow__node-pipeline { width: 230px; }
+.pipeline-node { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; color: var(--foreground); }
+.pipeline-node[data-active] { border-color: #2563eb; box-shadow: 0 0 0 2px #2563eb30; }
+.pipeline-node[data-status=running] { border-color: #2563eb; }
+.pipeline-node[data-status=succeeded] { border-color: #16a34a; }
+.pipeline-node[data-status=failed], .pipeline-node[data-status=timed_out] { border-color: #dc2626; }
+.pipeline-node-heading { display: flex; align-items: center; gap: 8px; }
+.pipeline-node-heading strong, .pipeline-node-heading small { display: block; }
+.pipeline-node-heading strong { font-size: 13px; }
+.pipeline-node small, .pipeline-node p { font-size: 10px; color: var(--muted); }
+.pipeline-node p { margin: 8px 0; min-height: 1.4em; }
+.pipeline-node footer { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.node-icon { color: #2563eb; display: grid; place-items: center; padding: 5px; border-radius: 5px; background: #2563eb14; }
+.pipeline-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; white-space: nowrap; padding: 2px 7px; border-radius: 4px; background: #64748b18; color: var(--foreground); }
+.pipeline-status i { width: 6px; height: 6px; border-radius: 50%; background: #64748b; }
+.pipeline-status[data-status=running], .pipeline-status[data-status=preparing] { background: #2563eb20; }
+.pipeline-status[data-status=running] i, .pipeline-status[data-status=preparing] i { background: #2563eb; }
+.pipeline-status[data-status=succeeded] { background: #16a34a21; }
+.pipeline-status[data-status=succeeded] i { background: #16a34a; }
+.pipeline-status[data-status=failed], .pipeline-status[data-status=timed_out] { background: #dc262621; }
+.pipeline-status[data-status=failed] i, .pipeline-status[data-status=timed_out] i { background: #dc2626; }
+.pipeline-status[data-status=blocked], .pipeline-status[data-status=waiting_for_approval] { background: #d9770623; }
+.pipeline-status[data-status=blocked] i, .pipeline-status[data-status=waiting_for_approval] i { background: #d97706; }
+.graph-controls button { border: 1px solid var(--border); background: var(--surface); color: var(--foreground); padding: 5px 8px; border-radius: 4px; font-size: 12px; }
+.pipeline-node-detail { padding: 14px; }
+.pipeline-node-detail label { display: grid; gap: 4px; font-size: 12px; }
+.pipeline-node-detail .checkbox-field { display: flex; align-items: center; gap: 7px; }
+.pipeline-node-detail input[type=checkbox], .pipeline-policy input[type=checkbox] { width: auto; }
+.pipeline-node-detail form, .pipeline-policy { display: grid; gap: 10px; }
+.pipeline-node-detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pipeline-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding: 7px 12px; }
+.pipeline-tabs button { border: 0; padding: 7px 9px; background: transparent; color: var(--muted); border-radius: 4px; font-size: 13px; }
+.pipeline-tabs button[aria-selected=true] { background: #2563eb17; color: var(--foreground); }
+.pipeline-tab-content { padding: 14px 16px; }
+.pipeline-terminal { background: var(--pipeline-terminal); color: var(--pipeline-terminal-text); padding: 14px; height: 330px; overflow: auto; border-radius: 6px; font: 12px/1.6 "JetBrains Mono Variable", monospace; }
+.pipeline-terminal[data-expanded=true] { height: min(68vh, 740px); }
+.pipeline-terminal p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pipeline-terminal time { color: #9db7d8; margin-right: 8px; }
+.pipeline-terminal [data-level=error] { color: #fda4af; }
+.pipeline-list-row { display: grid; grid-template-columns: minmax(130px, 1.45fr) minmax(105px, 1fr) minmax(95px, .65fr) auto; gap: 12px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--border); }
+.pipeline-list-row:last-child { border-bottom: 0; }
+.pipeline-list-row small, .pipeline-list-row code { display: block; overflow-wrap: anywhere; }
+.pipeline-list-row > span:last-child { color: var(--muted); white-space: nowrap; }
+.pipeline-run-meta { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: -4px 0 14px; color: var(--muted); font-size: 13px; }
+.pipeline-stages-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,200px),1fr)); gap: 8px; }
+.pipeline-stages-list button { text-align: left; padding: 7px 9px; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; }
+.pipeline-stages-list button[aria-pressed=true] { border-color: #2563eb; }
+.pipeline-stages-list small { display: block; color: var(--muted); }
+.pipeline-description { color: var(--muted); }
+.pipeline-metrics .metric strong { font-size: 23px; }
+.pipeline-chart { min-width: 0; height: 215px; padding: 12px 10px; }
+.pipeline-review-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,198px),1fr)); gap: 12px; }
+.pipeline-review-grid > div { border: 1px solid var(--border); border-radius: 5px; padding: 11px; min-width: 0; overflow-wrap: anywhere; }
+.pipeline-review-grid small { display: block; color: var(--muted); }
+.pipeline-readout { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; }
+.pipeline-fixtures { margin-top: 14px; padding: 13px 15px; }
+.pipeline-fixtures summary { cursor: pointer; font-weight: 600; }
+.pipeline-fixtures .pipeline-filters { margin-top: 10px; }
+.pipeline-pending { padding: 12px 14px; background: #d9770610; border-left: 2px solid #d97706; }
+@media(max-width: 1050px) { .pipeline-grid { grid-template-columns: minmax(0,1fr); } }
+@media(max-width: 650px) {
+  .pipeline-canvas { height: 360px; }
+  .pipeline-expanded { height: auto; }
+  .pipeline-canvas .react-flow__minimap { display: none; }
+  .pipeline-list-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .pipeline-list-row > div:nth-child(2) { grid-row: 2; }
+  .pipeline-list-row > span:last-child { white-space: normal; }
+}
+
+.pipeline-builder-layout { grid-template-columns: minmax(0, 1fr); }
+.pipeline-builder-layout .pipeline-node-detail fieldset { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
+.pipeline-builder-layout .pipeline-node-detail .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.pipeline-builder-layout .pipeline-node-detail .checkbox-field { min-height: 45px; }
+.pipeline-node-detail h3 { font-size: 15px; }
+.pipeline-details-title { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+.pipeline-review-grid li { list-style: none; padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px; }
+.pipeline-breadcrumb-line .lucide, .pipeline-run-meta .lucide, .pipeline-pending .lucide { display: inline-block; vertical-align: text-bottom; }
+@media(max-width: 650px) { .pipeline-builder-layout .pipeline-node-detail fieldset { grid-template-columns: minmax(0,1fr); } }
+@media(prefers-reduced-motion: reduce) { .pipeline-canvas .react-flow__edge.animated path { animation: none; } }

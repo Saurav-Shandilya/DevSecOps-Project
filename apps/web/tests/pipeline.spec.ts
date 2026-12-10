@@ -1,0 +1,131 @@
+import { randomBytes, randomUUID } from 'node:crypto'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+const output = process.env.DEVSECOPS_PHASE3_SCREENSHOTS
+async function capture(page: Page, name: string) {
+  if (!output) return
+  await mkdir(output, { recursive: true })
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    window.scrollTo(0, 0)
+  })
+  await page.screenshot({ path: resolve(output, name + '.png'), fullPage: true, animations: 'disabled' })
+}
+
+async function prepare(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  await page.getByLabel('Full name').fill('Jamie Alvarez')
+  await page.getByLabel('Email address').fill(`phase3-${randomUUID()}@example.com`)
+  await page.getByLabel('Password', { exact: true }).fill(randomBytes(24).toString('base64url'))
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Workspace name').fill('Release Engineering')
+  await page.getByRole('button', { name: 'Create workspace' }).click()
+  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible()
+}
+
+async function importExample(page: Page, fixture: string) {
+  await page.getByRole('link', { name: 'Import & deploy' }).click()
+  const example = page.getByText('Try a synthetic repository')
+  await example.click()
+  await page.getByLabel('Demonstration repository').selectOption(fixture)
+  await page.getByRole('button', { name: 'Import example' }).click()
+  await page.getByRole('button', { name: 'Analyze repository' }).click()
+  await page.getByRole('button', { name: 'Review build settings' }).click()
+  await page.getByRole('button', { name: 'Save and continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Variables', exact: true })).toBeVisible()
+  await page.getByLabel('Environment', { exact: true }).selectOption('testing')
+  await page.getByRole('button', { name: 'Skip variables and save' }).click()
+  await expect(page.getByRole('heading', { name: 'Pipeline configuration' })).toBeVisible()
+}
+
+async function start(page: Page, captureReview = false) {
+  await page.getByRole('button', { name: 'Validate and save' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Pipeline version 1 saved.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Review execution policy' }).click()
+  await expect(page.getByRole('heading', { name: 'Execution policy' })).toBeVisible()
+  await page.getByRole('button', { name: 'Review and start', exact: true }).last().click()
+  await page.getByRole('checkbox', { name: 'This environment does not require variables' }).check()
+  if (captureReview) await capture(page, 'review-and-start')
+  await page.getByRole('button', { name: 'Start DevSecOps Pipeline' }).click()
+  await expect(page.getByRole('heading', { name: 'Execution graph' })).toBeVisible()
+}
+
+test('real fixture execution, YAML editor, artifacts, mobile and persistent dark mode', async ({ page, context }) => {
+  test.skip(process.env.DEVSECOPS_LIVE_WORKER !== '1', 'Run the local fixture worker first.')
+  test.setTimeout(95_000)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await prepare(page)
+  await importExample(page, 'node')
+  await expect(page.locator('.react-flow__node')).toHaveCount(8)
+  await page.getByRole('button', { name: 'Generate YAML' }).click()
+  await page.getByRole('button', { name: 'Validate YAML' }).click()
+  await expect(page.getByText('YAML validated against the pipeline.')).toBeVisible()
+  await expect(page.locator('.monaco-editor')).toBeVisible()
+  await capture(page, 'pipeline-builder-desktop')
+  await start(page, true)
+  await page.getByRole('tab', { name: 'Logs', exact: true }).click()
+  await expect(page.getByLabel('Execution logs')).toContainText('Wrote dist/index.html', { timeout: 40_000 })
+  await expect(page.locator('.pipeline-run-meta')).toContainText('Succeeded', { timeout: 30_000 })
+  await expect(page.locator('.react-flow__node').first()).toBeInViewport()
+  await capture(page, 'execution-logs-desktop')
+  await context.setOffline(true)
+  await expect(page.locator('.pipeline-run-meta')).toContainText('reconnecting', { timeout: 12_000 })
+  await context.setOffline(false)
+  await expect(page.locator('.pipeline-run-meta')).toContainText('Stream live', { timeout: 15_000 })
+  await expect(page.getByLabel('Execution logs')).toContainText('Wrote dist/index.html')
+  await page.getByRole('tab', { name: 'Test results' }).click()
+  await expect(page.getByText('1 passed', { exact: true })).toBeVisible()
+  await page.getByRole('tab', { name: 'Artifacts' }).click()
+  await expect(page.getByText('build-output.tar.gz')).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download' }).first().click()
+  expect(await (await download).failure()).toBeNull()
+  await capture(page, 'execution-artifacts-desktop')
+  await page.setViewportSize({ width: 768, height: 900 })
+  await capture(page, 'execution-artifacts-tablet')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: /fit view/i }).click()
+  await expect(page.locator('.react-flow__node').first()).toBeInViewport()
+  await capture(page, 'execution-artifacts-mobile')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: /dark/i }).first().click()
+  await expect(page.locator('html')).toHaveClass('dark')
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass('dark')
+  await expect(page.getByRole('heading', { name: 'Execution graph' })).toBeVisible()
+  await page.getByRole('tab', { name: 'Artifacts' }).click()
+  await expect(page.getByText('build-output.tar.gz')).toBeVisible()
+  await capture(page, 'execution-dark')
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await expect(page.locator('html')).not.toHaveClass('dark')
+  await page.getByRole('link', { name: 'Overview', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Average execution duration' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recent pipeline activity' })).toBeVisible()
+  await capture(page, 'workspace-execution-metrics')
+  expect(errors).toEqual([])
+})
+
+test('real failed build and failed-stage retry preserve attempt history', async ({ page }) => {
+  test.skip(process.env.DEVSECOPS_LIVE_WORKER !== '1', 'Run the local fixture worker first.')
+  test.setTimeout(95_000)
+  await prepare(page)
+  await importExample(page, 'build-failure')
+  await start(page)
+  await expect(page.locator('.pipeline-run-meta')).toContainText('Failed', { timeout: 45_000 })
+  await page.getByRole('tab', { name: 'Logs', exact: true }).click()
+  await expect(page.getByLabel('Execution logs')).toContainText('Controlled fixture build error')
+  await capture(page, 'failed-execution')
+  await page.getByRole('button', { name: 'Retry failed stages' }).click()
+  await page.getByRole('tab', { name: 'Execution events' }).click()
+  const secondBuild = page.locator('.pipeline-list-row')
+    .filter({ hasText: 'Attempt 2' }).filter({ hasText: 'build-1' })
+  await expect(secondBuild).toBeVisible({ timeout: 35_000 })
+})

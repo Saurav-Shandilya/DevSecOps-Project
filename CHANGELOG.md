@@ -1,0 +1,25 @@
+# Changelog
+
+## Unreleased
+
+- Prepared the architecture, database schema, API contracts, delivery roadmap, design system, security model, pipeline model, AI design and verification strategy for planning approval.
+- Recorded light mode as the default and incorporated eight-step onboarding, write-only environment variable management and immutable configuration history.
+- Implemented the Phase 1 workspace foundation with HTTPS Compose, migrations, PostgreSQL row-level security, Redis-backed rate limits, browser sessions, project records, team access controls, and persisted light/dark preferences.
+- Added a responsive dashboard driven by real workspace data, scoped search, an eight-step onboarding preview, and planned-module routes.
+- Added backend integration, frontend component, and Playwright coverage with a CI workflow.
+- Added real public GitHub and GitLab imports, GitHub App and scoped GitLab credential enrollment, commit-pinned static detection, and signed webhook receipt with replay deduplication.
+- Implemented persistent onboarding through environment configuration, an isolated secrets broker, write-only variable versioning, and immutable snapshots.
+- Added project permissions, repository and build settings, configuration history, and a live-public-provider Playwright journey.
+
+## Phase 3
+
+- Added deterministic, versioned pipeline plans with eight logical phases and executable initialization, build, testing, and local artifact inventory.
+- Added a separate execution broker, worker enrollment and stage leases, durable job state, retry history, scoped vault redemption, genuine logs and artifacts, and SSE replay.
+- Added the interactive pipeline builder, native workflow export, execution detail and metrics, onboarding steps 5, 6 and 8, and reproducible synthetic Git repositories.
+- Preserved the delivery gates for security scanning, remote execution qualification, and production deployment.
+
+## Phase 4
+
+- Added isolated defensive scanner stages, tool metadata, and real advisory and SBOM reporting.
+- Added normalized project-scoped findings, cross-scanner observations, sanitized exports, and audited triage.
+- Added Security Center, run report views, workspace policy controls, and fail-closed packaging gates.

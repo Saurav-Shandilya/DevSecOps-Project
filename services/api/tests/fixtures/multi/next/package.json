@@ -1,0 +1,1 @@
+{"name":"fixture-next","scripts":{"build":"next build","start":"next start"},"dependencies":{"next":"^16.0.0","react":"^19.0.0"},"devDependencies":{"typescript":"^5.9.0"}}

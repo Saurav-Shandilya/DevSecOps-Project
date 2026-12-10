@@ -1,0 +1,188 @@
+name: devsecops
+x-api-build: &api-build
+  context: .
+  dockerfile: services/api/Dockerfile
+  target: runtime
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://devsecops_app:${DB_APP_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+  REDIS_URL: redis://redis:6379/0
+  PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:8443}
+  SESSION_HOURS: ${SESSION_HOURS:-12}
+  AUTH_ATTEMPTS: ${AUTH_ATTEMPTS:-12}
+  AUTH_WINDOW_SECONDS: ${AUTH_WINDOW_SECONDS:-900}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+  WEBHOOK_PUBLIC_ORIGIN: ${WEBHOOK_PUBLIC_ORIGIN:-}
+  VAULT_URL: http://vault:8100
+  SOURCE_URL: http://source:8200
+  EXECUTION_FIXTURE_CATALOG: /app/fixtures
+
+services:
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: devsecops
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./infra/scripts/setup-dev.sh}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Run ./infra/scripts/setup-dev.sh}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infra/postgres/10-runtime-role.sh:/docker-entrypoint-initdb.d/10-runtime-role.sh:ro
+    networks: [data]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, devsecops]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7.4-alpine
+    networks: [data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+  migrate:
+    build: *api-build
+    command: [python, -m, devsecops.pipelines.migrate]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/devsecops
+      EXECUTION_DB_PASSWORD: ${EXECUTION_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}
+    networks: [data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    build: *api-build
+    environment: *app-env
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [data, edge, services]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      source:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  vault:
+    build: *api-build
+    command: [uvicorn, devsecops.repositories.vault:app, --host, "0.0.0.0", --port, "8100", --no-access-log]
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      SOURCE_VAULT_TOKEN: ${SOURCE_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      EXECUTION_VAULT_TOKEN: ${EXECUTION_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:?Run ./infra/scripts/setup-dev.sh}
+    networks: [services]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8100/health', timeout=2)"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  source:
+    build: *api-build
+    command: [uvicorn, devsecops.repositories.source:app, --host, "0.0.0.0", --port, "8200", --no-access-log]
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      SOURCE_VAULT_TOKEN: ${SOURCE_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      EXECUTION_SOURCE_TOKEN: ${EXECUTION_SOURCE_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      VAULT_URL: http://vault:8100
+    networks: [services, source-egress]
+    depends_on:
+      vault:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 420m
+    pids_limit: 64
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8200/health', timeout=2)"]
+      interval: 4s
+      timeout: 3s
+      retries: 15
+  executor:
+    build: *api-build
+    command: [uvicorn, devsecops.pipelines.worker_api:app, --host, "0.0.0.0", --port, "8300", --no-access-log]
+    environment:
+      DATABASE_URL: postgresql+psycopg://devsecops_executor:${EXECUTION_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+      REDIS_URL: redis://redis:6379/0
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:8443}
+      VAULT_URL: http://vault:8100
+      SOURCE_URL: http://source:8200
+      EXECUTION_SOURCE_TOKEN: ${EXECUTION_SOURCE_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      EXECUTION_VAULT_TOKEN: ${EXECUTION_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      FIXTURE_WORKER_TOKEN: ${FIXTURE_WORKER_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      GVISOR_WORKER_TOKEN: ${GVISOR_WORKER_TOKEN:-}
+      EXECUTION_FIXTURE_CATALOG: /app/fixtures
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    networks: [data, edge, services]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      source:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:${DEV_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+    networks: [edge]
+    depends_on:
+      api:
+        condition: service_healthy
+      executor:
+        condition: service_started
+  api-test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+      target: test
+    command: [pytest, -q]
+    environment:
+      <<: *app-env
+      TEST_EXECUTOR_DATABASE_URL: postgresql+psycopg://devsecops_executor:${EXECUTION_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+    networks: [data, services]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+
+networks:
+  edge:
+  data:
+    internal: true
+  services:
+    internal: true
+  source-egress:

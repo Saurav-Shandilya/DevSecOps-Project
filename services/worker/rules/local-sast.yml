@@ -1,0 +1,31 @@
+rules:
+  - id: devsecops.python.shell-enabled
+    languages: [python]
+    message: Review the use of a shell in this subprocess call.
+    severity: WARNING
+    metadata:
+      cwe: [CWE-78]
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+  - id: devsecops.web.insecure-tls
+    languages: [javascript, typescript]
+    message: Keep peer certificate verification enabled for outbound TLS.
+    severity: ERROR
+    metadata:
+      cwe: [CWE-295]
+    pattern: '({..., rejectUnauthorized: false, ...})'
+  - id: devsecops.go.insecure-tls
+    languages: [go]
+    message: Keep TLS peer verification enabled.
+    severity: ERROR
+    metadata:
+      cwe: [CWE-295]
+    pattern: 'tls.Config{..., InsecureSkipVerify: true, ...}'
+  - id: devsecops.java.insecure-random
+    languages: [java]
+    message: Review whether this randomness is used in a security-sensitive context.
+    severity: INFO
+    metadata:
+      cwe: [CWE-338]
+    pattern: new java.util.Random(...)

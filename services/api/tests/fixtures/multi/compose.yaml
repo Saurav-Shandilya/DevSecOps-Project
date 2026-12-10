@@ -1,0 +1,6 @@
+services:
+  backend:
+    build: ./api
+    environment:
+      - DATABASE_URL=${DATABASE_URL:?Configure a connection}
+      - APP_MODE

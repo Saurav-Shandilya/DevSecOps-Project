@@ -1,0 +1,1 @@
+{"runtime":"runc","network":"none","readonly":true,"privileged":false,"user":"65532:65532","cpu_nanos":1000000000,"memory_bytes":805306368,"pids":64,"cap_drop":["ALL"],"security_opt":["no-new-privileges=true"],"host_binds":null,"tmpfs":{"/tmp":"rw,exec,nosuid,nodev,uid=65532,gid=65532,size=128m","/workspace":"rw,exec,nosuid,nodev,uid=65532,gid=65532,size=256m"}}

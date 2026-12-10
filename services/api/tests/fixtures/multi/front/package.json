@@ -1,0 +1,1 @@
+{"name":"fixture-web","packageManager":"pnpm@10.0.0","engines":{"node":">=22"},"scripts":{"build":"vite build","test":"vitest run"},"dependencies":{"react":"latest","vite":"latest"},"devDependencies":{"typescript":"latest","vitest":"latest"}}

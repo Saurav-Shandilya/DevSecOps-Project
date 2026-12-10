@@ -1,0 +1,9 @@
+title = "DevSecOps pinned secret scanner configuration"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "devsecops-synthetic-marker"
+description = "Synthetic validation marker"
+regex = '''PHASE4_DEMO_MARKER_[A-F0-9]{24}'''

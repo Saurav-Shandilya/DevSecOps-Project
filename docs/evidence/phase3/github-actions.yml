@@ -1,0 +1,43 @@
+# Run only on isolated runners. Configure referenced variables in the provider.
+name: DevSecOps CI
+'on':
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  build-1:
+    name: Build · Node build and tests
+    runs-on:
+    - self-hosted
+    - linux
+    container:
+      image: node:22-bookworm-slim
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Build
+      working-directory: .
+      shell: sh
+      run: |-
+        set -eu
+        npm run build
+  test-1:
+    name: Test · Node build and tests
+    runs-on:
+    - self-hosted
+    - linux
+    container:
+      image: node:22-bookworm-slim
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Test
+      working-directory: .
+      shell: sh
+      run: |-
+        set -eu
+        node --test

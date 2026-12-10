@@ -1,0 +1,4 @@
+name: Detection fixture
+on:
+  workflow_dispatch:
+jobs: {}

@@ -1,0 +1,110 @@
+# Implementation roadmap
+
+The architecture and Phases 1–4 are approved for implementation. Phase 5 requires its own approval. Finish one implementation phase at a time and report its acceptance results before requesting approval to proceed. [Architecture](ARCHITECTURE.md) defines trust boundaries. [Database](DATABASE.md), [API contracts](API.md), [Design system](DESIGN_SYSTEM.md), [Security](SECURITY.md), [Pipeline](PIPELINE.md), and [AI agents](AI_AGENTS.md) define interfaces and invariants. The implementation stack follows the brief. Direct production rollout, unrestricted network access, and secret-bearing untrusted executions are outside the runner contract. Dynamic security checking uses bounded passive observation of ordinary traffic from a private test environment.
+
+## Phase 1 — Foundation and design system
+
+Deliver the monorepo, FastAPI modular shell, PostgreSQL and Alembic, session authentication, signup, workspace and team management, permissions and a real overview baseline. Set up Vite, React, TypeScript, Tailwind/Shadcn, query client, compact navigation, palette, user profile and theme settings. Add Compose for development, Nginx same-origin routing, health endpoints, CI baseline, local env template and installation commands. Introduce identity/workspace migrations, database scoping, audit and session tests before integration work.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 1A | Documented commands boot the development stack, migrate empty PostgreSQL, and return health/readiness. Repeating provisioning preserves data and applying the latest migration again is safe. |
+| 1B | Registration/login/logout, organization creation, invitation and role changes succeed for authorized actors. Invalid credentials, CSRF, revoked access, cross-tenant API queries and writes are rejected. Verify authentication/OIDC with a configured test identity provider where applicable. |
+| 1C | Browser tests show light on a fresh account and persistent dark only after it is selected. Verify responsive workspace navigation, keyboard palette, loading/error/empty states and real data or a meaningful empty overview. |
+
+## Phase 2 — Repositories, onboarding steps 1–4, and secrets
+
+Implement GitHub App and GitLab OAuth/scoped token adapters, provider connect flows, repo/branch/commit listing, push/PR/MR webhook verification and durable trigger intents. Add project archive, permissions and settings, resumable drafts, bounded commit detection and editable build settings for the five target languages. Establish the secrets service, schema, versioned variable settings, manual/paste/upload input, preflight variable checks, audit and policy-based read metadata. Provision a dedicated source checkout path. Expose webhook/trigger status according to actual availability; automated run fanout lands in Phase 3.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 2A | Import real public and authorized private repositories on GitHub and GitLab. Verify selected branch, exact SHA, root, commit preview, push and PR/MR delivery. Invalid and replayed deliveries produce no duplicate accepted event. |
+| 2B | Detect manifests, frameworks, test runners, Docker/Compose/CI, entry points, commands and required variable hints from fixture snapshots across JavaScript, TypeScript, Python, Java and Go. Persist user overrides, resume a draft and reject path traversal and stale writes. |
+| 2C | Manual, pasted and uploaded synthetic variables produce matching metadata and encrypted versions. Duplicate imports fail atomically. Reads, logs, browser storage and audit omit value material. Missing confirmed requirements and risky public prefixes produce actionable field errors. |
+| 2D | Integration, variable and configuration scope tests reject wrong user, organization, project and environment. Revoked versions cannot acquire new leases. |
+
+## Phase 3 — Pipeline engine, onboarding steps 5–8, and execution
+
+Deliver canonical graphs, the React Flow builder, Monaco YAML editing and validation, isolated worker claims, SSE event replay, routine test adapters, and attempt-scoped artifacts. Integrate onboarding steps 5, 6 and 8. Step 7 and deployment target verification arrive in Phase 7. Use PostgreSQL as the durable task ledger and Redis for wake-up notifications. Provider dispatch and authorized webhook fanout must be verified before those flows are released.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 3A | Project-specific plans span all supported runtimes. Validate graph changes, reject cycles and policy bypass, and validate native GitHub Actions and GitLab CI YAML. |
+| 3B | Real builds, tests, parallel stages, failure propagation, cancellation, timeouts, retry/rerun, duplicate prevention, and worker failure recovery are recorded. |
+| 3C | Verify isolated host enforcement, resource limits, cleanup, scoped and expiring variable leases, pinned snapshots, and redaction. |
+| 3D | Verify genuine event streaming, reconnection, authorized artifact downloads, and responsive light/dark views. |
+| 3E | Verify repository import, deterministic detection, approved configuration, variable readiness, DAG review, policy, and atomic first-run creation. |
+| 3F | Verify dispatch and result ingestion on authorized GitHub Actions and GitLab CI, including a self-hosted GitLab Runner. |
+
+## Phase 4 — Defensive security integration
+
+Run Semgrep, Bandit, Gosec, Gitleaks, Trivy filesystem/image, Hadolint, Grype, passive ZAP on private test traffic, and Syft SBOM generation. Support optional Snyk with configured credentials. Persist normalized findings with provenance, restricted original output, deduplication, severity and coverage. Add Security Center, dependencies, secrets and SBOM surfaces, filtering, sorting, assignment, approved reviews and export. Enable mandatory scan/coverage gates from scan results.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 4A | Run supported tools against safe source/dependency/image inputs and private functional traffic. Each supported scanner provides recorded tool version and report digest or a documented unsupported reason. Test pass, findings, missing/incomplete report and tool failure paths. |
+| 4B | Parser tests verify CVE/CWE where present, package and version evidence, severity, deduplication without evidence loss, filtered views and export. Synthetic secret matches are redacted and raw evidence access is enforced. |
+| 4C | Production policy blocks for unresolved critical evidence and for missing mandatory coverage. An authenticated review cannot activate a sensitive suppression without its required human approval. |
+
+## Phase 5 — Agentic AI, MCP, shared memory and assistant
+
+Implement the eight agents, LangGraph orchestration, provider abstraction, local Ollama and configurable external API, internal MCP evidence tools, tenant-scoped pgvector memory, RAG and retention. Add contextual assistant streaming, evidence links, React Flow agent visualization, details, permissions and history. Explain deterministic preflight blockers with or without AI.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 5A | A real local model analyzes an observed build/test/scanner failure and returns validated output with scoped evidence IDs. A configured external adapter is verified only when credentials and data policy permit. Core workflows operate with both disabled. |
+| 5B | Tests reject fabricated or unauthorized evidence, invalid output, permission-altering instructions in untrusted inputs and attempts to pass raw values to tools/provider/memory. Test tenant-scoped recall, retention/deletion and stale evidence. |
+| 5C | Agent animation and status derive from recorded communication events, and assistant citations resolve to authorized source records. Test insufficient evidence, tool timeout and provider outage. |
+
+## Phase 6 — Intelligent remediation and approvals
+
+Implement evidence-grounded diff proposals, protected-path review, Monaco diff, approval center, async mutation intent, isolated branch, provider PR/MR generation, validation rerun and verification. Complete cross-action policy engine and governance controls. Establish how base changes, altered diffs, reviewer revocation and validation gaps affect outcomes.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 6A | One provider integration per SCM creates an isolated branch and PR/MR for an approved diff. Rejection, expiry, stale base, mismatched digest and lost scope produce no mutation. Verify retry after uncertain provider outcome. |
+| 6B | Two authorized actors exercise approval and rejection, including separation of duties. An unverified, incomplete or failed rerun leaves a finding open. Evidence from the actual corrected SHA can move it to verified state. |
+| 6C | Required changes, production action and suppression approval tests cover all unauthorized paths and evaluation immediately before execution. |
+
+## Phase 7 — Deployment, registries, CLI and operations
+
+Implement release packaging, provenance and digest publication to AWS ECR/GHCR. Deliver private Docker, Compose, EC2, Kubernetes and enrolled custom targets, runtime secret leases, deployment preflight, health checks, verified links and rollback. Complete configuration history, settings, redeploy, notifications, audit, CLI and authorized runner/registry integrations. Add operational deployment and disaster-recovery procedures.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 7A | For each supported target, record a real authorized connectivity check, verified rollout digest, health outcome and rollback or an explicit external blocker. Failed health or expired approval cannot produce a successful deployment URL. |
+| 7B | Publish a verified release and SBOM by digest to each configured registry. Production requires an eligible SHA, prior validation, current secret/policy checks and human approval. Replayed intents do not create a second deployment. |
+| 7C | Change a runtime variable, verify version history and audit, then redeploy the same approved artifact when policy permits. Confirm revoked versions cannot be used by an older snapshot or rollback. |
+| 7D | Exercise CLI login, project create, repo connect, pipeline generate/run/status, logs follow, security scan, findings/remediation lists and deployment status using the shared authorization contract. |
+
+## Phase 8 — Production qualification and demonstration
+
+Run full automated suites, Playwright, security and accessibility checks, capacity/load, fault injection, backups and restore. Verify complete documentation and deployment scripts. Record measured performance and remaining risks. Use actual pipeline evidence in the private demonstration.
+
+| Gate | Acceptance evidence |
+| --- | --- |
+| 8A | Backend, UI component, API, migration, auth, tenant, executor, scanner, agent, approval and Playwright checks pass. Capture successful and denied workflows including post-deployment settings, rollback and cross-tenant reads/writes. |
+| 8B | Under an initial reference load of 25 simultaneous UI clients and 10 concurrent jobs that the worker pool is sized to run, target p95 under 750 ms for standard read APIs and p95 under 2 seconds from persisted log event to client. Record reference hardware, dataset, queue depth, stalls and measured outcomes. |
+| 8C | Restore the backed-up SQL data, artifacts and key access into a test environment. Recover from Redis/worker loss without orphaned attempts or lost committed state. Set a documented production RPO/RTO after measuring the restore, then verify against it. |
+| 8D | Verify keyboard and screen-reader navigation, WCAG 2.2 AA criteria applicable to the main flows, reduced motion and responsive layouts at 360, 768 and 1440 px in both themes. |
+| 8E | Capture the complete private demo from provider import through detection, real failed runs, evidence-grounded proposal, approval, isolated branch, corrected checks, packaging and verified test deployment. Record immutable versions, report IDs, and timestamps for each step. |
+
+Phase 1 and Phase 2 results are recorded in [TESTING.md](TESTING.md). Phase 3 qualification is tracked in TESTING.md. Phase 4 is approved. Phases 5–8 remain gated. A service-specific gate can be marked blocked with an exact prerequisite and must be verified before that capability is called production-ready.
+
+## External dependencies and credentials
+
+| Needed by | Prerequisite | Acceptance scope |
+| --- | --- | --- |
+| Phase 1 | Supported Python/Node and package registries, Docker Engine and Compose, base images, provisioned PostgreSQL/Redis, local TLS or isolated dev edge, bootstrap admin configuration, test OIDC credentials when exercising SSO | Confirm daemon/network availability. Add version pins, local startup steps, and `.env.example` listing platform settings with placeholder values. |
+| Phase 2 | GitHub App ID, private key, install target and webhook secret; GitLab OAuth registration or scoped test token and supported webhook authentication; public TLS webhook endpoints or authorized provider access; local wrapping key and staging KMS identity | A private test repository and permitted branch reserved per SCM. No external credentials are needed to review the plan. |
+| Phases 3–4 | Dedicated runner/test host, package/image/advisory mirrors or permitted egress, private S3-compatible bucket with scoped credentials, isolated GitLab Runner and preview test network; optional Snyk token | Verify resource limits, durable logs, scanner reports and restricted artifact access. |
+| Phase 5 | Local Ollama model and embedding profile, compatible hardware and approved documentation corpus; optional external provider endpoint/key | Paid AI is optional. External model data sharing is organization-controlled. |
+| Phase 6 | Explicit SCM branch creation and PR/MR capability for a test integration; reviewer test account | Separate read/install permissions from mutation grants. |
+| Phase 7 | GHCR access, AWS ECR/EC2/SSM IAM, enrolled Docker/Compose/custom server, scoped Kubernetes identity, registry and HTTPS/domain setup | Provision approved targets with minimum scope. Use workload identity or short-lived tokens in production. |
+| Phase 8 | Reference infrastructure, backup/restore environment, redaction-safe logs and operator access | Release evidence covers the configurations actually tested. |
+
+Update the README with verified commands and configuration once those exist. Keep `.env.example` for platform bootstrap settings. Application variables use the dedicated wizard and settings broker. Maintain all listed Markdown documentation and a phase-by-phase changelog. Record runtime and infrastructure support in the phase that verifies it.
+
+## Phase exit report
+
+Use the repository agreement to report implemented features and exact paths, architectural decisions, verified run/test commands and outcomes, known limitations, external prerequisites, and pending requirements. List gate IDs with passed, failed, blocked or pending status and evidence. Stop at the phase boundary for review.

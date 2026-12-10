@@ -1,0 +1,6059 @@
+{
+  "node": {
+    "execution_id": "125956cb-0132-43b3-92e1-87c63d950c56",
+    "snapshot": "8ac90af0-8db5-429b-8071-d80bfdde33e7",
+    "version": "f7ad6b66-df92-4b96-a8a6-efaff0cb6302",
+    "commit": "3e3f8ae328345c65cd3d09b6c51f87988ba436b9",
+    "status": "succeeded",
+    "stages": [
+      {
+        "id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "key": "build-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:35:31.628461+00:00",
+        "completed_at": "2026-12-10T15:35:33.287993+00:00",
+        "failure": null
+      },
+      {
+        "id": "26f58e1c-84c1-4201-b2f2-68d68ed736e0",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:35:29.816735+00:00",
+        "completed_at": "2026-12-10T15:35:29.882450+00:00",
+        "failure": null
+      },
+      {
+        "id": "01fb64ce-e8d7-4f2f-8b92-15038dc5f733",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:35:28.119215+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "ff9c7dde-3f3d-4f40-9cef-3eedc3eabd76",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:35:28.119018+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "ecf05ab7-2608-42ce-a3b3-c31d4e2daf8c",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:35:28.119095+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "a612af23-165c-4a03-bf66-2932900f518d",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:35:28.119155+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "25e7344e-08be-4cbe-ab05-ff86061b0619",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:35:33.971697+00:00",
+        "completed_at": "2026-12-10T15:35:34.018132+00:00",
+        "failure": null
+      },
+      {
+        "id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:35:32.740047+00:00",
+        "completed_at": "2026-12-10T15:35:33.757749+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "1ab5affe-1ad0-4d03-8449-41348135bf85",
+          "number": 1,
+          "stage_id": "26f58e1c-84c1-4201-b2f2-68d68ed736e0",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:35:28.789933+00:00",
+          "finished_at": "2026-12-10T15:35:29.879473+00:00",
+          "reason": null
+        },
+        {
+          "id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+          "number": 1,
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:35:30.558637+00:00",
+          "finished_at": "2026-12-10T15:35:33.283555+00:00",
+          "reason": null
+        },
+        {
+          "id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+          "number": 1,
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:35:31.654595+00:00",
+          "finished_at": "2026-12-10T15:35:33.752577+00:00",
+          "reason": null
+        },
+        {
+          "id": "a473bece-d8c1-4efa-984a-76932c1d321c",
+          "number": 1,
+          "stage_id": "25e7344e-08be-4cbe-ab05-ff86061b0619",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:35:33.964057+00:00",
+          "finished_at": "2026-12-10T15:35:34.012677+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "9434fc3a-28df-43b8-8d01-25a064361542",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+          "kind": "build_output",
+          "filename": "build-output.tar.gz",
+          "size": 184,
+          "sha256": "431f97e048b9668f117eb243a02b9c71543ea278a281c1c4d60c6420d5e0005f",
+          "expires_at": "2026-12-24T15:35:33.281978+00:00",
+          "created_at": "2026-12-10T15:35:33.274644+00:00"
+        },
+        {
+          "id": "ad1891d1-c576-47a4-ac22-ca9a896021c1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-24T15:35:33.748192+00:00",
+          "created_at": "2026-12-10T15:35:33.741088+00:00"
+        },
+        {
+          "id": "07736e08-978b-45cd-b455-764321625d2e",
+          "stage_id": "25e7344e-08be-4cbe-ab05-ff86061b0619",
+          "attempt_id": "a473bece-d8c1-4efa-984a-76932c1d321c",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 314,
+          "sha256": "fa7796fc54f7a3ecb068cceebf2b88f7c23c3a182b55fcf42ba3777c0a1d76fb",
+          "expires_at": "2026-12-24T15:35:34.010740+00:00",
+          "created_at": "2026-12-10T15:35:34.001733+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 14,
+        "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:35:32.851238+00:00"
+      },
+      {
+        "sequence": 15,
+        "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:35:32.851238+00:00"
+      },
+      {
+        "sequence": 16,
+        "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:35:32.851238+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:35:32.851238+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+        "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f",
+        "level": "info",
+        "text": "Wrote dist/index.html",
+        "created_at": "2026-12-10T15:35:32.954100+00:00"
+      },
+      {
+        "sequence": 21,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "TAP version 13",
+        "created_at": "2026-12-10T15:35:33.434835+00:00"
+      },
+      {
+        "sequence": 22,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# Subtest: build fixture arithmetic",
+        "created_at": "2026-12-10T15:35:33.505635+00:00"
+      },
+      {
+        "sequence": 23,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "ok 1 - build fixture arithmetic",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 24,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "  ---",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 25,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "  duration_ms: 1.330096",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 26,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "  type: 'test'",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 27,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "  ...",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 28,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "1..1",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 29,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# tests 1",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 30,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# suites 0",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 31,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# pass 1",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 32,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# fail 0",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 33,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# cancelled 0",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 34,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# skipped 0",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 35,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# todo 0",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      },
+      {
+        "sequence": 36,
+        "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+        "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792",
+        "level": "info",
+        "text": "# duration_ms 118.338333",
+        "created_at": "2026-12-10T15:35:33.531661+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "commit": "3e3f8ae328345c65cd3d09b6c51f87988ba436b9",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.072303+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:28.789933+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:35:28.789933+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:29.872956+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:29.872956+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:29.872956+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:30.558637+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:31.654595+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:32.851238+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:32.851238+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f"
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:32.851238+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:32.851238+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:32.954100+00:00",
+        "data": {
+          "text": "Wrote dist/index.html",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "b570fc9e-dc85-4db5-9265-1ed5d1b4993d",
+          "attempt_id": "1e2554bc-8376-4cb5-b36b-8d6667b8007f"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:35:33.274644+00:00",
+        "data": {
+          "stage": "build-1",
+          "artifact_id": "9434fc3a-28df-43b8-8d01-25a064361542",
+          "artifact_kind": "build_output"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:33.274644+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.434835+00:00",
+        "data": {
+          "text": "TAP version 13",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.505635+00:00",
+        "data": {
+          "text": "# Subtest: build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "ok 1 - build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "  ---",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "  duration_ms: 1.330096",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "  type: 'test'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "  ...",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "1..1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# tests 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# suites 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# pass 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 32,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# fail 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 33,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# cancelled 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 34,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# skipped 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 35,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# todo 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 36,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:35:33.531661+00:00",
+        "data": {
+          "text": "# duration_ms 118.338333",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "1f573a48-5aa9-464f-a686-3f4fc64466c3",
+          "attempt_id": "82dee930-d33c-4052-8a8c-3a6e59ff9792"
+        }
+      },
+      {
+        "sequence": 37,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:35:33.741088+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 38,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:35:33.741088+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "ad1891d1-c576-47a4-ac22-ca9a896021c1",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 39,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:33.741088+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 40,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:33.741088+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 41,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:33.964057+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 42,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:35:34.001733+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "07736e08-978b-45cd-b455-764321625d2e",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 43,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:35:34.001733+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 44,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:35:34.001733+00:00",
+        "data": {
+          "reason": null,
+          "status": "succeeded"
+        }
+      }
+    ]
+  },
+  "build-failure": {
+    "execution_id": "89cbd554-83e9-4f3e-81bd-721969b0558a",
+    "snapshot": "d8d1d5af-a947-4cf6-9de2-b03a3a52a8ca",
+    "version": "7b3c75dd-938c-43d3-ae9e-7c508f5b31e0",
+    "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+    "status": "failed",
+    "stages": [
+      {
+        "id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "key": "build-1",
+        "status": "failed",
+        "attempt_count": 2,
+        "started_at": "2026-12-10T15:23:57.675811+00:00",
+        "completed_at": "2026-12-10T15:24:02.037076+00:00",
+        "failure": "The command exited with code 2."
+      },
+      {
+        "id": "a29b503d-a4af-4f7d-a748-870c650f7814",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:23:56.958775+00:00",
+        "completed_at": "2026-12-10T15:23:57.034684+00:00",
+        "failure": null
+      },
+      {
+        "id": "aafd1ea7-aa9a-46c3-b210-f2c894ba4f5f",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:23:56.398009+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "e5e6c8ad-931b-4cef-83fe-cee755749138",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:23:56.397837+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "309d19d9-7d01-41da-b737-b0c80dc6d127",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:23:56.397903+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "0b8ec701-4def-43be-bbaa-f08ffdeae654",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:23:56.397955+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "f01a5e13-dc31-497f-acc6-39938bb97371",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:23:59.774075+00:00",
+        "completed_at": "2026-12-10T15:23:59.824616+00:00",
+        "failure": null
+      },
+      {
+        "id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:23:57.712920+00:00",
+        "completed_at": "2026-12-10T15:23:58.817774+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "a5407c5f-9c7a-4596-a303-9c861658e5ab",
+          "number": 1,
+          "stage_id": "a29b503d-a4af-4f7d-a748-870c650f7814",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:23:56.951044+00:00",
+          "finished_at": "2026-12-10T15:23:57.031500+00:00",
+          "reason": null
+        },
+        {
+          "id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+          "number": 1,
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "status": "failed",
+          "created_at": "2026-12-10T15:23:57.668735+00:00",
+          "finished_at": "2026-12-10T15:23:59.328321+00:00",
+          "reason": "The command exited with code 2."
+        },
+        {
+          "id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+          "number": 1,
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:23:57.701654+00:00",
+          "finished_at": "2026-12-10T15:23:58.813205+00:00",
+          "reason": null
+        },
+        {
+          "id": "5c0eead8-12bb-4689-b458-599dbf4d3755",
+          "number": 1,
+          "stage_id": "f01a5e13-dc31-497f-acc6-39938bb97371",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:23:59.766238+00:00",
+          "finished_at": "2026-12-10T15:23:59.820463+00:00",
+          "reason": null
+        },
+        {
+          "id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+          "number": 2,
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "status": "failed",
+          "created_at": "2026-12-10T15:24:00.480123+00:00",
+          "finished_at": "2026-12-10T15:24:02.033710+00:00",
+          "reason": "The command exited with code 2."
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "6a61e556-4b25-4656-8c34-46a59b92cc55",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-24T15:23:58.808826+00:00",
+          "created_at": "2026-12-10T15:23:58.801345+00:00"
+        },
+        {
+          "id": "04181813-f291-4f4c-9a11-d20b08340f39",
+          "stage_id": "f01a5e13-dc31-497f-acc6-39938bb97371",
+          "attempt_id": "5c0eead8-12bb-4689-b458-599dbf4d3755",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 190,
+          "sha256": "8c6113dd7814111cdcd3efef314b51c46def84fe53c43ad83e5e08329b5b5d54",
+          "expires_at": "2026-12-24T15:23:59.818878+00:00",
+          "created_at": "2026-12-10T15:23:59.806632+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 14,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "TAP version 13",
+        "created_at": "2026-12-10T15:23:58.481295+00:00"
+      },
+      {
+        "sequence": 15,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# Subtest: build fixture arithmetic",
+        "created_at": "2026-12-10T15:23:58.553550+00:00"
+      },
+      {
+        "sequence": 16,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "ok 1 - build fixture arithmetic",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "  ---",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "  duration_ms: 1.272691",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 19,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "  type: 'test'",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 20,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "  ...",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 21,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "1..1",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 22,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# tests 1",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 23,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# suites 0",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 24,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# pass 1",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 25,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# fail 0",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 26,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# cancelled 0",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 27,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# skipped 0",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 28,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# todo 0",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 29,
+        "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+        "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361",
+        "level": "info",
+        "text": "# duration_ms 127.802496",
+        "created_at": "2026-12-10T15:23:58.579915+00:00"
+      },
+      {
+        "sequence": 33,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:23:59.043160+00:00"
+      },
+      {
+        "sequence": 34,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:23:59.043160+00:00"
+      },
+      {
+        "sequence": 35,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:23:59.043160+00:00"
+      },
+      {
+        "sequence": 36,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:23:59.043160+00:00"
+      },
+      {
+        "sequence": 37,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e",
+        "level": "error",
+        "text": "Controlled fixture build error",
+        "created_at": "2026-12-10T15:23:59.091181+00:00"
+      },
+      {
+        "sequence": 49,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:24:01.701400+00:00"
+      },
+      {
+        "sequence": 50,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:24:01.701400+00:00"
+      },
+      {
+        "sequence": 51,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:24:01.701400+00:00"
+      },
+      {
+        "sequence": 52,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:24:01.701400+00:00"
+      },
+      {
+        "sequence": 53,
+        "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+        "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb",
+        "level": "error",
+        "text": "Controlled fixture build error",
+        "created_at": "2026-12-10T15:24:01.754665+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.349892+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:56.951044+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:23:56.951044+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:57.024320+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:57.024320+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:57.024320+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:57.668735+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:57.701654+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.481295+00:00",
+        "data": {
+          "text": "TAP version 13",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.553550+00:00",
+        "data": {
+          "text": "# Subtest: build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "ok 1 - build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "  ---",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "  duration_ms: 1.272691",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "  type: 'test'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "  ...",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "1..1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# tests 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# suites 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# pass 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# fail 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# cancelled 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# skipped 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# todo 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:58.579915+00:00",
+        "data": {
+          "text": "# duration_ms 127.802496",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "17fcce96-ba09-49d2-be88-5e2d98f11abb",
+          "attempt_id": "f20f43fc-0824-444c-a0f7-2cc813368361"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:23:58.801345+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:23:58.801345+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "6a61e556-4b25-4656-8c34-46a59b92cc55",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 32,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:58.801345+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 33,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:59.043160+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e"
+        }
+      },
+      {
+        "sequence": 34,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:59.043160+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e"
+        }
+      },
+      {
+        "sequence": 35,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:59.043160+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e"
+        }
+      },
+      {
+        "sequence": 36,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:59.043160+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e"
+        }
+      },
+      {
+        "sequence": 37,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:23:59.091181+00:00",
+        "data": {
+          "text": "Controlled fixture build error",
+          "level": "error",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "7086f2d1-da45-4ee6-b5c1-57df9590c00e"
+        }
+      },
+      {
+        "sequence": 38,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.321192+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": "The command exited with code 2.",
+          "status": "failed",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 39,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.321192+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 40,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.766238+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 41,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:23:59.806632+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "04181813-f291-4f4c-9a11-d20b08340f39",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 42,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.806632+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 43,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:23:59.806632+00:00",
+        "data": {
+          "reason": "At least one stage is failed.",
+          "status": "failed"
+        }
+      },
+      {
+        "sequence": 44,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.871305+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "pending",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 45,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:23:59.871305+00:00",
+        "data": {
+          "reason": null,
+          "status": "queued"
+        }
+      },
+      {
+        "sequence": 46,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:23:59.871305+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 47,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:23:59.871305+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 48,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:00.480123+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 2
+        }
+      },
+      {
+        "sequence": 49,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:01.701400+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb"
+        }
+      },
+      {
+        "sequence": 50,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:01.701400+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb"
+        }
+      },
+      {
+        "sequence": 51,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:01.701400+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb"
+        }
+      },
+      {
+        "sequence": 52,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:01.701400+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb"
+        }
+      },
+      {
+        "sequence": 53,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:01.754665+00:00",
+        "data": {
+          "text": "Controlled fixture build error",
+          "level": "error",
+          "stage": "build-1",
+          "stage_id": "681b38f5-deff-4289-a176-73e043871cc1",
+          "attempt_id": "a3e1ef89-106c-4dd8-9d09-0ea7a34c56fb"
+        }
+      },
+      {
+        "sequence": 54,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.026884+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": "The command exited with code 2.",
+          "status": "failed",
+          "attempt": 2
+        }
+      },
+      {
+        "sequence": 55,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:24:02.026884+00:00",
+        "data": {
+          "reason": "At least one stage is failed.",
+          "status": "failed"
+        }
+      }
+    ]
+  },
+  "test-failure": {
+    "execution_id": "e1a5c90f-58bf-414a-8408-5a8665a15b4e",
+    "snapshot": "97ac644e-7fd3-4e6c-8f62-349a33d38b9b",
+    "version": "e9ba9e6f-bdcc-4039-806f-1ce459da2e5c",
+    "commit": "d5b6f949c909a29cc0d2837df123b29bd5f177ef",
+    "status": "failed",
+    "stages": [
+      {
+        "id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "key": "build-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:03.914935+00:00",
+        "completed_at": "2026-12-10T15:24:05.696156+00:00",
+        "failure": null
+      },
+      {
+        "id": "582299e7-13ac-425f-9d5b-4813b9ee5555",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:03.209466+00:00",
+        "completed_at": "2026-12-10T15:24:03.274170+00:00",
+        "failure": null
+      },
+      {
+        "id": "ab4db1a8-d49c-4cd9-a800-8134da02d470",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:02.544284+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "fb15d897-00a9-42f3-90d0-20a1b829e470",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:02.544066+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "645ea6c8-2986-4906-aca6-2fb9285e0591",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:02.544149+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "2783c776-0f69-4fe7-876a-4a139a877698",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:02.544204+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "ccbc980c-1ccc-405f-b12f-333095cdce5c",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:06.025975+00:00",
+        "completed_at": "2026-12-10T15:24:06.081166+00:00",
+        "failure": null
+      },
+      {
+        "id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "key": "test-1",
+        "status": "failed",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:03.964044+00:00",
+        "completed_at": "2026-12-10T15:24:05.134568+00:00",
+        "failure": "The command exited with code 1."
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "86946e42-d06c-4a32-9ea3-6979da332985",
+          "number": 1,
+          "stage_id": "582299e7-13ac-425f-9d5b-4813b9ee5555",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:03.201230+00:00",
+          "finished_at": "2026-12-10T15:24:03.271104+00:00",
+          "reason": null
+        },
+        {
+          "id": "72330480-01a2-40bf-bd33-954cd07935d4",
+          "number": 1,
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:03.907957+00:00",
+          "finished_at": "2026-12-10T15:24:05.691955+00:00",
+          "reason": null
+        },
+        {
+          "id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+          "number": 1,
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "status": "failed",
+          "created_at": "2026-12-10T15:24:03.949602+00:00",
+          "finished_at": "2026-12-10T15:24:05.129527+00:00",
+          "reason": "The command exited with code 1."
+        },
+        {
+          "id": "0f25d685-18ac-46ef-9299-ab4d6abf279a",
+          "number": 1,
+          "stage_id": "ccbc980c-1ccc-405f-b12f-333095cdce5c",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:06.017209+00:00",
+          "finished_at": "2026-12-10T15:24:06.076763+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+          "failed": 1,
+          "passed": 0,
+          "details": [
+            "fails"
+          ],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "47bf3a87-50f8-4f94-80f1-df6e79ed1831",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 104,
+          "sha256": "82f3f767e34a7d20d40795462c1712389fcb18855ff6a12acc9e5da82d9f2051",
+          "expires_at": "2026-12-24T15:24:05.125196+00:00",
+          "created_at": "2026-12-10T15:24:05.117593+00:00"
+        },
+        {
+          "id": "b558a972-49cf-40a2-8227-eda9c4b239fb",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+          "kind": "build_output",
+          "filename": "build-output.tar.gz",
+          "size": 184,
+          "sha256": "c0cfcc8d52e7827a9d3b66d202c7dd406e177a8d01c05aaebd3ce0c1ffbce753",
+          "expires_at": "2026-12-24T15:24:05.690333+00:00",
+          "created_at": "2026-12-10T15:24:05.683540+00:00"
+        },
+        {
+          "id": "957a7291-6974-4ff9-8cfb-98dbd9ae81f9",
+          "stage_id": "ccbc980c-1ccc-405f-b12f-333095cdce5c",
+          "attempt_id": "0f25d685-18ac-46ef-9299-ab4d6abf279a",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 315,
+          "sha256": "4d6e18921eacb4629e8962b902301f324672f708ab81f3e9abd42adb4060d6a4",
+          "expires_at": "2026-12-24T15:24:06.074778+00:00",
+          "created_at": "2026-12-10T15:24:06.061074+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 14,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "TAP version 13",
+        "created_at": "2026-12-10T15:24:04.702927+00:00"
+      },
+      {
+        "sequence": 15,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# Subtest: fails",
+        "created_at": "2026-12-10T15:24:04.778845+00:00"
+      },
+      {
+        "sequence": 16,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "not ok 1 - fails",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  ---",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  duration_ms: 1.674416",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 19,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  type: 'test'",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 20,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  location: '/workspace/app.test.js:1:21'",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 21,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  failureType: 'testCodeFailure'",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 22,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "error",
+        "text": "  error: 'Controlled fixture test error'",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 23,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  code: 'ERR_TEST_FAILURE'",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 24,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  stack: |-",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 25,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "    TestContext.<anonymous> (/workspace/app.test.js:1:45)",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 26,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "    Test.runInAsyncScope (node:async_hooks:214:14)",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 27,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "    Test.run (node:internal/test_runner/test:1047:25)",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 28,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "    Test.start (node:internal/test_runner/test:944:17)",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 29,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 30,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "  ...",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 31,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "1..1",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 32,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# tests 1",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 33,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# suites 0",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 34,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# pass 0",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 35,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# fail 1",
+        "created_at": "2026-12-10T15:24:04.807651+00:00"
+      },
+      {
+        "sequence": 36,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# cancelled 0",
+        "created_at": "2026-12-10T15:24:04.844438+00:00"
+      },
+      {
+        "sequence": 37,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# skipped 0",
+        "created_at": "2026-12-10T15:24:04.844438+00:00"
+      },
+      {
+        "sequence": 38,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# todo 0",
+        "created_at": "2026-12-10T15:24:04.844438+00:00"
+      },
+      {
+        "sequence": 39,
+        "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+        "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe",
+        "level": "info",
+        "text": "# duration_ms 131.092256",
+        "created_at": "2026-12-10T15:24:04.844438+00:00"
+      },
+      {
+        "sequence": 43,
+        "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:24:05.287542+00:00"
+      },
+      {
+        "sequence": 44,
+        "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:24:05.287542+00:00"
+      },
+      {
+        "sequence": 45,
+        "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:24:05.287542+00:00"
+      },
+      {
+        "sequence": 46,
+        "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:24:05.287542+00:00"
+      },
+      {
+        "sequence": 47,
+        "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+        "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4",
+        "level": "info",
+        "text": "Wrote dist/index.html",
+        "created_at": "2026-12-10T15:24:05.344160+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "commit": "d5b6f949c909a29cc0d2837df123b29bd5f177ef",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:02.498447+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.201230+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:24:03.201230+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.264110+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.264110+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.264110+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.907957+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:03.949602+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.702927+00:00",
+        "data": {
+          "text": "TAP version 13",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.778845+00:00",
+        "data": {
+          "text": "# Subtest: fails",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "not ok 1 - fails",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  ---",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  duration_ms: 1.674416",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  type: 'test'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  location: '/workspace/app.test.js:1:21'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  failureType: 'testCodeFailure'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  error: 'Controlled fixture test error'",
+          "level": "error",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  code: 'ERR_TEST_FAILURE'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  stack: |-",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "    TestContext.<anonymous> (/workspace/app.test.js:1:45)",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "    Test.runInAsyncScope (node:async_hooks:214:14)",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "    Test.run (node:internal/test_runner/test:1047:25)",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "    Test.start (node:internal/test_runner/test:944:17)",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "  ...",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "1..1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 32,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "# tests 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 33,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "# suites 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 34,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "# pass 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 35,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.807651+00:00",
+        "data": {
+          "text": "# fail 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 36,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.844438+00:00",
+        "data": {
+          "text": "# cancelled 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 37,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.844438+00:00",
+        "data": {
+          "text": "# skipped 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 38,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.844438+00:00",
+        "data": {
+          "text": "# todo 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 39,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:04.844438+00:00",
+        "data": {
+          "text": "# duration_ms 131.092256",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e78d2aef-49b5-440a-941c-4e9d63d53984",
+          "attempt_id": "9b57fef1-e640-4305-a41d-7fec3319fdbe"
+        }
+      },
+      {
+        "sequence": 40,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:24:05.117593+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 1,
+          "passed": 0
+        }
+      },
+      {
+        "sequence": 41,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:24:05.117593+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "47bf3a87-50f8-4f94-80f1-df6e79ed1831",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 42,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:05.117593+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": "The command exited with code 1.",
+          "status": "failed",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 43,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:05.287542+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4"
+        }
+      },
+      {
+        "sequence": 44,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:05.287542+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4"
+        }
+      },
+      {
+        "sequence": 45,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:05.287542+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4"
+        }
+      },
+      {
+        "sequence": 46,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:05.287542+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4"
+        }
+      },
+      {
+        "sequence": 47,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:24:05.344160+00:00",
+        "data": {
+          "text": "Wrote dist/index.html",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "15255d8c-4e2b-44ef-be82-53a5975fda4f",
+          "attempt_id": "72330480-01a2-40bf-bd33-954cd07935d4"
+        }
+      },
+      {
+        "sequence": 48,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:24:05.683540+00:00",
+        "data": {
+          "stage": "build-1",
+          "artifact_id": "b558a972-49cf-40a2-8227-eda9c4b239fb",
+          "artifact_kind": "build_output"
+        }
+      },
+      {
+        "sequence": 49,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:05.683540+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 50,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:05.683540+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 51,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.017209+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 52,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:24:06.061074+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "957a7291-6974-4ff9-8cfb-98dbd9ae81f9",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 53,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.061074+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 54,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:24:06.061074+00:00",
+        "data": {
+          "reason": "At least one stage is failed.",
+          "status": "failed"
+        }
+      }
+    ]
+  },
+  "python": {
+    "execution_id": "e3756667-095d-44d6-b8b0-8b57e1ef951b",
+    "snapshot": "71cda27a-fc44-43de-b8e3-b4b35f9e03b5",
+    "version": "65e730f8-a31b-458f-b507-ab3438f8e33d",
+    "commit": "3dbc827fa0b9fbd339177e997cbeb6d8277aaa07",
+    "status": "succeeded",
+    "stages": [
+      {
+        "id": "fccf4daa-27c0-498b-83e6-394227a1017a",
+        "key": "build-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:08.127190+00:00",
+        "completed_at": "2026-12-10T15:24:09.463883+00:00",
+        "failure": null
+      },
+      {
+        "id": "55bed344-9174-4596-8924-377e99c1d2ce",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:07.411978+00:00",
+        "completed_at": "2026-12-10T15:24:07.484910+00:00",
+        "failure": null
+      },
+      {
+        "id": "909bf9ef-0cc2-4f9e-994a-a9b2672c58c5",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:06.865761+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "0cc253d8-e2b5-4159-93af-2656bbdd7f89",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:06.865588+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "290b2667-768a-4ff0-8c63-fbba056bed99",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:06.865655+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "6e7bf155-8260-479d-9ef2-926b6f86baae",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:24:06.865706+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "4ab30e45-e2b8-4883-b8ad-74b9b4a131c0",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:10.228939+00:00",
+        "completed_at": "2026-12-10T15:24:10.284688+00:00",
+        "failure": null
+      },
+      {
+        "id": "4b6a29e2-3108-4fc4-972a-907d18098b4e",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:24:08.171343+00:00",
+        "completed_at": "2026-12-10T15:24:09.653989+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "6840a0ea-f560-49fb-a446-a2a2bd2062b9",
+          "number": 1,
+          "stage_id": "55bed344-9174-4596-8924-377e99c1d2ce",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:07.403936+00:00",
+          "finished_at": "2026-12-10T15:24:07.481802+00:00",
+          "reason": null
+        },
+        {
+          "id": "7b62664d-f563-43b6-bec0-016c726532b8",
+          "number": 1,
+          "stage_id": "fccf4daa-27c0-498b-83e6-394227a1017a",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:08.119099+00:00",
+          "finished_at": "2026-12-10T15:24:09.460807+00:00",
+          "reason": null
+        },
+        {
+          "id": "b8a420b0-4759-4ea1-83ce-d50451a115a9",
+          "number": 1,
+          "stage_id": "4b6a29e2-3108-4fc4-972a-907d18098b4e",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:08.160792+00:00",
+          "finished_at": "2026-12-10T15:24:09.648406+00:00",
+          "reason": null
+        },
+        {
+          "id": "c6a742b4-1094-47a4-a1ac-66d9f774a01e",
+          "number": 1,
+          "stage_id": "4ab30e45-e2b8-4883-b8ad-74b9b4a131c0",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:24:10.221891+00:00",
+          "finished_at": "2026-12-10T15:24:10.280361+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "4b6a29e2-3108-4fc4-972a-907d18098b4e",
+          "attempt_id": "b8a420b0-4759-4ea1-83ce-d50451a115a9",
+          "failed": 0,
+          "passed": 2,
+          "details": [],
+          "seconds": 0.0,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "unittest"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "0cec0bc2-7280-4b6e-807b-1e99589034ca",
+          "stage_id": "4ab30e45-e2b8-4883-b8ad-74b9b4a131c0",
+          "attempt_id": "c6a742b4-1094-47a4-a1ac-66d9f774a01e",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 71,
+          "sha256": "ba30343626f0eb082baf593ae80a6ff256b5ec2e7cabcc7579d1f9a985206fd6",
+          "expires_at": "2026-12-24T15:24:10.278914+00:00",
+          "created_at": "2026-12-10T15:24:10.265056+00:00"
+        }
+      ]
+    },
+    "logs": [],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "commit": "3dbc827fa0b9fbd339177e997cbeb6d8277aaa07",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:06.819346+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:07.403936+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:24:07.403936+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:07.475059+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:07.475059+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:07.475059+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:08.119099+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:08.160792+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.variables_redeemed",
+        "created_at": "2026-12-10T15:24:08.875234+00:00",
+        "data": {
+          "count": 1,
+          "stage": "test-1"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:09.454027+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:24:09.636968+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 2
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:09.636968+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:09.636968+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:10.221891+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:24:10.265056+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "0cec0bc2-7280-4b6e-807b-1e99589034ca",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:24:10.265056+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:24:10.265056+00:00",
+        "data": {
+          "reason": null,
+          "status": "succeeded"
+        }
+      }
+    ]
+  },
+  "go": {
+    "execution_id": "d037d649-5e69-4048-b42d-a4aca4356331",
+    "snapshot": "fa7580c1-dc93-41e0-853f-85ab6f33e3b3",
+    "version": "da5b608d-ba27-408c-94a8-105ec0a801f4",
+    "commit": "4f62c1ac3b983c501dbe18b9f38f2307928a5ed3",
+    "status": "succeeded",
+    "stages": [
+      {
+        "id": "93d8d16a-5184-4b33-812e-4838ec7723a0",
+        "key": "build-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:11.877601+00:00",
+        "completed_at": "2026-12-10T15:27:23.698554+00:00",
+        "failure": null
+      },
+      {
+        "id": "9ab5cad6-eab7-49c7-925a-8456287e062b",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:11.664597+00:00",
+        "completed_at": "2026-12-10T15:27:11.776044+00:00",
+        "failure": null
+      },
+      {
+        "id": "6c489a73-d0ea-4709-8537-cad5e33f378f",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:10.980943+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "e40ac4f4-39d8-48ad-a815-71c8cb03f8ef",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:10.980773+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "97407a4e-7698-4f66-b39d-e75e051647ed",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:10.980845+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "27afc5be-635f-4903-84e2-aee374af763a",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:10.980892+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "f37f265e-ca07-44e6-b0f7-cdd0197d6c69",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:35.149989+00:00",
+        "completed_at": "2026-12-10T15:27:35.205107+00:00",
+        "failure": null
+      },
+      {
+        "id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:12.987902+00:00",
+        "completed_at": "2026-12-10T15:27:33.436194+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "49bda161-53a7-4123-940b-8975bc413cb9",
+          "number": 1,
+          "stage_id": "9ab5cad6-eab7-49c7-925a-8456287e062b",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:11.649318+00:00",
+          "finished_at": "2026-12-10T15:27:11.772282+00:00",
+          "reason": null
+        },
+        {
+          "id": "793ae616-b3e8-464d-ad26-fc481a2ba63c",
+          "number": 1,
+          "stage_id": "93d8d16a-5184-4b33-812e-4838ec7723a0",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:11.821002+00:00",
+          "finished_at": "2026-12-10T15:27:23.693286+00:00",
+          "reason": null
+        },
+        {
+          "id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+          "number": 1,
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:11.900907+00:00",
+          "finished_at": "2026-12-10T15:27:33.431457+00:00",
+          "reason": null
+        },
+        {
+          "id": "ccc8d67a-59f3-4780-a8e3-8dc631afd5bc",
+          "number": 1,
+          "stage_id": "f37f265e-ca07-44e6-b0f7-cdd0197d6c69",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:34.111861+00:00",
+          "finished_at": "2026-12-10T15:27:35.200492+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Go test"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "48ce9813-0b52-4c90-865f-be9d4d9764a2",
+          "stage_id": "93d8d16a-5184-4b33-812e-4838ec7723a0",
+          "attempt_id": "793ae616-b3e8-464d-ad26-fc481a2ba63c",
+          "kind": "build_output",
+          "filename": "build-output.tar.gz",
+          "size": 1329557,
+          "sha256": "d1644330889fd9cb25b2fdca58a5eda7c3b0273cffe3318d0dafad26ed01c3fc",
+          "expires_at": "2026-12-24T15:27:23.681786+00:00",
+          "created_at": "2026-12-10T15:27:23.672209+00:00"
+        },
+        {
+          "id": "d6f1b284-50d8-483b-9fd6-185458f3bb84",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 96,
+          "sha256": "b926094e7bf3dc7232ea986cf16c0d7f682538c47df6bf00ed17cf0d8741aa65",
+          "expires_at": "2026-12-24T15:27:33.427441+00:00",
+          "created_at": "2026-12-10T15:27:33.420225+00:00"
+        },
+        {
+          "id": "9150c576-e0d8-4a1e-9eeb-f297509e8e61",
+          "stage_id": "f37f265e-ca07-44e6-b0f7-cdd0197d6c69",
+          "attempt_id": "ccc8d67a-59f3-4780-a8e3-8dc631afd5bc",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 318,
+          "sha256": "b6c19058163117a50ee50c3dd9be6bfa15f7e48ce42dcec30525e92579c865d0",
+          "expires_at": "2026-12-24T15:27:35.198618+00:00",
+          "created_at": "2026-12-10T15:27:35.189050+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 16,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.120267895Z\",\"Action\":\"start\",\"Package\":\"example.invalid/phase3\"}",
+        "created_at": "2026-12-10T15:27:33.131911+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123256018Z\",\"Action\":\"run\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\"}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123277308Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Output\":\"=== RUN   TestAnswer\\n\"}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 19,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123327031Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Output\":\"--- PASS: TestAnswer (0.00s)\\n\"}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 20,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123333714Z\",\"Action\":\"pass\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Elapsed\":0}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 21,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123340196Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Output\":\"PASS\\n\"}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 22,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.123819849Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Output\":\"ok  \\texample.invalid/phase3\\t0.003s\\n\"}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      },
+      {
+        "sequence": 23,
+        "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+        "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629",
+        "level": "info",
+        "text": "{\"Time\":\"2026-12-10T15:27:33.124372028Z\",\"Action\":\"pass\",\"Package\":\"example.invalid/phase3\",\"Elapsed\":0.004}",
+        "created_at": "2026-12-10T15:27:33.169083+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "commit": "4f62c1ac3b983c501dbe18b9f38f2307928a5ed3",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:10.926007+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.649318+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:11.649318+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.762704+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.762704+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.762704+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.821002+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:11.900907+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:23.672209+00:00",
+        "data": {
+          "stage": "build-1",
+          "artifact_id": "48ce9813-0b52-4c90-865f-be9d4d9764a2",
+          "artifact_kind": "build_output"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:23.672209+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.131911+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.120267895Z\",\"Action\":\"start\",\"Package\":\"example.invalid/phase3\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123256018Z\",\"Action\":\"run\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123277308Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Output\":\"=== RUN   TestAnswer\\n\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123327031Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Output\":\"--- PASS: TestAnswer (0.00s)\\n\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123333714Z\",\"Action\":\"pass\",\"Package\":\"example.invalid/phase3\",\"Test\":\"TestAnswer\",\"Elapsed\":0}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123340196Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Output\":\"PASS\\n\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.123819849Z\",\"Action\":\"output\",\"Package\":\"example.invalid/phase3\",\"Output\":\"ok  \\texample.invalid/phase3\\t0.003s\\n\"}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:33.169083+00:00",
+        "data": {
+          "text": "{\"Time\":\"2026-12-10T15:27:33.124372028Z\",\"Action\":\"pass\",\"Package\":\"example.invalid/phase3\",\"Elapsed\":0.004}",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "9f6fea3b-7c7b-4835-9a6e-b6c4956ea17a",
+          "attempt_id": "0eb1da05-3c32-4176-9293-e6c6be2b8629"
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:27:33.420225+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:33.420225+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "d6f1b284-50d8-483b-9fd6-185458f3bb84",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:33.420225+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:33.420225+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:34.111861+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:35.189050+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "9150c576-e0d8-4a1e-9eeb-f297509e8e61",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.189050+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:35.189050+00:00",
+        "data": {
+          "reason": null,
+          "status": "succeeded"
+        }
+      }
+    ]
+  },
+  "multi": {
+    "execution_id": "99514844-3d07-40a1-acd8-b0c7d50392e9",
+    "snapshot": "77cff0fa-3429-4dd5-9b7c-3cd46089a9f6",
+    "version": "f2e8fba0-d354-462a-997f-3e029ba93130",
+    "commit": "440a50baf64f60858d489f0804e2e1d9c3ba0b02",
+    "status": "succeeded",
+    "stages": [
+      {
+        "id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "key": "build-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:37.669957+00:00",
+        "completed_at": "2026-12-10T15:27:39.330483+00:00",
+        "failure": null
+      },
+      {
+        "id": "468cd8c8-2a29-4f2f-ba0d-86f813e2f6aa",
+        "key": "build-2",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:38.777182+00:00",
+        "completed_at": "2026-12-10T15:27:39.947621+00:00",
+        "failure": null
+      },
+      {
+        "id": "a9215cc4-bdc1-46c2-b174-78101c9f09c3",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:35.893933+00:00",
+        "completed_at": "2026-12-10T15:27:35.955617+00:00",
+        "failure": null
+      },
+      {
+        "id": "1ceacf1b-4ee4-4352-8ab8-86e652166fc6",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:35.744268+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "34e7c038-5fa7-40b9-aa42-46cfe6de3f97",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:35.744078+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "d5fbb44e-b3cb-4976-a847-51eec5b90846",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:35.744171+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "1b9666a8-0d75-43fb-9620-0ca86bac83e1",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:35.744220+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "d2eb04e8-3846-41e8-8770-4795e231a11e",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:44.589190+00:00",
+        "completed_at": "2026-12-10T15:27:44.640712+00:00",
+        "failure": null
+      },
+      {
+        "id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:40.020779+00:00",
+        "completed_at": "2026-12-10T15:27:41.075610+00:00",
+        "failure": null
+      },
+      {
+        "id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "key": "test-2",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:42.812514+00:00",
+        "completed_at": "2026-12-10T15:27:44.079000+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "a4575fa1-95c7-458f-b31f-d3d8425c43ef",
+          "number": 1,
+          "stage_id": "a9215cc4-bdc1-46c2-b174-78101c9f09c3",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:35.884587+00:00",
+          "finished_at": "2026-12-10T15:27:35.952254+00:00",
+          "reason": null
+        },
+        {
+          "id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+          "number": 1,
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:36.635867+00:00",
+          "finished_at": "2026-12-10T15:27:39.325565+00:00",
+          "reason": null
+        },
+        {
+          "id": "d926ffb4-7ed4-4722-8d01-6e8d25fb374e",
+          "number": 1,
+          "stage_id": "468cd8c8-2a29-4f2f-ba0d-86f813e2f6aa",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:37.707826+00:00",
+          "finished_at": "2026-12-10T15:27:39.944173+00:00",
+          "reason": null
+        },
+        {
+          "id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+          "number": 1,
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:40.011951+00:00",
+          "finished_at": "2026-12-10T15:27:41.071061+00:00",
+          "reason": null
+        },
+        {
+          "id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+          "number": 1,
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:41.749156+00:00",
+          "finished_at": "2026-12-10T15:27:44.074816+00:00",
+          "reason": null
+        },
+        {
+          "id": "5f107e81-6990-4afb-ae5b-a6372bc519ae",
+          "number": 1,
+          "stage_id": "d2eb04e8-3846-41e8-8770-4795e231a11e",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:44.582021+00:00",
+          "finished_at": "2026-12-10T15:27:44.635961+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        },
+        {
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": 0.0,
+          "skipped": 1,
+          "coverage": null,
+          "framework": "unittest"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "37905284-361f-4e1c-af73-8b9d1b9a3fee",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+          "kind": "build_output",
+          "filename": "build-output.tar.gz",
+          "size": 184,
+          "sha256": "e4fa2a31770df9fd3f31c98e08d4bbe0ea377d415d091b9597bbc7dd49cdc71a",
+          "expires_at": "2026-12-24T15:27:39.323629+00:00",
+          "created_at": "2026-12-10T15:27:39.316941+00:00"
+        },
+        {
+          "id": "c39548b7-3877-4077-90a3-bd0a4971e728",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-24T15:27:41.067010+00:00",
+          "created_at": "2026-12-10T15:27:41.059744+00:00"
+        },
+        {
+          "id": "80e616ee-eeeb-4e09-b243-32efcc3e737a",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 96,
+          "sha256": "3fb390f1c629b4b7b07b1a0ff3de7b0f37b4ff738df88a418fda267490fa5c06",
+          "expires_at": "2026-12-24T15:27:44.071059+00:00",
+          "created_at": "2026-12-10T15:27:44.063916+00:00"
+        },
+        {
+          "id": "1d552594-0c31-4029-9535-31a5914b5c7a",
+          "stage_id": "d2eb04e8-3846-41e8-8770-4795e231a11e",
+          "attempt_id": "5f107e81-6990-4afb-ae5b-a6372bc519ae",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 435,
+          "sha256": "1274a6dec1c44bbdbdb3ca551450030b38a354c63b0e6039998d4211910b9ec0",
+          "expires_at": "2026-12-24T15:27:44.633948+00:00",
+          "created_at": "2026-12-10T15:27:44.625139+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 16,
+        "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:38.880214+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:27:38.880214+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:27:38.880214+00:00"
+      },
+      {
+        "sequence": 19,
+        "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:38.880214+00:00"
+      },
+      {
+        "sequence": 20,
+        "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+        "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337",
+        "level": "info",
+        "text": "Wrote dist/index.html",
+        "created_at": "2026-12-10T15:27:38.969387+00:00"
+      },
+      {
+        "sequence": 25,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "TAP version 13",
+        "created_at": "2026-12-10T15:27:40.728322+00:00"
+      },
+      {
+        "sequence": 26,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# Subtest: build fixture arithmetic",
+        "created_at": "2026-12-10T15:27:40.800925+00:00"
+      },
+      {
+        "sequence": 27,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "ok 1 - build fixture arithmetic",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 28,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "  ---",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 29,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "  duration_ms: 1.415874",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 30,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "  type: 'test'",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 31,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "  ...",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 32,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "1..1",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 33,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# tests 1",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 34,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# suites 0",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 35,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# pass 1",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 36,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# fail 0",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 37,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# cancelled 0",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 38,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# skipped 0",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 39,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# todo 0",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 40,
+        "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+        "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75",
+        "level": "info",
+        "text": "# duration_ms 120.557896",
+        "created_at": "2026-12-10T15:27:40.830918+00:00"
+      },
+      {
+        "sequence": 45,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "test_app_is_ready (test_app.BuildTest.test_app_is_ready) ... ok",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 46,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "test_environment_marker (test_app.BuildTest.test_environment_marker) ... skipped 'optional environment variable'",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 47,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 48,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "----------------------------------------------------------------------",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 49,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "Ran 2 tests in 0.000s",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 50,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      },
+      {
+        "sequence": 51,
+        "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+        "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0",
+        "level": "info",
+        "text": "OK (skipped=1)",
+        "created_at": "2026-12-10T15:27:43.827838+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "commit": "440a50baf64f60858d489f0804e2e1d9c3ba0b02",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.685676+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.884587+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:35.884587+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.944128+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.944128+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.944128+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.944128+00:00",
+        "data": {
+          "stage": "build-2",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:35.944128+00:00",
+        "data": {
+          "stage": "test-2",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:36.635867+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:37.707826+00:00",
+        "data": {
+          "stage": "build-2",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:38.880214+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:38.880214+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:38.880214+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:38.880214+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:38.969387+00:00",
+        "data": {
+          "text": "Wrote dist/index.html",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "355bdf58-c204-4d9d-b7c3-50965fa8f6c6",
+          "attempt_id": "988fea41-b7d2-4d6b-b07e-75ba55da6337"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:39.316941+00:00",
+        "data": {
+          "stage": "build-1",
+          "artifact_id": "37905284-361f-4e1c-af73-8b9d1b9a3fee",
+          "artifact_kind": "build_output"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:39.316941+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:39.936955+00:00",
+        "data": {
+          "stage": "build-2",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:40.011951+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.728322+00:00",
+        "data": {
+          "text": "TAP version 13",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.800925+00:00",
+        "data": {
+          "text": "# Subtest: build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "ok 1 - build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "  ---",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "  duration_ms: 1.415874",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "  type: 'test'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "  ...",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 32,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "1..1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 33,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# tests 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 34,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# suites 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 35,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# pass 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 36,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# fail 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 37,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# cancelled 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 38,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# skipped 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 39,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# todo 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 40,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:40.830918+00:00",
+        "data": {
+          "text": "# duration_ms 120.557896",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "e37c6c8b-29d9-4298-b99f-bc2756cf32d6",
+          "attempt_id": "cae60e0a-708f-4c65-9ea0-7017eda31e75"
+        }
+      },
+      {
+        "sequence": 41,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:27:41.059744+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 42,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:41.059744+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "c39548b7-3877-4077-90a3-bd0a4971e728",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 43,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:41.059744+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 44,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:41.749156+00:00",
+        "data": {
+          "stage": "test-2",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 45,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "test_app_is_ready (test_app.BuildTest.test_app_is_ready) ... ok",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 46,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "test_environment_marker (test_app.BuildTest.test_environment_marker) ... skipped 'optional environment variable'",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 47,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 48,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "----------------------------------------------------------------------",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 49,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "Ran 2 tests in 0.000s",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 50,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 51,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:43.827838+00:00",
+        "data": {
+          "text": "OK (skipped=1)",
+          "level": "info",
+          "stage": "test-2",
+          "stage_id": "b32900be-130a-46d1-a53d-9dafa61c4dae",
+          "attempt_id": "6c9d56a4-7fdb-4188-b335-dceb646eaeb0"
+        }
+      },
+      {
+        "sequence": 52,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:27:44.063916+00:00",
+        "data": {
+          "stage": "test-2",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 53,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:44.063916+00:00",
+        "data": {
+          "stage": "test-2",
+          "artifact_id": "80e616ee-eeeb-4e09-b243-32efcc3e737a",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 54,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:44.063916+00:00",
+        "data": {
+          "stage": "test-2",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 55,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:44.063916+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 56,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:44.582021+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 57,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:44.625139+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "1d552594-0c31-4029-9535-31a5914b5c7a",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 58,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:44.625139+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 59,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:44.625139+00:00",
+        "data": {
+          "reason": null,
+          "status": "succeeded"
+        }
+      }
+    ]
+  },
+  "timeout": {
+    "execution_id": "7ae1da48-2415-4b33-beda-119e2192f363",
+    "snapshot": "58037148-2d53-4a36-9af1-3fea494f460c",
+    "version": "3efb1c6b-d326-4aee-8f4d-13961f9501cc",
+    "commit": "978f77b88cb9f2fe5355784a7c4ed8cff3b76fb6",
+    "status": "timed_out",
+    "stages": [
+      {
+        "id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "key": "build-1",
+        "status": "timed_out",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:48.862133+00:00",
+        "completed_at": "2026-12-10T15:27:55.162878+00:00",
+        "failure": "The stage exceeded its execution timeout."
+      },
+      {
+        "id": "5d975354-3d45-4849-b6bd-99c46049f179",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:47.045395+00:00",
+        "completed_at": "2026-12-10T15:27:47.113067+00:00",
+        "failure": null
+      },
+      {
+        "id": "343a6ae2-2353-4475-9f76-064f3285e577",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:45.340968+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "bd8ada3d-debc-47e6-af1e-dd410c4c412a",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:45.340792+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "6e328d12-ae13-4b9b-88b3-93b19b5bc54b",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:45.340858+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "b3e77b92-7842-44b6-a000-51e07b645901",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:27:45.340912+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "5631b346-5654-483a-bad3-97d6e27acfe5",
+        "key": "release",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:56.938617+00:00",
+        "completed_at": "2026-12-10T15:27:56.990329+00:00",
+        "failure": null
+      },
+      {
+        "id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "key": "test-1",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:27:49.970768+00:00",
+        "completed_at": "2026-12-10T15:27:51.007827+00:00",
+        "failure": null
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "010eeba0-3f07-493c-aaa8-f537f01f4bde",
+          "number": 1,
+          "stage_id": "5d975354-3d45-4849-b6bd-99c46049f179",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:46.009817+00:00",
+          "finished_at": "2026-12-10T15:27:47.110260+00:00",
+          "reason": null
+        },
+        {
+          "id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+          "number": 1,
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "status": "timed_out",
+          "created_at": "2026-12-10T15:27:47.790071+00:00",
+          "finished_at": "2026-12-10T15:27:55.159910+00:00",
+          "reason": "The stage exceeded its execution timeout."
+        },
+        {
+          "id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+          "number": 1,
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:48.888385+00:00",
+          "finished_at": "2026-12-10T15:27:51.003737+00:00",
+          "reason": null
+        },
+        {
+          "id": "b8967555-ef5a-4e50-9ff2-7da60aff24c6",
+          "number": 1,
+          "stage_id": "5631b346-5654-483a-bad3-97d6e27acfe5",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:27:55.841283+00:00",
+          "finished_at": "2026-12-10T15:27:56.985851+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "78cb357e-40e6-483d-944d-e934859badba",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-24T15:27:50.999904+00:00",
+          "created_at": "2026-12-10T15:27:50.993294+00:00"
+        },
+        {
+          "id": "cac6afdb-29e8-4673-b215-4ec48791aecc",
+          "stage_id": "5631b346-5654-483a-bad3-97d6e27acfe5",
+          "attempt_id": "b8967555-ef5a-4e50-9ff2-7da60aff24c6",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 190,
+          "sha256": "3793fce884f1fc182384e20213bff2220157df756b973c54d10314048044980c",
+          "expires_at": "2026-12-24T15:27:56.984204+00:00",
+          "created_at": "2026-12-10T15:27:56.974944+00:00"
+        }
+      ]
+    },
+    "logs": [
+      {
+        "sequence": 14,
+        "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:50.113333+00:00"
+      },
+      {
+        "sequence": 15,
+        "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+        "level": "info",
+        "text": "> build",
+        "created_at": "2026-12-10T15:27:50.113333+00:00"
+      },
+      {
+        "sequence": 16,
+        "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+        "level": "info",
+        "text": "> node build.js",
+        "created_at": "2026-12-10T15:27:50.113333+00:00"
+      },
+      {
+        "sequence": 17,
+        "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+        "level": "info",
+        "text": "",
+        "created_at": "2026-12-10T15:27:50.113333+00:00"
+      },
+      {
+        "sequence": 18,
+        "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+        "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d",
+        "level": "info",
+        "text": "Waiting inside fixture build",
+        "created_at": "2026-12-10T15:27:50.162027+00:00"
+      },
+      {
+        "sequence": 19,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "TAP version 13",
+        "created_at": "2026-12-10T15:27:50.681608+00:00"
+      },
+      {
+        "sequence": 20,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# Subtest: build fixture arithmetic",
+        "created_at": "2026-12-10T15:27:50.749649+00:00"
+      },
+      {
+        "sequence": 21,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "ok 1 - build fixture arithmetic",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 22,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "  ---",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 23,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "  duration_ms: 1.261885",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 24,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "  type: 'test'",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 25,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "  ...",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 26,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "1..1",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 27,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# tests 1",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 28,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# suites 0",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 29,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# pass 1",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 30,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# fail 0",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 31,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# cancelled 0",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 32,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# skipped 0",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 33,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# todo 0",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      },
+      {
+        "sequence": 34,
+        "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+        "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb",
+        "level": "info",
+        "text": "# duration_ms 116.042098",
+        "created_at": "2026-12-10T15:27:50.777873+00:00"
+      }
+    ],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "commit": "978f77b88cb9f2fe5355784a7c4ed8cff3b76fb6",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:45.296510+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:46.009817+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:46.009817+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:47.103890+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:47.103890+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:47.103890+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:47.790071+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:48.888385+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.113333+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d"
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.113333+00:00",
+        "data": {
+          "text": "> build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d"
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.113333+00:00",
+        "data": {
+          "text": "> node build.js",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.113333+00:00",
+        "data": {
+          "text": "",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d"
+        }
+      },
+      {
+        "sequence": 18,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.162027+00:00",
+        "data": {
+          "text": "Waiting inside fixture build",
+          "level": "info",
+          "stage": "build-1",
+          "stage_id": "27a6274b-aca6-4a21-822f-56c87cddb48b",
+          "attempt_id": "5457cbda-3f1a-44c7-87ed-fcdc1945f76d"
+        }
+      },
+      {
+        "sequence": 19,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.681608+00:00",
+        "data": {
+          "text": "TAP version 13",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 20,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.749649+00:00",
+        "data": {
+          "text": "# Subtest: build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 21,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "ok 1 - build fixture arithmetic",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 22,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "  ---",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 23,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "  duration_ms: 1.261885",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 24,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "  type: 'test'",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 25,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "  ...",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 26,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "1..1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 27,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# tests 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 28,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# suites 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 29,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# pass 1",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 30,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# fail 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 31,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# cancelled 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 32,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# skipped 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 33,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# todo 0",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 34,
+        "kind": "stage.log",
+        "created_at": "2026-12-10T15:27:50.777873+00:00",
+        "data": {
+          "text": "# duration_ms 116.042098",
+          "level": "info",
+          "stage": "test-1",
+          "stage_id": "943a4cd8-3a91-4de0-8260-774e2cf87267",
+          "attempt_id": "35f79d4d-f784-428e-91f6-6fedcff2ebeb"
+        }
+      },
+      {
+        "sequence": 35,
+        "kind": "stage.tests",
+        "created_at": "2026-12-10T15:27:50.993294+00:00",
+        "data": {
+          "stage": "test-1",
+          "failed": 0,
+          "passed": 1
+        }
+      },
+      {
+        "sequence": 36,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:50.993294+00:00",
+        "data": {
+          "stage": "test-1",
+          "artifact_id": "78cb357e-40e6-483d-944d-e934859badba",
+          "artifact_kind": "test_report"
+        }
+      },
+      {
+        "sequence": 37,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:50.993294+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 38,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:55.152640+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": "The stage exceeded its execution timeout.",
+          "status": "timed_out",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 39,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:55.152640+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 40,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:55.841283+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 41,
+        "kind": "stage.artifact",
+        "created_at": "2026-12-10T15:27:56.974944+00:00",
+        "data": {
+          "stage": "release",
+          "artifact_id": "cac6afdb-29e8-4673-b215-4ec48791aecc",
+          "artifact_kind": "execution_summary"
+        }
+      },
+      {
+        "sequence": 42,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:27:56.974944+00:00",
+        "data": {
+          "stage": "release",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 43,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:27:56.974944+00:00",
+        "data": {
+          "reason": "At least one stage is timed out.",
+          "status": "timed_out"
+        }
+      }
+    ]
+  },
+  "cancel": {
+    "execution_id": "0226403b-c526-4cd8-98c3-02696eb6b844",
+    "snapshot": "23489134-907b-4706-b227-096909516864",
+    "version": "3af40b8c-7b8c-45dc-ad70-2056862cfeca",
+    "commit": "978f77b88cb9f2fe5355784a7c4ed8cff3b76fb6",
+    "status": "canceled",
+    "stages": [
+      {
+        "id": "49804b8f-16f8-4dc8-930c-0c6cb02b66fb",
+        "key": "build-1",
+        "status": "canceled",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:30:00.361015+00:00",
+        "completed_at": "2026-12-10T15:30:00.530936+00:00",
+        "failure": "Cancelled by a workspace member."
+      },
+      {
+        "id": "05c9b18b-4718-4559-a82a-6f95421cf03b",
+        "key": "checkout",
+        "status": "succeeded",
+        "attempt_count": 1,
+        "started_at": "2026-12-10T15:29:58.508375+00:00",
+        "completed_at": "2026-12-10T15:29:58.578604+00:00",
+        "failure": null
+      },
+      {
+        "id": "077a2e0b-caa2-4d5c-8f8a-a7a555507776",
+        "key": "deploy",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:29:57.905351+00:00",
+        "failure": "Deployment adapters arrive in Phase 7."
+      },
+      {
+        "id": "be1fe4e4-57f8-456f-866c-4628f2aa3e57",
+        "key": "phase-4",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:29:57.905184+00:00",
+        "failure": "Security scanner adapters arrive in Phase 4."
+      },
+      {
+        "id": "06e97c0d-d041-439d-8cf9-a57275394d22",
+        "key": "phase-5",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:29:57.905247+00:00",
+        "failure": "Image building and container scanners require a registered image builder."
+      },
+      {
+        "id": "e090f154-7031-410a-9ba5-8e6e7c328791",
+        "key": "phase-6",
+        "status": "skipped",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:29:57.905299+00:00",
+        "failure": "Private preview security checks arrive in Phase 4."
+      },
+      {
+        "id": "8e971939-8ca1-4bd1-95f0-4c5f45d82f7a",
+        "key": "release",
+        "status": "canceled",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:30:00.531080+00:00",
+        "failure": "Cancelled by a workspace member."
+      },
+      {
+        "id": "c0b34d81-3ff1-4fbc-abba-81a9e0a7a2c9",
+        "key": "test-1",
+        "status": "canceled",
+        "attempt_count": 0,
+        "started_at": null,
+        "completed_at": "2026-12-10T15:30:00.531144+00:00",
+        "failure": "Cancelled by a workspace member."
+      }
+    ],
+    "results": {
+      "attempts": [
+        {
+          "id": "3f1e02b7-52d1-4bd5-a856-62061accd70c",
+          "number": 1,
+          "stage_id": "05c9b18b-4718-4559-a82a-6f95421cf03b",
+          "status": "succeeded",
+          "created_at": "2026-12-10T15:29:58.500643+00:00",
+          "finished_at": "2026-12-10T15:29:58.575829+00:00",
+          "reason": null
+        },
+        {
+          "id": "981d67fb-917b-4173-8fdd-e42ca81981ba",
+          "number": 1,
+          "stage_id": "49804b8f-16f8-4dc8-930c-0c6cb02b66fb",
+          "status": "running",
+          "created_at": "2026-12-10T15:29:59.256877+00:00",
+          "finished_at": null,
+          "reason": null
+        }
+      ],
+      "tests": [],
+      "artifacts": []
+    },
+    "logs": [],
+    "events": [
+      {
+        "sequence": 1,
+        "kind": "run.created",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "commit": "978f77b88cb9f2fe5355784a7c4ed8cff3b76fb6",
+          "trigger": "manual"
+        }
+      },
+      {
+        "sequence": 2,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 3,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "stage": "phase-4",
+          "reason": "Security scanner adapters arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 4,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "stage": "phase-5",
+          "reason": "Image building and container scanners require a registered image builder.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 5,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "stage": "phase-6",
+          "reason": "Private preview security checks arrive in Phase 4.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 6,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:57.862521+00:00",
+        "data": {
+          "stage": "deploy",
+          "reason": "Deployment adapters arrive in Phase 7.",
+          "status": "skipped",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 7,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:58.500643+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 8,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:29:58.500643+00:00",
+        "data": {
+          "reason": null,
+          "status": "running"
+        }
+      },
+      {
+        "sequence": 9,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:58.568785+00:00",
+        "data": {
+          "stage": "checkout",
+          "reason": null,
+          "status": "succeeded",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 10,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:58.568785+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 11,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:58.568785+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": null,
+          "status": "queued",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 12,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:29:59.256877+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": null,
+          "status": "running",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 13,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:30:00.516391+00:00",
+        "data": {
+          "stage": "build-1",
+          "reason": "Cancelled by a workspace member.",
+          "status": "canceled",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 14,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:30:00.516391+00:00",
+        "data": {
+          "stage": "release",
+          "reason": "Cancelled by a workspace member.",
+          "status": "canceled",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 15,
+        "kind": "stage.status",
+        "created_at": "2026-12-10T15:30:00.516391+00:00",
+        "data": {
+          "stage": "test-1",
+          "reason": "Cancelled by a workspace member.",
+          "status": "canceled",
+          "attempt": 0
+        }
+      },
+      {
+        "sequence": 16,
+        "kind": "run.status",
+        "created_at": "2026-12-10T15:30:00.516391+00:00",
+        "data": {
+          "reason": "Cancelled by a workspace member.",
+          "status": "canceled"
+        }
+      },
+      {
+        "sequence": 17,
+        "kind": "run.action",
+        "created_at": "2026-12-10T15:30:00.516391+00:00",
+        "data": {
+          "action": "cancel",
+          "request_id": "cec61785-058a-4b60-9518-70afa2c5ef15"
+        }
+      }
+    ]
+  },
+  "node_rerun": {
+    "execution_id": "1196ec87-3848-4f90-b44d-530f1e084b4b",
+    "original_execution": "125956cb-0132-43b3-92e1-87c63d950c56",
+    "snapshot": "8ac90af0-8db5-429b-8071-d80bfdde33e7",
+    "version": "f7ad6b66-df92-4b96-a8a6-efaff0cb6302",
+    "commit": "3e3f8ae328345c65cd3d09b6c51f87988ba436b9",
+    "status": "succeeded"
+  }
+}

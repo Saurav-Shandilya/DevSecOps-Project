@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+**/__pycache__
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+.venv
+infra/nginx/certs
+docs/screenshots
+!examples/phase3/**/.env.example

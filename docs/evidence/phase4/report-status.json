@@ -1,0 +1,79 @@
+{
+  "trivy-image": {
+    "status": "completed",
+    "version": "0.67.2",
+    "detail": null,
+    "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
+    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a"
+  },
+  "gosec": {
+    "status": "completed",
+    "version": "2.22.11",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "zap": {
+    "status": "unavailable",
+    "version": "",
+    "detail": "The approved scanner image is unavailable on this worker.",
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "trivy": {
+    "status": "completed",
+    "version": "0.67.2",
+    "detail": null,
+    "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
+    "subject_digest": ""
+  },
+  "syft": {
+    "status": "completed",
+    "version": "1.54.1",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "semgrep": {
+    "status": "completed",
+    "version": "1.145.0",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "grype-image": {
+    "status": "completed",
+    "version": "0.121.3",
+    "detail": null,
+    "database_updated_at": "2026-12-10T06:26:23+00:00",
+    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a"
+  },
+  "hadolint": {
+    "status": "completed",
+    "version": "2.14.0",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "grype": {
+    "status": "completed",
+    "version": "0.121.3",
+    "detail": null,
+    "database_updated_at": "2026-12-10T06:26:23+00:00",
+    "subject_digest": ""
+  },
+  "bandit": {
+    "status": "completed",
+    "version": "1.9.2",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "gitleaks": {
+    "status": "completed",
+    "version": "8.24.3",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": ""
+  }
+}

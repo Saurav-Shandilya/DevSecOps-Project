@@ -1,0 +1,27 @@
+# Run only on isolated runners. Configure referenced variables in the provider.
+stages:
+- ci
+workflow:
+  rules:
+  - if: $CI_PIPELINE_SOURCE == "web"
+  - if: $CI_PIPELINE_SOURCE == "api"
+build-1:
+  stage: ci
+  image: node:22-bookworm-slim
+  tags:
+  - devsecops-isolated
+  timeout: 600s
+  needs: []
+  script:
+  - cd -- .
+  - npm run build
+test-1:
+  stage: ci
+  image: node:22-bookworm-slim
+  tags:
+  - devsecops-isolated
+  timeout: 600s
+  needs: []
+  script:
+  - cd -- .
+  - node --test
