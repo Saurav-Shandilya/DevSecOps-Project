@@ -1,0 +1,204 @@
+{
+  "provider": {
+    "status": "available",
+    "reason": null,
+    "models": [
+      "all-minilm:latest",
+      "qwen2.5:1.5b"
+    ],
+    "checked_at": "2026-12-10T21:14:46.270929+00:00"
+  },
+  "mcp_server": {
+    "name": "devsecops-evidence",
+    "version": "1.0.0"
+  },
+  "mcp_tool_count": 14,
+  "mcp_log_evidence": [
+    {
+      "source": {
+        "kind": "log",
+        "id": "37",
+        "run_id": "1780e94c-b43a-4010-9619-d5ba6f008ca2"
+      },
+      "facts": {
+        "sequence": 37,
+        "level": "error",
+        "observation": "The synthetic build command reported its controlled build error"
+      }
+    }
+  ],
+  "unauthorized_tool_rejected": true,
+  "memory": [
+    {
+      "id": "71f4eebf-2011-4fb3-9c81-c9af72c438ac",
+      "collection": "build_history",
+      "origin": "stage::27fc0bd4-a6b6-4184-842a-747d330ca24c",
+      "content": "{\"adapter\": \"checkout\", \"attempts\": 1, \"runtime\": \"static\", \"stage\": \"checkout\", \"status\": \"succeeded\"}",
+      "source": {
+        "id": "27fc0bd4-a6b6-4184-842a-747d330ca24c",
+        "kind": "stage"
+      },
+      "revision": "6dfb4d48074cb51cd4c62a6cb751b004a72e139d2faf3c15da310fa64d694c31",
+      "expires_at": "2027-01-09T21:15:39.210320+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "bfb017bd-cd97-4f35-a2b6-2f4236ad3bf3",
+      "collection": "build_history",
+      "origin": "stage::ca4d85de-f6be-47f3-b568-1f257c6d39dc",
+      "content": "{\"adapter\": \"test\", \"attempts\": 1, \"runtime\": \"node\", \"stage\": \"test-1\", \"status\": \"succeeded\"}",
+      "source": {
+        "id": "ca4d85de-f6be-47f3-b568-1f257c6d39dc",
+        "kind": "stage"
+      },
+      "revision": "7716124365f370adbbf8f2cef12fdaa4974186de13510e0d7bdf48cf71c05d2f",
+      "expires_at": "2027-01-09T21:15:39.211261+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "df9d3e87-e7b3-4b67-bfe0-517b3a762883",
+      "collection": "build_history",
+      "origin": "stage::e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+      "content": "{\"adapter\": \"build\", \"attempts\": 1, \"runtime\": \"node\", \"stage\": \"build-1\", \"status\": \"failed\"}",
+      "source": {
+        "id": "e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+        "kind": "stage"
+      },
+      "revision": "5be12cb1e9f4dc8987c75e5dde5185390fd0e82d73dae4031e546d8bed288c0b",
+      "expires_at": "2027-01-09T21:15:39.212123+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "2eb61215-2f25-4588-bdc8-e445c9561132",
+      "collection": "build_history",
+      "origin": "stage::e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+      "content": "{\"stage\": \"build-1\", \"status\": \"failed\"}",
+      "source": {
+        "id": "e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+        "kind": "stage"
+      },
+      "revision": "c6f73d0cd7f2b4eafedaa51a14f4d7ab7706cd49a51379a4c3ffcd92393ba9a8",
+      "expires_at": "2027-01-09T21:15:39.217858+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "cd20fe0c-2197-4b45-be7d-da121999f4b8",
+      "collection": "execution_memory",
+      "origin": "run::1780e94c-b43a-4010-9619-d5ba6f008ca2",
+      "content": "{\"approval_recorded\": false, \"approval_required\": false, \"commit\": \"0a08f9e436700f72160612657c2f0071343f037c\", \"environment\": \"testing\", \"status\": \"failed\"}",
+      "source": {
+        "id": "1780e94c-b43a-4010-9619-d5ba6f008ca2",
+        "kind": "run"
+      },
+      "revision": "dae64ff96058bdec482118eb2cb2deea22af94a0f1fb2078c7082894276a986c",
+      "expires_at": "2027-01-09T21:15:39.217088+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "5de86156-ce17-4c81-a4e5-d534264f11c6",
+      "collection": "pipeline_logs",
+      "origin": "log:1780e94c-b43a-4010-9619-d5ba6f008ca2:37",
+      "content": "{\"level\": \"error\", \"observation\": \"The synthetic build command reported its controlled build error\", \"sequence\": 37}",
+      "source": {
+        "id": "37",
+        "kind": "log",
+        "run_id": "1780e94c-b43a-4010-9619-d5ba6f008ca2"
+      },
+      "revision": "f9e2e0e4fd5873e215737fe094a6b08c147b0fe4b66d55c4b8981b60f8d1d1a5",
+      "expires_at": "2027-01-09T21:15:39.209239+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "c1d2e782-a284-4c38-a31e-8e6fb8dd0426",
+      "collection": "repository_config",
+      "origin": "detection::5d18825a-88ea-493c-8d42-269d57927b9b",
+      "content": "{\"build_configured\": true, \"commit\": \"0a08f9e436700f72160612657c2f0071343f037c\", \"framework\": \"Node.js\", \"languages\": [\"JavaScript\"], \"manifests\": [\"package.json\"], \"test_configured\": true}",
+      "source": {
+        "id": "5d18825a-88ea-493c-8d42-269d57927b9b",
+        "kind": "detection"
+      },
+      "revision": "cfd60152f532e751ec2d9206de8f85c16fbc540b42a0ad68c1c5739df822187c",
+      "expires_at": "2027-01-09T21:15:39.212880+00:00",
+      "embedding_model": "all-minilm"
+    },
+    {
+      "id": "50a60564-43de-4cee-8c95-57a4090d3999",
+      "collection": "tool_docs",
+      "origin": "Build triage",
+      "content": "Build troubleshooting begins with the recorded compilation result and the approved runtime.",
+      "source": {
+        "kind": "approved_document",
+        "title": "Build triage"
+      },
+      "revision": "489c38194e2ed2e87efa19bbe5ff38716f2de344039d12ed5eaa86e2109890cd",
+      "expires_at": "2027-01-09T21:15:12.924842+00:00",
+      "embedding_model": "all-minilm"
+    }
+  ],
+  "retrieval": {
+    "mode": "hybrid",
+    "evidence": [
+      {
+        "source": {
+          "kind": "memory",
+          "id": "50a60564-43de-4cee-8c95-57a4090d3999"
+        },
+        "facts": {
+          "collection": "tool_docs",
+          "excerpt": "Build troubleshooting begins with the recorded compilation result and the approved runtime.",
+          "retrieval": "hybrid"
+        }
+      },
+      {
+        "source": {
+          "kind": "memory",
+          "id": "5de86156-ce17-4c81-a4e5-d534264f11c6"
+        },
+        "facts": {
+          "collection": "pipeline_logs",
+          "excerpt": "{\"level\": \"error\", \"observation\": \"The synthetic build command reported its controlled build error\", \"sequence\": 37}",
+          "retrieval": "hybrid"
+        }
+      },
+      {
+        "source": {
+          "kind": "memory",
+          "id": "2eb61215-2f25-4588-bdc8-e445c9561132"
+        },
+        "facts": {
+          "collection": "build_history",
+          "excerpt": "{\"stage\": \"build-1\", \"status\": \"failed\"}",
+          "retrieval": "hybrid"
+        }
+      },
+      {
+        "source": {
+          "kind": "memory",
+          "id": "c1d2e782-a284-4c38-a31e-8e6fb8dd0426"
+        },
+        "facts": {
+          "collection": "repository_config",
+          "excerpt": "{\"build_configured\": true, \"commit\": \"0a08f9e436700f72160612657c2f0071343f037c\", \"framework\": \"Node.js\", \"languages\": [\"JavaScript\"], \"manifests\": [\"package.json\"], \"test_configured\": true}",
+          "retrieval": "hybrid"
+        }
+      },
+      {
+        "source": {
+          "kind": "memory",
+          "id": "df9d3e87-e7b3-4b67-bfe0-517b3a762883"
+        },
+        "facts": {
+          "collection": "build_history",
+          "excerpt": "{\"adapter\": \"build\", \"attempts\": 1, \"runtime\": \"node\", \"stage\": \"build-1\", \"status\": \"failed\"}",
+          "retrieval": "hybrid"
+        }
+      }
+    ],
+    "reason": null
+  },
+  "qualified": {
+    "build": true,
+    "test": true,
+    "security": true
+  }
+}

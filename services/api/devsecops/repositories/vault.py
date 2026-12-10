@@ -26,7 +26,7 @@ KEY_ID = "development-v1"
 
 class Binding(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    purpose: Literal["variable", "integration", "webhook"]
+    purpose: Literal["variable", "integration", "webhook", "ai-provider"]
     organization_id: UUID
     subject_id: UUID
     project_id: UUID | None = None
@@ -175,3 +175,11 @@ def execution_values(body: ExecutionValues, request: Request):
            or not item.binding.environment_id or not item.binding.value_id for item in body.items):
         raise Problem(403, "secret_purpose_denied", "This workload may only redeem scoped execution values.")
     return {"values": [unseal(item).decode() for item in body.items]}
+
+
+@app.post("/v1/ai-provider-key")
+def ai_provider_key(body: OpenItem, request: Request):
+    require_service(request, "AI_VAULT_TOKEN")
+    if body.binding.purpose != "ai-provider" or body.binding.subject_id != body.binding.organization_id:
+        raise Problem(403, "secret_purpose_denied", "This workload may redeem only the organization model key.")
+    return {"value": unseal(body).decode()}

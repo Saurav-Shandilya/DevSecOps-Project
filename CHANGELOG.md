@@ -23,3 +23,10 @@
 - Added isolated defensive scanner stages, tool metadata, and real advisory and SBOM reporting.
 - Added normalized project-scoped findings, cross-scanner observations, sanitized exports, and audited triage.
 - Added Security Center, run report views, workspace policy controls, and fail-closed packaging gates.
+- Verified all supported scanner adapters with the private fixture, including passive ZAP on recorded loopback traffic. Retained repeated finding locations and verified that unresolved critical findings and missing required coverage block packaging.
+
+## Phase 5
+
+- Added a durable, project-scoped investigation ledger, specialized agent task graphs, scoped evidence, provider budgets and a private model gateway.
+- Added local Ollama and hosted protocol adapters, authenticated MCP evidence tools, pgvector retrieval and versioned memory.
+- Added AI Agents, investigation workspaces, a contextual assistant, model settings and pipeline and Security Center investigation actions.

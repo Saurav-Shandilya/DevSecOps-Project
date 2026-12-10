@@ -6,6 +6,7 @@ import { builder, dateLabel, manager, request, scope, workspaceUrl } from '@/api
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
+import { InvestigateButton } from '@/agents/panels'
 import './styles.css'
 
 export const severities = ['critical', 'high', 'medium', 'low', 'info', 'unknown'] as const
@@ -125,6 +126,7 @@ function FindingDetails({ id }: { id: string }) {
       {builder(workspace.role) && item.assignee_id !== user.id && <Button size="small" variant="outline" disabled={review.isPending}
         onClick={() => review.mutate()}>Assign to me for review</Button>}
       {review.error && <Failure error={review.error} />}
+      <InvestigateButton projectId={item.project_id} findingId={item.id} />
       <h3>Recorded observations</h3>
       {item.observations?.map(observation => <div key={observation.report_id} className="security-observation">
         <Link className="section-link" to={workspaceUrl(workspace.id, '/security?tab=reports&report=' + observation.report_id)}>

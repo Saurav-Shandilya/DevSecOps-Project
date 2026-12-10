@@ -110,6 +110,22 @@ The browser database role is restricted by forced row security and project visib
 
 ## Phase 4 scanner evidence
 
-`20261210_05` adds `security_scan_reports`, `security_findings`, and `security_observations`. Scan reports are keyed to the existing tenant, project, run, stage, and single attempt. Findings use a project-scoped fingerprint. Each report adds a distinct observation, preserving scanner provenance when compatible advisory, package, and installed-version records are correlated. The displayed review state does not acknowledge or resolve the underlying evidence.
+`20261210_05` adds `security_scan_reports`, `security_findings`, and `security_observations`. Scan reports are keyed to the existing tenant, project, run, stage, and single attempt. Findings use a project-scoped fingerprint. Each report adds a distinct observation, preserving scanner provenance when compatible advisory, package, and installed-version records are correlated. When multiple results in one report share a fingerprint, the observation retains the highest-severity result and includes the other sanitized entries in `additional_occurrences`. Open and in-review findings remain unresolved.
 
 `20261210_06` adds `organization_scan_policies` with optimistic policy revision and workspace manager ownership. `20261210_07` adds the digest of an admitted scan subject to the report. Forced RLS extends to the new tables. The browser role reads through organization and project scope. Scoped developers can initiate audited review, and the worker-broker database role writes admitted scanner evidence.
+
+## Phase 5 investigation and knowledge records
+
+Migration `20261210_08` enables pgvector on PostgreSQL 18 and adds the Phase 5 ledger. The Compose service uses an equivalent PostgreSQL major version with the vector extension and retains the existing PostgreSQL volume. Migration role provisioning adds the narrowly granted `devsecops_ai` identity.
+
+| Relation | Records |
+| --- | --- |
+| `ai_settings` | Workspace profile revision, encrypted key envelope, activation principal, automatic analysis start time, provider health |
+| `ai_investigations` | Project-scoped request, run and finding references, trigger, lease fence, attempts, timestamps, validated report and usage |
+| `ai_tasks` | Specialized agent, dependencies, durable task state, validated output, timestamps and usage |
+| `ai_events` | Ordered execution, tool, audit, validation and usage events |
+| `ai_evidence` | Stable evidence identifiers, originating tools, scoped source pointers and allowlisted facts |
+| `ai_conversations` | Owner, project, optional run and related assistant investigations |
+| `ai_documents` | Project collections, versioned chunks, source references, expiry, embedding model and 384-dimensional vector |
+
+Composite foreign keys carry organization and project scope through jobs, tasks, citations and conversations. All new relations enforce row security. Conversation rows and related evidence are visible to their requester. The trusted AI worker role is limited to the ledger and uses separately scoped application-role transactions for source data. The vector column has an HNSW index and the text column has a GIN keyword index.

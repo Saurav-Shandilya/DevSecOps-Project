@@ -1,0 +1,23 @@
+{
+  "run_id": "d14dc820-7863-4c19-b6a0-49dd10e29e35",
+  "pinned_commit": "dc980dfdf858578364de2ac4896a360ac4eac545",
+  "scanner": {
+    "id": "88d6e8cc-de8d-4dc6-91c4-7c72ccbf6281",
+    "key": "scan-trivy-image",
+    "status": "blocked",
+    "attempt_count": 1,
+    "started_at": "2026-12-10T20:16:54.523737+00:00",
+    "completed_at": "2026-12-10T20:16:54.544486+00:00",
+    "failure": "The detected source or approved immutable scan target is unavailable."
+  },
+  "packaging": {
+    "id": "523de397-de74-42b8-838c-d58ac8a29086",
+    "key": "release",
+    "status": "blocked",
+    "attempt_count": 0,
+    "started_at": null,
+    "completed_at": "2026-12-10T20:17:02.335432+00:00",
+    "failure": "Mandatory scan coverage or severity policy blocked packaging."
+  },
+  "status": "blocked"
+}

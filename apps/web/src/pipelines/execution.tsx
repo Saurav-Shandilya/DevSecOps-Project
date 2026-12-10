@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Activity, ArrowLeft, Download, GitBranch, Package, Terminal, Workflow } from 'lucide-react'
+import { ArrowLeft, Download, GitBranch, Package, Terminal, Workflow } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { builder, dateLabel, manager, request, scope, workspaceUrl } from '@/api'
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import { PipelineFlow, StatusPill } from './flow'
 import { elapsed, terminal, type ExecutionEvent, type LogItem, type Results, type Run } from './types'
 import './styles.css'
 import { ExecutionSecurity } from '@/scanning/security'
+import { InvestigateButton, RunAiAnalysis } from '@/agents/panels'
 
 const tabs = ['Overview', 'Logs', 'Test results', 'Artifacts', 'Configuration', 'Execution events', 'Security', 'AI analysis'] as const
 type Tab = typeof tabs[number]
@@ -157,7 +158,9 @@ export function ExecutionPage() {
 function ExecutionDetail({ projectId, runId }: { projectId: string; runId: string }) {
   const { workspace, user } = useWorkspace()
   const client = useQueryClient()
-  const [tab, setTab] = useState<Tab>('Overview')
+  const [parameters] = useSearchParams()
+  const requestedTab = parameters.get('tab') as Tab | null
+  const [tab, setTab] = useState<Tab>(requestedTab && tabs.includes(requestedTab) ? requestedTab : 'Overview')
   const [stage, setStage] = useState('')
   const base = projectPath(workspace.id, projectId)
   const path = base + '/executions/' + runId
@@ -208,6 +211,10 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
         <div className="pipeline-toolbar"><div className="pipeline-filters">
           <Button size="small" variant="outline" onClick={() => { setStage(''); setTab('Logs') }}><Terminal size={15} /> Open logs</Button>
           {selectedSpec && <Button size="small" variant="outline" onClick={() => setTab('Logs')}>{selectedSpec.name} logs</Button>}
+          {selectedSpec && selected && (['failed', 'blocked', 'timed_out'].includes(selected.status) ||
+            selectedSpec.adapter === 'scan' && selected.status === 'skipped') &&
+            <InvestigateButton projectId={projectId} runId={runId}
+              question={`Investigate the ${selectedSpec.name} stage.`} />}
         </div>{selected && <span>{selected.failure ?? `${selected.attempt_count} attempts · ${elapsed(selected.started_at, selected.completed_at)}`}</span>}</div>
       </section>
       <section className="panel"><nav className="pipeline-tabs" aria-label="Execution details" role="tablist">
@@ -251,8 +258,7 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
               <div>Attempt {item.number}<small>{stages.find(row => row.id === item.stage_id)?.key}</small></div>
               <div><StatusPill status={item.status} /></div><div>{item.reason}</div><span>{dateLabel(item.created_at)}</span></div>)}</>}
           {tab === 'Security' && <ExecutionSecurity path={path} />}
-          {tab === 'AI analysis' && <Empty icon={Activity} title="AI analysis is scheduled"
-            detail="Evidence analysis agents are planned for Phase 5." />}
+          {tab === 'AI analysis' && <RunAiAnalysis projectId={projectId} runId={runId} />}
         </div>
       </section>
     </div>

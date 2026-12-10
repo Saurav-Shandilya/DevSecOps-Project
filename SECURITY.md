@@ -69,4 +69,12 @@ An independent host watchdog removes a sandbox when its worker exits or stops fo
 
 Scanner commands and rules are chosen by the trusted worker. Project-controlled ignore configuration is excluded from scanner snapshots, and supported scanners disable inline ignore pragmas. Scanner sandboxes receive a source snapshot or an operator-admitted archive. They receive no application variables and use no outbound network. Only public advisory caches are made available to dependency scans.
 
-The broker records ruleset and scanner image provenance, exposure-safe references, and the raw report checksum. Raw match strings, request and response bodies, tokens, and source excerpts do not enter the project data or execution events. Incomplete or unavailable reports cannot satisfy mandatory policy. Workspace minimums are merged into the run policy, and stricter changes while a run is queued are checked before packaging. A finding in review remains subject to policy.
+The broker records ruleset and scanner image provenance, exposure-safe references, and the raw report checksum. Raw match strings, request and response bodies, tokens, and source excerpts do not enter the project data or execution events. Incomplete or unavailable reports cannot satisfy mandatory policy. Workspace minimums are merged into the run policy, and current scanner policy is checked at claim and before creating a packaging inventory. Open and in-review critical findings block production packaging.
+
+## Phase 5 model and evidence boundary
+
+The AI transport accepts normalized platform data under a bounded schema. Untrusted log text becomes categorized evidence attached to genuine sequence numbers. Scanner evidence comes from the sanitized Phase 4 projection. Repository evidence is restricted to the verified synthetic snapshot adapter. Vault credentials, variable value envelopes, unsanitized scanner output, artifact bodies and generic network or shell interfaces are outside the tool registry.
+
+Prompt input contains separate trusted instructions and bounded untrusted JSON. Tool selection and argument checks execute in the backend. The model cannot enlarge an allowlist or change scope by embedding instructions in documentation, log data or outputs. Endpoint selection comes from workspace policy and the operator origin list. The gateway disables redirects, separates model access credentials from inference data, and enforces timeout and response-size caps.
+
+Investigations store public summaries, typed evidence pointers and human review decisions. Backend access is checked before queue processing, tool calls, final validation and each event replay batch. Core security and production policies continue to operate independently.

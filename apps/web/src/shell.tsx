@@ -26,7 +26,7 @@ const groups: { label: string; links: NavItem[] }[] = [
   ] },
   { label: 'Security & AI', links: [
     { name: 'Security Center', icon: futureModules.security.icon, path: '/security' },
-    { ...futureModules.agents, path: '/agents' },
+    { name: futureModules.agents.name, icon: futureModules.agents.icon, path: '/agents' },
   ] },
   { label: 'Administration', links: [
     { name: 'Team', path: '/team', icon: Users },

@@ -59,20 +59,21 @@ def test_reject_cycle_unknown_dependencies_and_unapproved_commands():
         topological(invalid)
 
 
-def prepared():
+def prepared(fixture="node", build=None):
     api = client()
     _, actor = account(api, "Pipeline owner")
     organization = workspace(api, actor, "Phase 3 test")
     auth = headers(actor)
-    response = api.post(organization + "/execution-fixtures/node/import", headers=auth)
+    response = api.post(organization + f"/execution-fixtures/{fixture}/import", headers=auth)
     assert response.status_code == 201, response.text
     draft = response.json()
     project = organization + "/projects/" + draft["project_id"]
     response = api.post(project + "/onboarding/detect", json={"revision": draft["revision"]}, headers=auth)
     assert response.status_code == 200, response.text
     draft = response.json()
-    build = {"project_name": "Node verification", "framework": "Node.js", "root": ".",
-             "build": "npm run build", "test": "node --test", "output_directory": "dist"}
+    if build is None:
+        build = {"project_name": "Node verification", "framework": "Node.js", "root": ".",
+                 "build": "npm run build", "test": "node --test", "output_directory": "dist"}
     response = api.put(project + "/onboarding/build", json={"revision": draft["revision"], "configuration": build},
                        headers=auth)
     assert response.status_code == 200, response.text

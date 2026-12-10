@@ -1,0 +1,1037 @@
+{
+  "investigation": {
+    "id": "189cdd87-3774-47f9-a76e-ba39e2cb4f18",
+    "project_id": "e13007b4-d7f5-4e06-af9b-2540b341da1f",
+    "run_id": "1780e94c-b43a-4010-9619-d5ba6f008ca2",
+    "finding_id": null,
+    "conversation_id": null,
+    "trigger": "manual",
+    "state": "completed",
+    "model": {
+      "model": "qwen2.5:1.5b",
+      "provider": "ollama"
+    },
+    "error": null,
+    "usage": {
+      "tools": 9,
+      "input_tokens": 1459,
+      "output_tokens": 80,
+      "charged_tokens": 7337
+    },
+    "started_at": "2026-12-10T21:15:13.379395+00:00",
+    "completed_at": "2026-12-10T21:15:39.220999+00:00",
+    "created_at": "2026-12-10T21:15:13.087202+00:00",
+    "result": {
+      "status": "analyzed",
+      "sections": [
+        {
+          "agent": "build",
+          "status": "analyzed",
+          "problem": "The synthetic build command reported its controlled build error",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "observation",
+              "evidence_id": "66007922-db31-4960-8ab4-57f2a43cfeb1"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the recorded build diagnostic and the approved runtime before correcting the build configuration.",
+              "evidence_ids": [
+                "66007922-db31-4960-8ab4-57f2a43cfeb1"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rerun_build"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        {
+          "agent": "code",
+          "status": "analyzed",
+          "problem": "test-1 has recorded status succeeded.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "0182334d-8547-4ea2-83bd-b9f2e846f193"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "5d269c86-5895-4628-91a6-1e8927e94c7a"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Inspect the source location linked to this issue and validate any proposed correction.",
+              "evidence_ids": [
+                "0182334d-8547-4ea2-83bd-b9f2e846f193",
+                "5d269c86-5895-4628-91a6-1e8927e94c7a"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "review_source"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        {
+          "agent": "planner",
+          "status": "analyzed",
+          "problem": "The synthetic build command reported its controlled build error",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "observation",
+              "evidence_id": "66007922-db31-4960-8ab4-57f2a43cfeb1"
+            },
+            {
+              "fact": "collection",
+              "evidence_id": "338a229f-48c6-4a98-98bd-bf81bb5d6af7"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "66007922-db31-4960-8ab4-57f2a43cfeb1",
+                "338a229f-48c6-4a98-98bd-bf81bb5d6af7"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        }
+      ]
+    },
+    "question": "",
+    "tasks": [
+      {
+        "agent": "build",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "The synthetic build command reported its controlled build error",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "observation",
+              "evidence_id": "66007922-db31-4960-8ab4-57f2a43cfeb1"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the recorded build diagnostic and the approved runtime before correcting the build configuration.",
+              "evidence_ids": [
+                "66007922-db31-4960-8ab4-57f2a43cfeb1"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rerun_build"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 426,
+          "output_tokens": 25
+        },
+        "started_at": "2026-12-10T21:15:16.164945+00:00",
+        "completed_at": "2026-12-10T21:15:27.325128+00:00"
+      },
+      {
+        "agent": "code",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "test-1 has recorded status succeeded.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "0182334d-8547-4ea2-83bd-b9f2e846f193"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "5d269c86-5895-4628-91a6-1e8927e94c7a"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Inspect the source location linked to this issue and validate any proposed correction.",
+              "evidence_ids": [
+                "0182334d-8547-4ea2-83bd-b9f2e846f193",
+                "5d269c86-5895-4628-91a6-1e8927e94c7a"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "review_source"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 398,
+          "output_tokens": 25
+        },
+        "started_at": "2026-12-10T21:15:16.239243+00:00",
+        "completed_at": "2026-12-10T21:15:30.680219+00:00"
+      },
+      {
+        "agent": "planner",
+        "state": "completed",
+        "dependencies": [
+          "build",
+          "code"
+        ],
+        "result": {
+          "status": "analyzed",
+          "problem": "The synthetic build command reported its controlled build error",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "observation",
+              "evidence_id": "66007922-db31-4960-8ab4-57f2a43cfeb1"
+            },
+            {
+              "fact": "collection",
+              "evidence_id": "338a229f-48c6-4a98-98bd-bf81bb5d6af7"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "66007922-db31-4960-8ab4-57f2a43cfeb1",
+                "338a229f-48c6-4a98-98bd-bf81bb5d6af7"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 635,
+          "output_tokens": 30
+        },
+        "started_at": "2026-12-10T21:15:30.684061+00:00",
+        "completed_at": "2026-12-10T21:15:39.201548+00:00"
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": 838,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "planning",
+        "attempt": 1,
+        "recovered": false
+      },
+      "created_at": "2026-12-10T21:15:13.378688+00:00"
+    },
+    {
+      "id": 839,
+      "kind": "investigation.plan",
+      "agent": null,
+      "payload": {
+        "dependencies": {
+          "code": [],
+          "build": [],
+          "planner": [
+            "build",
+            "code"
+          ]
+        }
+      },
+      "created_at": "2026-12-10T21:15:13.389793+00:00"
+    },
+    {
+      "id": 857,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:16.163983+00:00"
+    },
+    {
+      "id": 858,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.167782+00:00"
+    },
+    {
+      "id": 859,
+      "kind": "tool.started",
+      "agent": "build",
+      "payload": {
+        "tool": "pipeline_logs"
+      },
+      "created_at": "2026-12-10T21:15:16.171026+00:00"
+    },
+    {
+      "id": 860,
+      "kind": "tool.completed",
+      "agent": "build",
+      "payload": {
+        "tool": "pipeline_logs",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "66007922-db31-4960-8ab4-57f2a43cfeb1"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:16.177524+00:00"
+    },
+    {
+      "id": 861,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.180497+00:00"
+    },
+    {
+      "id": 862,
+      "kind": "tool.started",
+      "agent": "build",
+      "payload": {
+        "tool": "build_results"
+      },
+      "created_at": "2026-12-10T21:15:16.183480+00:00"
+    },
+    {
+      "id": 863,
+      "kind": "tool.completed",
+      "agent": "build",
+      "payload": {
+        "tool": "build_results",
+        "count": 3,
+        "reason": null,
+        "evidence_ids": [
+          "891814e6-ce4e-48e8-be05-688f89c555de",
+          "e4ece0f2-abfa-486a-b187-828f52129e52",
+          "2866c929-60b1-44b2-9219-21fc734e1adf"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:16.189753+00:00"
+    },
+    {
+      "id": 864,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.193097+00:00"
+    },
+    {
+      "id": 865,
+      "kind": "tool.started",
+      "agent": "build",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:16.196674+00:00"
+    },
+    {
+      "id": 866,
+      "kind": "tool.completed",
+      "agent": "build",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "df6a31b2-9d39-428b-ab46-fdcc87409a62"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:16.206419+00:00"
+    },
+    {
+      "id": 867,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:16.209782+00:00"
+    },
+    {
+      "id": 868,
+      "kind": "usage.reserved",
+      "agent": "build",
+      "payload": {
+        "cost": 0,
+        "tokens": 2334
+      },
+      "created_at": "2026-12-10T21:15:16.216392+00:00"
+    },
+    {
+      "id": 869,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:16.238408+00:00"
+    },
+    {
+      "id": 870,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.242035+00:00"
+    },
+    {
+      "id": 871,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "pinned_repository_file"
+      },
+      "created_at": "2026-12-10T21:15:16.245414+00:00"
+    },
+    {
+      "id": 872,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "pinned_repository_file",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:16.252576+00:00"
+    },
+    {
+      "id": 873,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.255159+00:00"
+    },
+    {
+      "id": 874,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:16.258260+00:00"
+    },
+    {
+      "id": 875,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "d49464a5-c0e5-48f0-bd5b-51906d00179c"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:16.266923+00:00"
+    },
+    {
+      "id": 876,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:16.269889+00:00"
+    },
+    {
+      "id": 877,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "build_results"
+      },
+      "created_at": "2026-12-10T21:15:16.272860+00:00"
+    },
+    {
+      "id": 878,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "build_results",
+        "count": 3,
+        "reason": null,
+        "evidence_ids": [
+          "1a49c8c0-bbb4-496e-8946-35b0e4ea512c",
+          "0182334d-8547-4ea2-83bd-b9f2e846f193",
+          "5d269c86-5895-4628-91a6-1e8927e94c7a"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:16.279351+00:00"
+    },
+    {
+      "id": 879,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:16.282835+00:00"
+    },
+    {
+      "id": 880,
+      "kind": "usage.reserved",
+      "agent": "code",
+      "payload": {
+        "cost": 0,
+        "tokens": 2203
+      },
+      "created_at": "2026-12-10T21:15:16.288959+00:00"
+    },
+    {
+      "id": 889,
+      "kind": "usage.recorded",
+      "agent": "build",
+      "payload": {
+        "input_tokens": 426,
+        "output_tokens": 25
+      },
+      "created_at": "2026-12-10T21:15:27.302332+00:00"
+    },
+    {
+      "id": 890,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:27.308060+00:00"
+    },
+    {
+      "id": 891,
+      "kind": "validation.accepted",
+      "agent": "build",
+      "payload": {
+        "observations": 1
+      },
+      "created_at": "2026-12-10T21:15:27.320926+00:00"
+    },
+    {
+      "id": 892,
+      "kind": "agent.state",
+      "agent": "build",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:27.324124+00:00"
+    },
+    {
+      "id": 893,
+      "kind": "usage.recorded",
+      "agent": "code",
+      "payload": {
+        "input_tokens": 398,
+        "output_tokens": 25
+      },
+      "created_at": "2026-12-10T21:15:30.654173+00:00"
+    },
+    {
+      "id": 894,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:30.667158+00:00"
+    },
+    {
+      "id": 895,
+      "kind": "validation.accepted",
+      "agent": "code",
+      "payload": {
+        "observations": 2
+      },
+      "created_at": "2026-12-10T21:15:30.676374+00:00"
+    },
+    {
+      "id": 896,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:30.679412+00:00"
+    },
+    {
+      "id": 897,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:30.683343+00:00"
+    },
+    {
+      "id": 898,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:30.686900+00:00"
+    },
+    {
+      "id": 899,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:30.690346+00:00"
+    },
+    {
+      "id": 900,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "3dd25bfd-b5e1-4790-b7e2-594b8ec14c5e"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:30.698816+00:00"
+    },
+    {
+      "id": 901,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:30.701863+00:00"
+    },
+    {
+      "id": 902,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation"
+      },
+      "created_at": "2026-12-10T21:15:30.705032+00:00"
+    },
+    {
+      "id": 903,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation",
+        "count": 2,
+        "reason": null,
+        "evidence_ids": [
+          "67c631ff-583c-45d6-ada9-cef56ff12ec8",
+          "d720b08d-d0a1-4d63-a636-7d60bed6261f"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:30.710969+00:00"
+    },
+    {
+      "id": 904,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:30.714062+00:00"
+    },
+    {
+      "id": 905,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory"
+      },
+      "created_at": "2026-12-10T21:15:30.717148+00:00"
+    },
+    {
+      "id": 906,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "338a229f-48c6-4a98-98bd-bf81bb5d6af7"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:30.723941+00:00"
+    },
+    {
+      "id": 907,
+      "kind": "agent.handoff",
+      "agent": "planner",
+      "payload": {
+        "from_agents": [
+          "build",
+          "code"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:30.727350+00:00"
+    },
+    {
+      "id": 908,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:30.731168+00:00"
+    },
+    {
+      "id": 909,
+      "kind": "usage.reserved",
+      "agent": "planner",
+      "payload": {
+        "cost": 0,
+        "tokens": 2800
+      },
+      "created_at": "2026-12-10T21:15:30.737141+00:00"
+    },
+    {
+      "id": 934,
+      "kind": "usage.recorded",
+      "agent": "planner",
+      "payload": {
+        "input_tokens": 635,
+        "output_tokens": 30
+      },
+      "created_at": "2026-12-10T21:15:39.169863+00:00"
+    },
+    {
+      "id": 935,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:39.183233+00:00"
+    },
+    {
+      "id": 936,
+      "kind": "validation.accepted",
+      "agent": "planner",
+      "payload": {
+        "observations": 2
+      },
+      "created_at": "2026-12-10T21:15:39.197541+00:00"
+    },
+    {
+      "id": 937,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:39.200645+00:00"
+    },
+    {
+      "id": 938,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "completed",
+        "reason": null
+      },
+      "created_at": "2026-12-10T21:15:39.220587+00:00"
+    },
+    {
+      "id": 939,
+      "kind": "investigation.notification",
+      "agent": null,
+      "payload": {
+        "state": "completed"
+      },
+      "created_at": "2026-12-10T21:15:39.220587+00:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "66007922-db31-4960-8ab4-57f2a43cfeb1",
+      "tool": "pipeline_logs",
+      "source": {
+        "id": "37",
+        "kind": "log",
+        "run_id": "1780e94c-b43a-4010-9619-d5ba6f008ca2"
+      },
+      "facts": {
+        "level": "error",
+        "sequence": 37,
+        "observation": "The synthetic build command reported its controlled build error"
+      },
+      "available": true
+    },
+    {
+      "id": "891814e6-ce4e-48e8-be05-688f89c555de",
+      "tool": "build_results",
+      "source": {
+        "id": "27fc0bd4-a6b6-4184-842a-747d330ca24c",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "checkout",
+        "status": "succeeded",
+        "adapter": "checkout",
+        "runtime": "static",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "e4ece0f2-abfa-486a-b187-828f52129e52",
+      "tool": "build_results",
+      "source": {
+        "id": "ca4d85de-f6be-47f3-b568-1f257c6d39dc",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "test-1",
+        "status": "succeeded",
+        "adapter": "test",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "2866c929-60b1-44b2-9219-21fc734e1adf",
+      "tool": "build_results",
+      "source": {
+        "id": "e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "build-1",
+        "status": "failed",
+        "adapter": "build",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "df6a31b2-9d39-428b-ab46-fdcc87409a62",
+      "tool": "project_metadata",
+      "source": {
+        "id": "5d18825a-88ea-493c-8d42-269d57927b9b",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+        "framework": "Node.js",
+        "languages": [
+          "JavaScript"
+        ],
+        "manifests": [
+          "package.json"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "d49464a5-c0e5-48f0-bd5b-51906d00179c",
+      "tool": "project_metadata",
+      "source": {
+        "id": "5d18825a-88ea-493c-8d42-269d57927b9b",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+        "framework": "Node.js",
+        "languages": [
+          "JavaScript"
+        ],
+        "manifests": [
+          "package.json"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "1a49c8c0-bbb4-496e-8946-35b0e4ea512c",
+      "tool": "build_results",
+      "source": {
+        "id": "27fc0bd4-a6b6-4184-842a-747d330ca24c",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "checkout",
+        "status": "succeeded",
+        "adapter": "checkout",
+        "runtime": "static",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "0182334d-8547-4ea2-83bd-b9f2e846f193",
+      "tool": "build_results",
+      "source": {
+        "id": "ca4d85de-f6be-47f3-b568-1f257c6d39dc",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "test-1",
+        "status": "succeeded",
+        "adapter": "test",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "5d269c86-5895-4628-91a6-1e8927e94c7a",
+      "tool": "build_results",
+      "source": {
+        "id": "e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "build-1",
+        "status": "failed",
+        "adapter": "build",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "3dd25bfd-b5e1-4790-b7e2-594b8ec14c5e",
+      "tool": "project_metadata",
+      "source": {
+        "id": "5d18825a-88ea-493c-8d42-269d57927b9b",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+        "framework": "Node.js",
+        "languages": [
+          "JavaScript"
+        ],
+        "manifests": [
+          "package.json"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "67c631ff-583c-45d6-ada9-cef56ff12ec8",
+      "tool": "policy_evaluation",
+      "source": {
+        "id": "1780e94c-b43a-4010-9619-d5ba6f008ca2",
+        "kind": "run"
+      },
+      "facts": {
+        "commit": "0a08f9e436700f72160612657c2f0071343f037c",
+        "status": "failed",
+        "environment": "testing",
+        "approval_recorded": false,
+        "approval_required": false
+      },
+      "available": true
+    },
+    {
+      "id": "d720b08d-d0a1-4d63-a636-7d60bed6261f",
+      "tool": "policy_evaluation",
+      "source": {
+        "id": "e218e848-2deb-40f2-bcaf-d0e735c17fa7",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "build-1",
+        "status": "failed"
+      },
+      "available": true
+    },
+    {
+      "id": "338a229f-48c6-4a98-98bd-bf81bb5d6af7",
+      "tool": "search_memory",
+      "source": {
+        "id": "50a60564-43de-4cee-8c95-57a4090d3999",
+        "kind": "memory"
+      },
+      "facts": {
+        "excerpt": "Build troubleshooting begins with the recorded compilation result and the approved runtime.",
+        "retrieval": "hybrid",
+        "collection": "tool_docs"
+      },
+      "available": true
+    }
+  ]
+}

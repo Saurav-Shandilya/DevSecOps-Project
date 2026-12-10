@@ -1,0 +1,305 @@
+{
+  "investigation": {
+    "id": "3c9c21b0-bd10-44cb-a4d0-a98296934308",
+    "project_id": "02076b98-5777-46aa-841f-9c9523ed8334",
+    "run_id": null,
+    "finding_id": null,
+    "conversation_id": null,
+    "trigger": "repository",
+    "state": "completed",
+    "model": {
+      "model": "qwen2.5:1.5b",
+      "provider": "ollama"
+    },
+    "error": null,
+    "usage": {
+      "tools": 3,
+      "input_tokens": 296,
+      "output_tokens": 21,
+      "charged_tokens": 1841
+    },
+    "started_at": "2026-12-10T21:16:20.468694+00:00",
+    "completed_at": "2026-12-10T21:16:34.135896+00:00",
+    "created_at": "2026-12-10T21:16:20.248635+00:00",
+    "result": {
+      "status": "analyzed",
+      "sections": [
+        {
+          "agent": "planner",
+          "status": "analyzed",
+          "problem": "Review the selected project evidence and the recorded validation requirements.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "framework",
+              "evidence_id": "7412ed1c-c2b0-4a56-862c-1d6f2865dc81"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "7412ed1c-c2b0-4a56-862c-1d6f2865dc81"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        }
+      ]
+    },
+    "question": "",
+    "tasks": [
+      {
+        "agent": "planner",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "Review the selected project evidence and the recorded validation requirements.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "framework",
+              "evidence_id": "7412ed1c-c2b0-4a56-862c-1d6f2865dc81"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "7412ed1c-c2b0-4a56-862c-1d6f2865dc81"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 296,
+          "output_tokens": 21
+        },
+        "started_at": "2026-12-10T21:16:23.594988+00:00",
+        "completed_at": "2026-12-10T21:16:34.127684+00:00"
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": 1054,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "planning",
+        "attempt": 1,
+        "recovered": false
+      },
+      "created_at": "2026-12-10T21:16:20.468021+00:00"
+    },
+    {
+      "id": 1055,
+      "kind": "investigation.plan",
+      "agent": null,
+      "payload": {
+        "dependencies": {
+          "planner": []
+        }
+      },
+      "created_at": "2026-12-10T21:16:20.476359+00:00"
+    },
+    {
+      "id": 1061,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:16:23.594051+00:00"
+    },
+    {
+      "id": 1062,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:16:23.597883+00:00"
+    },
+    {
+      "id": 1063,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:16:23.602251+00:00"
+    },
+    {
+      "id": 1064,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "7412ed1c-c2b0-4a56-862c-1d6f2865dc81"
+        ]
+      },
+      "created_at": "2026-12-10T21:16:23.610375+00:00"
+    },
+    {
+      "id": 1065,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:16:23.613873+00:00"
+    },
+    {
+      "id": 1066,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation"
+      },
+      "created_at": "2026-12-10T21:16:23.617161+00:00"
+    },
+    {
+      "id": 1067,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:16:23.622551+00:00"
+    },
+    {
+      "id": 1068,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:16:23.625232+00:00"
+    },
+    {
+      "id": 1069,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory"
+      },
+      "created_at": "2026-12-10T21:16:23.628665+00:00"
+    },
+    {
+      "id": 1070,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:16:23.635405+00:00"
+    },
+    {
+      "id": 1071,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:16:23.638672+00:00"
+    },
+    {
+      "id": 1072,
+      "kind": "usage.reserved",
+      "agent": "planner",
+      "payload": {
+        "cost": 0,
+        "tokens": 1841
+      },
+      "created_at": "2026-12-10T21:16:23.644191+00:00"
+    },
+    {
+      "id": 1079,
+      "kind": "usage.recorded",
+      "agent": "planner",
+      "payload": {
+        "input_tokens": 296,
+        "output_tokens": 21
+      },
+      "created_at": "2026-12-10T21:16:34.105390+00:00"
+    },
+    {
+      "id": 1080,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:16:34.117722+00:00"
+    },
+    {
+      "id": 1081,
+      "kind": "validation.accepted",
+      "agent": "planner",
+      "payload": {
+        "observations": 1
+      },
+      "created_at": "2026-12-10T21:16:34.124008+00:00"
+    },
+    {
+      "id": 1082,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:16:34.126608+00:00"
+    },
+    {
+      "id": 1083,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "completed",
+        "reason": null
+      },
+      "created_at": "2026-12-10T21:16:34.135496+00:00"
+    },
+    {
+      "id": 1084,
+      "kind": "investigation.notification",
+      "agent": null,
+      "payload": {
+        "state": "completed"
+      },
+      "created_at": "2026-12-10T21:16:34.135496+00:00"
+    }
+  ]
+}

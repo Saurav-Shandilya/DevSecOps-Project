@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 import uuid
@@ -55,17 +56,25 @@ def main(destination: Path, catalog: Path | None, image: Path | None, har_catalo
         print(name, report["status"], report["version"], report["counts"], report["detail"] or "", flush=True)
     destination.mkdir(parents=True, exist_ok=True)
     (destination / "report-status.json").write_text(json.dumps({
-        name: {key: entry[key] for key in ("status", "version", "detail", "database_updated_at", "subject_digest")}
+        name: {key: entry[key] for key in (
+            "id", "status", "version", "detail", "database_updated_at", "subject_digest", "report_digest",
+        )}
         for name, entry in reports.items()
     }, indent=2) + "\n")
-    for scanner in ("gitleaks", "bandit", "semgrep", "gosec", "hadolint", "syft"):
-        assert reports[scanner]["status"] == "completed", (scanner, reports[scanner]["detail"])
+    expected = {"gitleaks", "bandit", "semgrep", "gosec", "hadolint", "syft", "trivy", "grype"}
     if catalog and image:
+        expected.update(("trivy-image", "grype-image"))
         for tool in ("trivy-image", "grype-image"):
             assert reports[tool]["subject_digest"] == "sha256:" + digest
     if har_catalog:
+        expected.add("zap")
         assert reports["zap"]["subject_digest"] == "sha256:" + har_digest
-        assert reports["zap"]["status"] == "completed", reports["zap"]["detail"]
+    for scanner in expected:
+        entry = reports[scanner]
+        assert entry["status"] == "completed", (scanner, entry["detail"])
+        assert entry["version"] and re.fullmatch(r"[a-f0-9]{64}", entry["report_digest"])
+    if har_catalog:
+        assert reports["zap"]["findings"], "The private fixture should produce passive header observations."
     assert reports["gitleaks"]["counts"]["high"] > 0
     assert reports["hadolint"]["findings"]
     assert reports["bandit"]["findings"]
@@ -77,26 +86,33 @@ def main(destination: Path, catalog: Path | None, image: Path | None, har_catalo
     assert summary["total"] == len(findings["items"]) and summary["total"] > 0
     outsider = API("https://localhost:8443", "infra/nginx/certs/localhost.crt")
     for row in records:
-        assert outsider.request(api.root + "/security/reports/" + row["id"], expected=404)["code"] == "workspace_not_found"
+        path_to_report = api.root + "/security/reports/" + row["id"]
+        assert outsider.request(path_to_report, expected=404)["code"] == "workspace_not_found"
+        assert outsider.request(path_to_report + "/download", expected=404)["code"] == "workspace_not_found"
     report = next(iter(reports.values()))
     blob = api.request(api.root + "/security/reports/" + report["id"] + "/download")
     assert blob["report_digest"] == report["report_digest"]
     evidence = {"run_id": run["id"], "commit_sha": run["source"]["commit_sha"], "reports": reports,
-                "workspace_counts": summary, "cross_tenant_reports_denied": len(records)}
-    destination.mkdir(parents=True, exist_ok=True)
+                "workspace_counts": summary, "cross_tenant_reports_and_downloads_denied": 2 * len(records)}
     (destination / "security-execution.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    api.request(api.root + "/security/policy", {"revision": 0, "severity_threshold": "high",
-                                               "required_scanners": ["gitleaks"]}, method="PUT")
+    scanner_id = "gitleaks"
+    reason = "severity threshold"
+    policy = {"revision": 0, "severity_threshold": "high"}
+    if not catalog or not har_catalog:
+        scanner_id = "trivy-image" if not catalog else "zap"
+        reason = "approved immutable scan target is unavailable"
+        policy.pop("severity_threshold")
+    api.request(api.root + "/security/policy", {**policy, "required_scanners": [scanner_id]}, method="PUT")
     rerun = api.request(path + "/rerun", {"request_id": str(uuid.uuid4())})
     verification = api.wait(project + "/executions/" + rerun["id"], {"blocked"})
-    scanner = next(row for row in verification["stages"] if row["key"] == "scan-gitleaks")
+    scanner = next(row for row in verification["stages"] if row["key"] == "scan-" + scanner_id)
     release = next(row for row in verification["stages"] if row["key"] == "release")
-    assert scanner["status"] == "blocked" and "severity threshold" in scanner["failure"]
+    assert scanner["status"] == "blocked" and reason in scanner["failure"]
     assert release["status"] == "blocked"
     policy_check = {"run_id": rerun["id"], "pinned_commit": verification["source"]["commit_sha"],
                     "scanner": scanner, "packaging": release, "status": verification["status"]}
     (destination / "policy-block.json").write_text(json.dumps(policy_check, indent=2) + "\n")
-    print("Inherited severity policy blocked the scanner stage and packaging.", flush=True)
+    print(f"Workspace policy blocked {scanner_id} and packaging. {scanner['failure']}", flush=True)
 
 
 if __name__ == "__main__":

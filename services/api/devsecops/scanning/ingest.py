@@ -61,13 +61,13 @@ def record(db, run, stage, attempt, output: ScanOutput):
             ):
                 status, detail = "incomplete", REASONS["database"]
     scoped = {"organization_id": run.organization_id, "project_id": run.project_id}
-    correlated = {}
+    correlated: dict[str, list[dict]] = {}
     for finding in findings:
         key = hashlib.sha256(json.dumps(fingerprint(finding), separators=(",", ":")).encode()).hexdigest()
-        previous = correlated.get(key)
-        if previous is None or SEVERITIES[finding["severity"]] > SEVERITIES[previous["severity"]]:
-            correlated[key] = finding
-    counts = Counter(entry["severity"] for entry in correlated.values())
+        correlated.setdefault(key, []).append(finding)
+    ranked = {key: sorted(entries, key=lambda entry: SEVERITIES[entry["severity"]], reverse=True)
+              for key, entries in correlated.items()}
+    counts = Counter(entries[0]["severity"] for entries in ranked.values())
     report = ScanReport(**scoped, run_id=run.id, stage_id=stage.id, attempt_id=attempt.id, scanner=output.scanner,
                         status=status, version=token(output.version), ruleset=token(output.ruleset),
                         image_digest=output.image_digest, subject_digest=output.subject_digest, report_digest=hashlib.sha256(output.report.encode()).hexdigest(),
@@ -75,7 +75,7 @@ def record(db, run, stage, attempt, output: ScanOutput):
                         counts=dict(counts), components=components, detail=detail)
     db.add(report)
     db.flush()
-    for key, evidence in sorted(correlated.items()):
+    for key, (evidence, *additional) in sorted(ranked.items()):
         statement = insert(Finding).values(
             **scoped, fingerprint=key, category=evidence["category"], evidence=evidence,
             max_severity=SEVERITIES[evidence["severity"]], triage_state="open", last_seen_at=datetime.now(UTC),
@@ -88,5 +88,6 @@ def record(db, run, stage, attempt, output: ScanOutput):
                 "last_seen_at": func.greatest(Finding.last_seen_at, statement.excluded.last_seen_at),
             },
         ).returning(Finding.id))
-        db.add(Observation(**scoped, report_id=report.id, finding_id=identity, evidence=evidence))
+        observation = {**evidence, "additional_occurrences": additional} if additional else evidence
+        db.add(Observation(**scoped, report_id=report.id, finding_id=identity, evidence=observation))
     return report

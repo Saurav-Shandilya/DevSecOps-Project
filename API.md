@@ -141,4 +141,25 @@ Workspace routes use `/api/v1/organizations/{organization_id}/security`. Use `GE
 
 `GET /policy` reads workspace minimums. Managers use `PUT /policy` with the current revision. Project policy cannot weaken inherited scanner, severity, or coverage requirements. Eligible project members can assign a finding to themselves for review through `POST /projects/{project_id}/security/findings/{id}/review`. Review does not suppress findings or bypass a gate.
 
-The existing worker finish request may contain one scanner report. The broker checks the approved scanner ID against the fenced attempt and rejects generic scanner artifacts or logs. Report events contain safe identifiers and counts.
+The existing worker finish request may contain one scanner report. The broker checks the approved scanner ID against the fenced attempt and rejects generic scanner artifacts or logs. Report events contain safe identifiers and counts. Finding observations and report downloads include `additional_occurrences` when a report lists multiple sanitized results for the same fingerprint.
+
+## Phase 5 investigation and model contracts
+
+Workspace AI routes begin at `/api/v1/organizations/{organization_id}/ai`. Project AI routes begin at `/api/v1/organizations/{organization_id}/projects/{project_id}/ai`. Writes use the platform session, origin and CSRF controls.
+
+| Route | Contract |
+| --- | --- |
+| Workspace `GET /overview` | Scoped counts, real usage, validation outcomes, recent investigations and registered agent definitions |
+| Workspace `GET /settings`, `PUT /settings`, `POST /settings/probe` | Manager-only profile, optimistic revision, encrypted credential writes, discovery and status |
+| Project `GET /investigations`, `POST /investigations` | Scoped list and idempotent start with an optional run, finding or assistant conversation |
+| Project `GET /investigations/{id}`, `POST /investigations/{id}/cancel` | Durable task states, result, cancellation by the requester or manager |
+| Project `GET /investigations/{id}/events`, `GET /investigations/{id}/stream` | Ordered event read and scoped SSE replay with `Last-Event-ID` |
+| Project `GET /investigations/{id}/evidence` | Scoped evidence records and fresh source availability checks |
+| Project `POST /investigations/{id}/decision` | Manager review disposition persisted in decision memory |
+| Project `GET /conversations` | Requester's saved assistant turns within the project |
+| Project `GET /memory`, `GET /memory/search?q=…`, `POST /memory`, `DELETE /memory/{id}`, `PUT /memory/{id}/retention` | Inspect, retrieve and manage project memory with manager-only ingestion, deletion and retention |
+| Project `POST /mcp` | Stateless Streamable HTTP for MCP initialization, tools discovery and call, with optional scoped run or finding selection |
+
+MCP clients send `Accept: application/json, text/event-stream`, link a platform session to the endpoint and send the platform CSRF and origin headers. The server supports protocol revisions `2025-11-25` and `2025-06-18`. Tool schemas describe inputs and structured output, and the request is independently authorized against its project, run and finding. [MCP Streamable HTTP specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+
+The private model gateway receives version 1 inference contracts. The model produces a compact draft with short evidence aliases. Only the broker expands aliases into the project-scoped evidence UUIDs in the validated report.

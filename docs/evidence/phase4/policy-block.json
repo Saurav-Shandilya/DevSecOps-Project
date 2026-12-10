@@ -1,0 +1,23 @@
+{
+  "run_id": "ac6dcfaf-7c8a-441e-8538-480db890f785",
+  "pinned_commit": "dc980dfdf858578364de2ac4896a360ac4eac545",
+  "scanner": {
+    "id": "ec370f2a-9671-46c6-8893-1b0087a0955f",
+    "key": "scan-gitleaks",
+    "status": "blocked",
+    "attempt_count": 1,
+    "started_at": "2026-12-10T20:15:02.299507+00:00",
+    "completed_at": "2026-12-10T20:15:02.958238+00:00",
+    "failure": "A scanner finding met the configured severity threshold."
+  },
+  "packaging": {
+    "id": "d8fe9aef-536b-4bc9-bb35-af03fa7fc7a8",
+    "key": "release",
+    "status": "blocked",
+    "attempt_count": 0,
+    "started_at": null,
+    "completed_at": "2026-12-10T20:15:41.004710+00:00",
+    "failure": "Mandatory scan coverage or severity policy blocked packaging."
+  },
+  "status": "blocked"
+}

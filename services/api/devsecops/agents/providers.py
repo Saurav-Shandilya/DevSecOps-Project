@@ -1,0 +1,182 @@
+"""Fixed protocol adapters. Model context never controls an outbound destination."""
+
+import asyncio
+import json
+import os
+from urllib.parse import urlsplit
+
+import httpx
+
+from .contracts import ModelAnswer, Profile, Usage
+
+DEFAULT_ENDPOINT = {
+    "ollama": "http://ollama:11434", "openai": "https://api.openai.com/v1",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta", "anthropic": "https://api.anthropic.com/v1",
+    "compatible": "",
+}
+LIMIT = 256_000
+EMBEDDING_MODEL = "all-minilm"
+
+
+class ProviderError(ValueError):
+    pass
+
+
+def endpoint(profile: Profile) -> str:
+    value = (profile.endpoint or DEFAULT_ENDPOINT[profile.provider]).rstrip("/")
+    try:
+        url = urlsplit(value)
+        origin = f"{url.scheme}://{url.netloc}"
+        approved = set(os.getenv("AI_APPROVED_ORIGINS", "").split(","))
+        approved.update({"https://api.openai.com", "https://api.anthropic.com", "https://generativelanguage.googleapis.com"})
+        local = os.getenv("AI_OLLAMA_ORIGIN", "http://ollama:11434").rstrip("/")
+        if not url.hostname or url.username or url.password or url.query or url.fragment or url.port not in (
+            None, 443, 11434, 8080, 8443,
+        ):
+            raise ValueError
+        if profile.provider == "ollama":
+            if origin != local or url.path:
+                raise ValueError
+        elif url.scheme != "https" or origin not in approved or profile.provider != "compatible" and (
+            origin != urlsplit(DEFAULT_ENDPOINT[profile.provider]).scheme + "://" +
+            urlsplit(DEFAULT_ENDPOINT[profile.provider]).netloc
+        ):
+            raise ValueError
+        if any(part in {".", ".."} for part in url.path.split("/")) or any(x in value for x in ("\\", "%", "\n", "\r")):
+            raise ValueError
+    except ValueError as exc:
+        raise ProviderError("provider_endpoint_denied") from exc
+    return value
+
+
+def headers(profile: Profile, key: str | None) -> dict:
+    if profile.provider == "ollama":
+        return {}
+    if not key and profile.provider != "compatible":
+        raise ProviderError("provider_key_missing")
+    if not key:
+        return {}
+    if profile.provider == "anthropic":
+        return {"x-api-key": key, "anthropic-version": "2023-06-01"}
+    if profile.provider == "gemini":
+        return {"x-goog-api-key": key}
+    return {"Authorization": "Bearer " + key}
+
+
+def request_body(profile: Profile, system: str, data: str, schema: dict) -> tuple[str, dict]:
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": data}]
+    if profile.provider == "ollama":
+        return "/api/chat", {"model": profile.model, "messages": messages, "stream": True, "format": schema,
+                             "options": {"num_predict": profile.output_tokens, "temperature": 0}}
+    messages[0]["content"] += "\nReturn JSON for this schema:\n" + json.dumps(schema, separators=(",", ":"))
+    if profile.provider == "anthropic":
+        return "/messages", {"model": profile.model, "system": messages[0]["content"], "messages": messages[1:],
+                             "max_tokens": profile.output_tokens, "stream": True}
+    if profile.provider == "gemini":
+        return f"/models/{profile.model.removeprefix('models/')}:streamGenerateContent?alt=sse", {
+            "systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
+            "contents": [{"role": "user", "parts": [{"text": data}]}],
+            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": profile.output_tokens},
+        }
+    limit_field = "max_tokens" if profile.provider == "compatible" else "max_completion_tokens"
+    return "/chat/completions", {"model": profile.model, "messages": messages, "stream": True,
+                                 "response_format": {"type": "json_object"},
+                                 "stream_options": {"include_usage": True}, limit_field: profile.output_tokens}
+
+
+def parse_delta(provider: str, packet: dict) -> tuple[str, int | None, int | None]:
+    if packet.get("error") or packet.get("type") == "error":
+        raise ProviderError("provider_response_error")
+    if provider == "ollama":
+        return (packet.get("message", {}).get("content", ""), packet.get("prompt_eval_count"), packet.get("eval_count"))
+    if provider == "anthropic":
+        usage = packet.get("message", {}).get("usage", {}) | packet.get("usage", {})
+        return packet.get("delta", {}).get("text", ""), usage.get("input_tokens"), usage.get("output_tokens")
+    if provider == "gemini":
+        candidates = packet.get("candidates") or [{}]
+        usage = packet.get("usageMetadata", {})
+        parts = candidates[0].get("content", {}).get("parts", [])
+        return ("".join(item.get("text", "") for item in parts if not item.get("thought")),
+                usage.get("promptTokenCount"), usage.get("candidatesTokenCount"))
+    candidates = packet.get("choices") or [{}]
+    usage = packet.get("usage") or {}
+    return candidates[0].get("delta", {}).get("content") or "", usage.get("prompt_tokens"), usage.get("completion_tokens")
+
+
+def client(profile: Profile) -> httpx.AsyncClient:
+    return httpx.AsyncClient(base_url=endpoint(profile), timeout=profile.timeout_seconds,
+                             follow_redirects=False, trust_env=False)
+
+
+def verify_status(response: httpx.Response) -> None:
+    if response.status_code == 429:
+        raise ProviderError("provider_rate_limited")
+    if response.status_code in {401, 403}:
+        raise ProviderError("provider_credentials_rejected")
+    if not response.is_success:
+        raise ProviderError("provider_unavailable")
+
+
+async def complete(profile: Profile, key: str | None, system: str, data: str, schema: dict) -> ModelAnswer:
+    path, body = request_body(profile, system, data, schema)
+    size = input_tokens = output_tokens = 0
+    result = []
+    finished = False
+    try:
+        async with asyncio.timeout(profile.timeout_seconds), client(profile) as session:
+            async with session.stream("POST", path, json=body, headers=headers(profile, key)) as response:
+                verify_status(response)
+                pending = b""
+                async for chunk in response.aiter_bytes():
+                    size += len(chunk)
+                    if size > LIMIT:
+                        raise ProviderError("provider_response_too_large")
+                    lines = (pending + chunk).split(b"\n")
+                    pending = lines.pop()
+                    for line in lines:
+                        packet = line.removeprefix(b"data:").strip()
+                        if not packet or not packet.startswith(b"{"):
+                            continue
+                        entry = json.loads(packet)
+                        finished |= entry.get("done") is True
+                        delta, incoming, outgoing = parse_delta(profile.provider, entry)
+                        result.append(delta)
+                        input_tokens = incoming if incoming is not None else input_tokens
+                        output_tokens = outgoing if outgoing is not None else output_tokens
+        if not result or profile.provider == "ollama" and not finished:
+            raise ProviderError("provider_response_incomplete")
+        return ModelAnswer(content="".join(result), usage=Usage(input_tokens=input_tokens, output_tokens=output_tokens))
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise ProviderError("provider_timeout") from exc
+    except httpx.RequestError as exc:
+        raise ProviderError("provider_unavailable") from exc
+    except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as exc:
+        raise ProviderError("provider_response_invalid") from exc
+
+
+async def json_request(profile: Profile, key: str | None, path: str, body: dict | None = None) -> dict:
+    try:
+        async with asyncio.timeout(profile.timeout_seconds), client(profile) as session:
+            async with session.stream("POST" if body else "GET", path, json=body, headers=headers(profile, key)) as response:
+                verify_status(response)
+                data = bytearray()
+                async for chunk in response.aiter_bytes():
+                    data.extend(chunk)
+                    if len(data) > LIMIT:
+                        raise ProviderError("provider_response_too_large")
+                return json.loads(data)
+    except (TimeoutError, httpx.TimeoutException) as exc:
+        raise ProviderError("provider_timeout") from exc
+    except (httpx.RequestError, ValueError) as exc:
+        if isinstance(exc, ProviderError):
+            raise
+        raise ProviderError("provider_unavailable") from exc
+
+
+async def discover(profile: Profile, key: str | None) -> list[str]:
+    path = "/api/tags" if profile.provider == "ollama" else "/models"
+    result = await json_request(profile, key, path)
+    models = result.get("models", result.get("data", []))
+    from .contracts import identifier
+    return sorted({safe for item in models[:300]
+                   if (safe := identifier(item.get("name", item.get("id"))))})[:80]

@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-The architecture and Phases 1–4 are approved for implementation. Phase 5 requires its own approval. Finish one implementation phase at a time and report its acceptance results before requesting approval to proceed. [Architecture](ARCHITECTURE.md) defines trust boundaries. [Database](DATABASE.md), [API contracts](API.md), [Design system](DESIGN_SYSTEM.md), [Security](SECURITY.md), [Pipeline](PIPELINE.md), and [AI agents](AI_AGENTS.md) define interfaces and invariants. The implementation stack follows the brief. Direct production rollout, unrestricted network access, and secret-bearing untrusted executions are outside the runner contract. Dynamic security checking uses bounded passive observation of ordinary traffic from a private test environment.
+The architecture and Phases 1–5 are approved for implementation. Phase 6 requires explicit approval after Phase 5 review. Finish one implementation phase at a time and report its acceptance results before requesting approval to proceed. [Architecture](ARCHITECTURE.md) defines trust boundaries. [Database](DATABASE.md), [API contracts](API.md), [Design system](DESIGN_SYSTEM.md), [Security](SECURITY.md), [Pipeline](PIPELINE.md), and [AI agents](AI_AGENTS.md) define interfaces and invariants. The implementation stack follows the brief. Direct production rollout, unrestricted network access, and secret-bearing untrusted executions are outside the runner contract. Dynamic security checking uses bounded passive observation of ordinary traffic from a private test environment.
 
 ## Phase 1 — Foundation and design system
 
@@ -48,13 +48,18 @@ Run Semgrep, Bandit, Gosec, Gitleaks, Trivy filesystem/image, Hadolint, Grype, p
 
 ## Phase 5 — Agentic AI, MCP, shared memory and assistant
 
-Implement the eight agents, LangGraph orchestration, provider abstraction, local Ollama and configurable external API, internal MCP evidence tools, tenant-scoped pgvector memory, RAG and retention. Add contextual assistant streaming, evidence links, React Flow agent visualization, details, permissions and history. Explain deterministic preflight blockers with or without AI.
+Implement eight specialized agents with a durable task DAG, provider abstraction, local Ollama and configured external APIs, MCP evidence tools, tenant-scoped pgvector retrieval and memory retention. Provide a contextual assistant with validated progress streaming, evidence links, an event-driven React Flow graph, and investigation history. Keep deterministic preflight and execution independent of AI availability.
 
 | Gate | Acceptance evidence |
 | --- | --- |
-| 5A | A real local model analyzes an observed build/test/scanner failure and returns validated output with scoped evidence IDs. A configured external adapter is verified only when credentials and data policy permit. Core workflows operate with both disabled. |
-| 5B | Tests reject fabricated or unauthorized evidence, invalid output, permission-altering instructions in untrusted inputs and attempts to pass raw values to tools/provider/memory. Test tenant-scoped recall, retention/deletion and stale evidence. |
-| 5C | Agent animation and status derive from recorded communication events, and assistant citations resolve to authorized source records. Test insufficient evidence, tool timeout and provider outage. |
+| 5A — AI provider infrastructure | Verify genuine model connectivity, write-only provider configuration and structured responses. |
+| 5B — Multi-agent orchestration | Verify task routing, cooperation, persistent state, interruption recovery and bounded tool use. |
+| 5C — MCP and tool integration | Verify the MCP protocol and authorized access to platform evidence. |
+| 5D — RAG and shared memory | Verify retrieval, source references, persistence, retention and tenant isolation. |
+| 5E — Evidence grounding | Verify source identifiers, uncertainty and rejection of fabricated facts and references. |
+| 5F — AI security | Verify secret handling, prompt injection resistance and rejection of unauthorized tools. |
+| 5G — AI user experience | Verify the contextual assistant, investigation workspace and event-driven agent visualization in both themes. |
+| 5H — End-to-end intelligence | Verify genuine build, test and security investigations with a real configured LLM and actual Phase 3 and Phase 4 evidence. |
 
 ## Phase 6 — Intelligent remediation and approvals
 
@@ -89,7 +94,7 @@ Run full automated suites, Playwright, security and accessibility checks, capaci
 | 8D | Verify keyboard and screen-reader navigation, WCAG 2.2 AA criteria applicable to the main flows, reduced motion and responsive layouts at 360, 768 and 1440 px in both themes. |
 | 8E | Capture the complete private demo from provider import through detection, real failed runs, evidence-grounded proposal, approval, isolated branch, corrected checks, packaging and verified test deployment. Record immutable versions, report IDs, and timestamps for each step. |
 
-Phase 1 and Phase 2 results are recorded in [TESTING.md](TESTING.md). Phase 3 qualification is tracked in TESTING.md. Phase 4 is approved. Phases 5–8 remain gated. A service-specific gate can be marked blocked with an exact prerequisite and must be verified before that capability is called production-ready.
+Phase 1 through Phase 5 acceptance results are recorded in [TESTING.md](TESTING.md). Phase 5 is at the review gate. Phase 6 requires explicit approval, and Phases 7–8 remain gated. Outstanding production and external qualification carries forward with its original evidence and prerequisites.
 
 ## External dependencies and credentials
 

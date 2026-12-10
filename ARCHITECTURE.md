@@ -123,3 +123,11 @@ Local development stores small authorized artifacts in PostgreSQL with checksums
 Scanner selection extends the immutable graph with independent stages after checkout. The worker reuses the isolated execution boundary, timeouts, and lease fencing without invoking repository build commands for scanner jobs. It accepts public advisory snapshots and optionally binds a reviewed archive to the organization, project, and exact commit. It reports scanner version, content database freshness, ruleset fingerprint, image identity, and target digest.
 
 A worker report flows through a bounded parser into project-scoped observations. Security views query these records and keep historical evidence when findings correlate. Workspace scan minimums combine with project policy, and the scheduler considers real coverage and severity before scheduling packaging.
+
+The broker checks effective scan policy again at packaging completion. It queries unresolved critical findings within the production run's organization and project before creating a packaging inventory. The signed-off deployment workflow is a later phase.
+
+## Phase 5 investigation services
+
+The public API owns AI settings and investigation requests. A private worker claims durable PostgreSQL investigation rows with a dedicated ledger identity. It opens scoped application-role transactions for evidence reads and uses the original requesting principal to recheck permissions. The worker has access to the internal model gateway and evidence registry. Existing execution and provider infrastructure stays in its original trust domains.
+
+The gateway is the only AI service with provider egress and the AI vault redemption identity. Ollama can run on the dedicated model network. Hosted traffic uses fixed provider paths and operator-approved origins. The internal registry and authenticated MCP endpoint share the same bounded tool implementations. The task graph and browser stream use persisted events. [Agent flow and tool matrix](AI_AGENTS.md)

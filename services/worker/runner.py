@@ -380,6 +380,7 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
             ) else []
             if adapter == "scan" and stage["scanner"].removesuffix("-image") == "trivy":
                 cache_mount += ["--mount", "type=volume,destination=/scanner-cache"]
+            temporary_mb = 512 if passive else 128
             docker("run", "-d", "--rm", "--pull=never", "--name", name,
                    "--label", "io.devsecops.temporary=true", "--label", "io.devsecops.attempt=" + job["attempt_id"],
                    "--runtime", "runsc" if profile == "gvisor" else "runc",
@@ -389,7 +390,7 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
                    "--memory-swap", f"{limits['memory_mb']}m", "--pids-limit", str(limits["processes"]),
                    "--ulimit", "nofile=1024:1024", "--ulimit", "core=0:0",
                    "--tmpfs", f"/workspace:{workspace_flags},nosuid,nodev,uid=65532,gid=65532,size={limits['storage_mb']}m",
-                   "--tmpfs", "/tmp:rw,exec,nosuid,nodev,uid=65532,gid=65532,size=128m",
+                   "--tmpfs", f"/tmp:rw,exec,nosuid,nodev,uid=65532,gid=65532,size={temporary_mb}m",
                    *cache_mount, "--log-driver", "none", "--entrypoint", "/bin/sleep",
                    image_id, str(stage["timeout_seconds"] + 45))
             created = True
@@ -415,7 +416,9 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
                         scan = json.loads(raw)
                         scanned = {**candidate, "status": "completed", "version": scan["version"],
                                    "report": json.dumps(scan["report"])}
-                    except (ValueError, KeyError, TimeoutError):
+                    except TimeoutError:
+                        scanned = {**candidate, "status": "failed", "reason": "timeout"}
+                    except (ValueError, KeyError):
                         scanned = {**candidate, "status": "failed", "reason": "command"}
                 else:
                     scanned = perform(name, stage, image_id, bounded_command, deadline,

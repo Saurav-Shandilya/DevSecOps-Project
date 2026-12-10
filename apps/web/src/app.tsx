@@ -12,6 +12,11 @@ import { Shell } from './shell'
 import { WorkspaceRepositories } from './repositories/provider-picker'
 import { ConfiguredProjectPage } from './repositories/project'
 import { RepositoryWizard } from './repositories/wizard'
+const AgentsDashboard = lazy(() => import('./agents/workspace').then(module => ({ default: module.AgentsDashboard })))
+const AiSettingsPage = lazy(() => import('./agents/settings').then(module => ({ default: module.AiSettingsPage })))
+const InvestigationPage = lazy(() => import('./agents/workspace').then(module => ({ default: module.InvestigationPage })))
+const AssistantPage = lazy(() => import('./agents/workspace').then(module => ({ default: module.AssistantPage })))
+const MemoryPage = lazy(() => import('./agents/workspace').then(module => ({ default: module.MemoryPage })))
 const SecurityCenter = lazy(() => import('./scanning/security').then(module => ({ default: module.SecurityCenter })))
 const WorkspacePipelines = lazy(() => import('./pipelines/execution').then(module => ({ default: module.WorkspacePipelines })))
 const ExecutionPage = lazy(() => import('./pipelines/execution').then(module => ({ default: module.ExecutionPage })))
@@ -213,13 +218,18 @@ export function App() {
       <Route path="projects/:projectId/executions/:runId" element={<Suspense fallback={<Skeleton />}><ExecutionPage /></Suspense>} />
       <Route path="security" element={<Suspense fallback={<Skeleton />}><SecurityCenter /></Suspense>} />
       <Route path="pipelines" element={<Suspense fallback={<Skeleton />}><WorkspacePipelines /></Suspense>} />
+      <Route path="agents" element={<Suspense fallback={<Skeleton />}><AgentsDashboard /></Suspense>} />
+      <Route path="agents/settings" element={<Suspense fallback={<Skeleton />}><AiSettingsPage /></Suspense>} />
+      <Route path="agents/assistant" element={<Suspense fallback={<Skeleton />}><AssistantPage /></Suspense>} />
+      <Route path="agents/memory" element={<Suspense fallback={<Skeleton />}><MemoryPage /></Suspense>} />
+      <Route path="agents/:projectId/:investigationId" element={<Suspense fallback={<Skeleton />}><InvestigationPage /></Suspense>} />
       <Route path="import" element={<RepositoryWizard />} />
       <Route path="repositories" element={<WorkspaceRepositories />} />
       <Route path="team" element={<TeamPage />} />
       <Route path="settings" element={<WorkspaceSettings />} />
       <Route path="account" element={<ProfilePage />} />
       <Route path="audit" element={<RestrictedAudit user={user} />} />
-      {Object.keys(futureModules).filter(key => !['repositories', 'pipelines', 'security'].includes(key)).map(key => <Route key={key} path={key}
+      {Object.keys(futureModules).filter(key => !['repositories', 'pipelines', 'security', 'agents'].includes(key)).map(key => <Route key={key} path={key}
         element={<ScheduledModule module={key as keyof typeof futureModules} />} />)}
       <Route path="*" element={<Empty title="Page unavailable" detail="Return to your workspace or use navigation to find a page."
         action={<Button asChild><Link to="/">Workspace overview</Link></Button>} />} />

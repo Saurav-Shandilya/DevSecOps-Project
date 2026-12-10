@@ -1,0 +1,900 @@
+{
+  "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+  "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+  "reports": {
+    "zap": {
+      "id": "73065cf3-5328-415f-8bcf-ac6dc4451e06",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "de49def1-0df4-464f-a6cc-11920398c019",
+      "attempt_id": "2941a767-9f40-41c9-a767-bcdaf54d6586",
+      "scanner": "zap",
+      "name": "OWASP ZAP (passive)",
+      "status": "completed",
+      "version": "2.17.0",
+      "ruleset": "sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af",
+      "image_digest": "sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af",
+      "subject_digest": "sha256:8cc5303a116169bfa025512a9017a12e5e26206aac186aca97e3ffccf887b1e3",
+      "report_digest": "97cb786e86214866c4ea97b081f00e97d2e636cb47ecf47ab827be12ff7935d0",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "low": 2,
+        "medium": 2
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:51.198457+00:00",
+      "findings": [
+        {
+          "id": "b0b305a8-8c3a-40b9-af50-acde00a89169",
+          "cwe": [
+            "CWE-693"
+          ],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "10038",
+          "fixed": "",
+          "package": "",
+          "scanner": "zap",
+          "category": "passive",
+          "severity": "medium",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review this passive observation in the approved test environment."
+        },
+        {
+          "id": "f2f75b1d-7f11-433e-b88e-8b3474e7c6f5",
+          "cwe": [
+            "CWE-1021"
+          ],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "10020",
+          "fixed": "",
+          "package": "",
+          "scanner": "zap",
+          "category": "passive",
+          "severity": "medium",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review this passive observation in the approved test environment."
+        },
+        {
+          "id": "39422baf-f611-4f04-9228-90e8d22d0397",
+          "cwe": [
+            "CWE-693"
+          ],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "10021",
+          "fixed": "",
+          "package": "",
+          "scanner": "zap",
+          "category": "passive",
+          "severity": "low",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review this passive observation in the approved test environment."
+        },
+        {
+          "id": "1f821d9b-040e-46e1-b015-b9284fb83ec0",
+          "cwe": [
+            "CWE-497"
+          ],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "10036",
+          "fixed": "",
+          "package": "",
+          "scanner": "zap",
+          "category": "passive",
+          "severity": "low",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review this passive observation in the approved test environment."
+        }
+      ],
+      "components": []
+    },
+    "gosec": {
+      "id": "0e3218ce-de66-4e06-b3a9-891bce6eba21",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "22ed9acb-bdcf-451b-b25b-b3f631b0a9a8",
+      "attempt_id": "a3033c53-5911-4cba-b0b7-f8a348c40cfc",
+      "scanner": "gosec",
+      "name": "Gosec",
+      "status": "completed",
+      "version": "2.22.11",
+      "ruleset": "builtin-2.22.11",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "5cd08367e92c6587b6ce122f97194decc07450812de10954cfae5d05a17c5afd",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 1
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:34.069071+00:00",
+      "findings": [
+        {
+          "id": "a1a103c9-90ba-48ff-8552-a4f7f0c588e7",
+          "cwe": [
+            "CWE-295"
+          ],
+          "file": "lint_fixture.go",
+          "line": 7,
+          "purl": "",
+          "rule": "G402",
+          "fixed": "",
+          "package": "",
+          "scanner": "gosec",
+          "category": "source",
+          "severity": "high",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        }
+      ],
+      "components": []
+    },
+    "trivy-image": {
+      "id": "284edfb1-c25e-40bd-9c24-376076b33fab",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "4c6e197c-ec39-4449-b93e-f0d74b83f03c",
+      "attempt_id": "d0faa64b-fe24-4d69-87f2-f017dfe12b55",
+      "scanner": "trivy-image",
+      "name": "Trivy image",
+      "status": "completed",
+      "version": "0.67.2",
+      "ruleset": "builtin-0.67.2",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a",
+      "report_digest": "cd9c0070b2586bc52b8898ca796e2d63771602a889ab552b0ed6af46237479c3",
+      "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 2
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:33.626387+00:00",
+      "findings": [
+        {
+          "id": "9753c371-de1a-4c70-8668-04102fe89041",
+          "cwe": [
+            "CWE-190"
+          ],
+          "file": ".devsecops-approved-image.tar (alpine 3.20.10)",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2026-107891",
+          "fixed": "1.2.5-r4",
+          "package": "musl",
+          "scanner": "trivy-image",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "1.2.5-r3",
+          "advisories": [
+            "CVE-2026-107891"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "0697b9b4-70d0-417b-bec6-6431e4ffeffb",
+          "cwe": [
+            "CWE-190"
+          ],
+          "file": ".devsecops-approved-image.tar (alpine 3.20.10)",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2026-107891",
+          "fixed": "1.2.5-r4",
+          "package": "musl-utils",
+          "scanner": "trivy-image",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "1.2.5-r3",
+          "advisories": [
+            "CVE-2026-107891"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        }
+      ],
+      "components": []
+    },
+    "trivy": {
+      "id": "6bb4b888-422f-4754-b822-2f6b0910d3a7",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "cc80b9cd-d237-4601-8c32-145600294743",
+      "attempt_id": "650bcdc5-96e8-4f52-a27a-155e22d8392d",
+      "scanner": "trivy",
+      "name": "Trivy filesystem",
+      "status": "completed",
+      "version": "0.67.2",
+      "ruleset": "builtin-0.67.2",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "85de50d1366e04ba231406dc21b34455486a228cb0c2cd9f65f26e6dc1a21577",
+      "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 2,
+        "medium": 2
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:33.589661+00:00",
+      "findings": [
+        {
+          "id": "83bd2011-b6b5-41bc-9a98-f1f19f9d400e",
+          "cwe": [
+            "CWE-94"
+          ],
+          "file": "package-lock.json",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "CVE-2021-23337",
+          "fixed": "4.17.21",
+          "package": "lodash",
+          "scanner": "trivy",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2021-23337",
+            "GHSA-35JH-R3H4-6JHM"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "c3c7a802-0e6d-467c-ba3f-aec0cbc337ce",
+          "cwe": [],
+          "file": "package-lock.json",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "CVE-2020-28500",
+          "fixed": "4.17.21",
+          "package": "lodash",
+          "scanner": "trivy",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2020-28500",
+            "GHSA-29MW-WPGM-HMR9"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "9bb313c0-5151-448e-a8a3-27b1e7f4fa63",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "file": "package-lock.json",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "CVE-2025-13465",
+          "fixed": "4.17.23",
+          "package": "lodash",
+          "scanner": "trivy",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2025-13465",
+            "CVE-2026-4800",
+            "GHSA-XXJR-MMJV-4GPG"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "1a5b0251-a7ed-4254-a846-4703bc59cf63",
+          "cwe": [
+            "CWE-94"
+          ],
+          "file": "package-lock.json",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "CVE-2026-4800",
+          "fixed": "4.18.0",
+          "package": "lodash",
+          "scanner": "trivy",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2026-2950",
+            "CVE-2026-4800",
+            "GHSA-35JH-R3H4-6JHM",
+            "GHSA-R5FR-RJXR-66JC"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        }
+      ],
+      "components": []
+    },
+    "syft": {
+      "id": "f035e430-354c-41dc-9c30-d63dee8fd135",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "1eb027e0-7288-4289-b2a6-d6220cb34baa",
+      "attempt_id": "774a27f3-fb94-48e4-94b6-255d0520879e",
+      "scanner": "syft",
+      "name": "Syft SBOM",
+      "status": "completed",
+      "version": "1.54.1",
+      "ruleset": "builtin-1.54.1",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "f71d636374781a7174e12644e5763a1f96bdba68f1b59e613808fe9a1349a16f",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {},
+      "component_count": 3,
+      "created_at": "2026-12-10T20:14:28.338503+00:00",
+      "findings": [],
+      "components": [
+        {
+          "name": "devsecops-synthetic-scans",
+          "purl": "pkg:npm/devsecops-synthetic-scans@0.1.0",
+          "type": "library",
+          "version": "0.1.0"
+        },
+        {
+          "name": "example.invalid/devsecops-scan-fixture",
+          "purl": "pkg:golang/example.invalid/devsecops-scan-fixture",
+          "type": "library",
+          "version": "UNKNOWN"
+        },
+        {
+          "name": "lodash",
+          "purl": "pkg:npm/lodash@4.17.20",
+          "type": "library",
+          "version": "4.17.20"
+        }
+      ]
+    },
+    "semgrep": {
+      "id": "f3fa5f55-9af6-402f-ac57-1576e9a1b25e",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "2ad69152-f6c6-4886-b5ab-89cf92933735",
+      "attempt_id": "674197bb-bcdc-42cf-adf1-1fe14e542008",
+      "scanner": "semgrep",
+      "name": "Semgrep",
+      "status": "completed",
+      "version": "1.145.0",
+      "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "7ba846fa628debd8865cc368e06288839ab9ca6588603ccc881192c55f388bb9",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 1,
+        "medium": 1
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:28.307077+00:00",
+      "findings": [
+        {
+          "id": "660ded8c-2d05-49e6-8eec-e3d91c059450",
+          "cwe": [
+            "CWE-78"
+          ],
+          "file": "app.py",
+          "line": 8,
+          "purl": "",
+          "rule": "opt.devsecops.rules.devsecops.python.shell-enabled",
+          "fixed": "",
+          "package": "",
+          "scanner": "semgrep",
+          "category": "source",
+          "severity": "medium",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        },
+        {
+          "id": "aeb68ad3-50a9-47d5-8838-2d1d0f674c94",
+          "cwe": [
+            "CWE-295"
+          ],
+          "file": "lint_fixture.go",
+          "line": 7,
+          "purl": "",
+          "rule": "opt.devsecops.rules.devsecops.go.insecure-tls",
+          "fixed": "",
+          "package": "",
+          "scanner": "semgrep",
+          "category": "source",
+          "severity": "high",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        }
+      ],
+      "components": []
+    },
+    "hadolint": {
+      "id": "f9e40ba1-a7b2-4827-8ad1-2e8e5363c58d",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "5be44402-80e2-4c45-9ee5-4f5c527c0111",
+      "attempt_id": "0259f4e9-8dd3-48f3-952b-ae0b85050d75",
+      "scanner": "hadolint",
+      "name": "Hadolint",
+      "status": "completed",
+      "version": "2.14.0",
+      "ruleset": "sha256:314c8232dee331480eb5bd15597e0cbb2c29976de39bda807cca84c95872ed80",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "d763d8003c7c05861bdb5e148aa9b2948e3e63b1b493d792993401405984355b",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "info": 1,
+        "medium": 2
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:25.275001+00:00",
+      "findings": [
+        {
+          "id": "a26187fb-c493-4a30-8690-d5c5692a843a",
+          "cwe": [],
+          "file": "Dockerfile",
+          "line": 2,
+          "purl": "",
+          "rule": "DL3018",
+          "fixed": "",
+          "package": "",
+          "scanner": "hadolint",
+          "category": "configuration",
+          "severity": "medium",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced configuration and apply the scanner rule's recommendation."
+        },
+        {
+          "id": "5fe5e80a-5ce8-4105-b7a1-1dda3a60b7d7",
+          "cwe": [],
+          "file": "Dockerfile",
+          "line": 1,
+          "purl": "",
+          "rule": "DL3006",
+          "fixed": "",
+          "package": "",
+          "scanner": "hadolint",
+          "category": "configuration",
+          "severity": "medium",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced configuration and apply the scanner rule's recommendation."
+        },
+        {
+          "id": "3f15f912-937e-467d-8561-db8686af0784",
+          "cwe": [],
+          "file": "Dockerfile",
+          "line": 2,
+          "purl": "",
+          "rule": "DL3019",
+          "fixed": "",
+          "package": "",
+          "scanner": "hadolint",
+          "category": "configuration",
+          "severity": "info",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced configuration and apply the scanner rule's recommendation."
+        }
+      ],
+      "components": []
+    },
+    "grype-image": {
+      "id": "be3654c0-a076-4697-881c-10344444e9ad",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "2d381669-f46e-42c0-a82b-fccad2c344f2",
+      "attempt_id": "946eedf0-5f36-43e4-8e92-977d0f633879",
+      "scanner": "grype-image",
+      "name": "Grype image",
+      "status": "completed",
+      "version": "0.121.3",
+      "ruleset": "builtin-0.121.3",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a",
+      "report_digest": "3b8ec5cef8d6705b6d7149d048ff8e79760017e89b7cabbdf053117d56cc85fa",
+      "database_updated_at": "2026-12-10T06:26:23+00:00",
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 3,
+        "medium": 3
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:24.866830+00:00",
+      "findings": [
+        {
+          "id": "9753c371-de1a-4c70-8668-04102fe89041",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2026-107891",
+          "fixed": "1.2.5-r4",
+          "package": "musl",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "1.2.5-r3",
+          "advisories": [
+            "CVE-2026-107891"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "b7507dbc-2b60-415b-a776-1d7dcb9b32ce",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2025-60876",
+          "fixed": "",
+          "package": "busybox",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "1.36.1-r31",
+          "advisories": [
+            "CVE-2025-60876"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "9b791067-8d5d-424e-bf45-9880336cd481",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2025-60876",
+          "fixed": "",
+          "package": "busybox-binsh",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "1.36.1-r31",
+          "advisories": [
+            "CVE-2025-60876"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "902f150c-32a7-4308-aca2-b769e47d0825",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2025-60876",
+          "fixed": "",
+          "package": "ssl_client",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "1.36.1-r31",
+          "advisories": [
+            "CVE-2025-60876"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "0697b9b4-70d0-417b-bec6-6431e4ffeffb",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2026-107891",
+          "fixed": "1.2.5-r4",
+          "package": "musl-utils",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "1.2.5-r3",
+          "advisories": [
+            "CVE-2026-107891"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "95266e12-03ea-4b0b-87b9-cc3404fa5b9e",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "",
+          "rule": "CVE-2026-85091",
+          "fixed": "",
+          "package": "zlib",
+          "scanner": "grype-image",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "1.3.2-r0",
+          "advisories": [
+            "CVE-2026-85091"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        }
+      ],
+      "components": []
+    },
+    "grype": {
+      "id": "89d7a24b-c177-4b8a-a2f6-9129ca5e35d5",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "cdb50fa1-1d86-4d2b-b0fd-8a01d568fb0d",
+      "attempt_id": "bad30d59-0a46-40db-8f34-1ddf1ddf905f",
+      "scanner": "grype",
+      "name": "Grype filesystem",
+      "status": "completed",
+      "version": "0.121.3",
+      "ruleset": "builtin-0.121.3",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "d36f9361c930e6e4f22a3b6380112085e6aedace4126184278015b3e4ed2b059",
+      "database_updated_at": "2026-12-10T06:26:23+00:00",
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 2,
+        "medium": 2
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:24.183953+00:00",
+      "findings": [
+        {
+          "id": "9bb313c0-5151-448e-a8a3-27b1e7f4fa63",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "GHSA-xxjr-mmjv-4gpg",
+          "fixed": "4.17.23",
+          "package": "lodash",
+          "scanner": "grype",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2025-13465",
+            "GHSA-XXJR-MMJV-4GPG"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "c3c7a802-0e6d-467c-ba3f-aec0cbc337ce",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "GHSA-29mw-wpgm-hmr9",
+          "fixed": "4.17.21",
+          "package": "lodash",
+          "scanner": "grype",
+          "category": "dependency",
+          "severity": "medium",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2020-28500",
+            "GHSA-29MW-WPGM-HMR9"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "1a60c8f0-51d7-4dcb-a27d-ec8c128b9361",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "GHSA-r5fr-rjxr-66jc",
+          "fixed": "4.18.0",
+          "package": "lodash",
+          "scanner": "grype",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2026-4800",
+            "GHSA-R5FR-RJXR-66JC"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        },
+        {
+          "id": "83bd2011-b6b5-41bc-9a98-f1f19f9d400e",
+          "cwe": [],
+          "file": "",
+          "line": null,
+          "purl": "pkg:npm/lodash@4.17.20",
+          "rule": "GHSA-35jh-r3h4-6jhm",
+          "fixed": "4.17.21",
+          "package": "lodash",
+          "scanner": "grype",
+          "category": "dependency",
+          "severity": "high",
+          "installed": "4.17.20",
+          "advisories": [
+            "CVE-2021-23337",
+            "GHSA-35JH-R3H4-6JHM"
+          ],
+          "remediation": "Confirm the installed version and upgrade to a supported fixed release where available."
+        }
+      ],
+      "components": []
+    },
+    "gitleaks": {
+      "id": "d7440bac-46f7-4612-aa3f-cc7981f8ca84",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "9c7e2ec5-0679-42db-a203-3328f2290cad",
+      "attempt_id": "165c4f8d-4320-46c8-a2c6-48b16cd57e10",
+      "scanner": "gitleaks",
+      "name": "Gitleaks",
+      "status": "completed",
+      "version": "8.24.3",
+      "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "a6331514c6f7e3ce4d35636781924fb7d9ec7afbc09e7e55988f5d3266acbdd6",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "high": 1
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:13.603357+00:00",
+      "findings": [
+        {
+          "id": "63397afb-4815-441e-8614-9fba5ad92fb6",
+          "cwe": [],
+          "file": "demo-config.txt",
+          "line": 2,
+          "purl": "",
+          "rule": "devsecops-synthetic-marker",
+          "fixed": "",
+          "package": "",
+          "scanner": "gitleaks",
+          "category": "secret",
+          "severity": "high",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Rotate or revoke any real credential, remove exposed values, and review repository history."
+        }
+      ],
+      "components": []
+    },
+    "bandit": {
+      "id": "5ee5e73d-1947-4aa3-b22d-b8793e2b5849",
+      "project_id": "d946ec5a-6864-4402-995e-b8d08ede445c",
+      "project_name": null,
+      "run_id": "b8243299-03b9-4e5e-885b-0eb51b27965d",
+      "stage_id": "d126ea22-fa4e-4140-9299-8afcba5fdaff",
+      "attempt_id": "a45b953f-c04e-4356-b777-62b630453d6b",
+      "scanner": "bandit",
+      "name": "Bandit",
+      "status": "completed",
+      "version": "1.9.2",
+      "ruleset": "builtin-1.9.2",
+      "image_digest": "sha256:5f4457d7ccffb651dd64b93edba6498af35da9a64f26614a6528a0afcd92c1b4",
+      "subject_digest": "",
+      "report_digest": "0fd849a16d280824640f5a0d305e4dda453302d4295ebaff651e9110690316a2",
+      "database_updated_at": null,
+      "commit_sha": "dc980dfdf858578364de2ac4896a360ac4eac545",
+      "detail": null,
+      "counts": {
+        "low": 3
+      },
+      "component_count": 0,
+      "created_at": "2026-12-10T20:14:12.941048+00:00",
+      "findings": [
+        {
+          "id": "96a54b90-6b17-4e91-9724-ed8483117395",
+          "cwe": [
+            "CWE-78"
+          ],
+          "file": "app.py",
+          "line": 8,
+          "purl": "",
+          "rule": "B602",
+          "fixed": "",
+          "package": "",
+          "scanner": "bandit",
+          "category": "source",
+          "severity": "low",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        },
+        {
+          "id": "88d4dca6-60b1-46b4-8f6e-8a8a813fd482",
+          "cwe": [
+            "CWE-78"
+          ],
+          "file": "app.py",
+          "line": 8,
+          "purl": "",
+          "rule": "B607",
+          "fixed": "",
+          "package": "",
+          "scanner": "bandit",
+          "category": "source",
+          "severity": "low",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        },
+        {
+          "id": "d8c28d90-9777-49f9-bad9-ca3e70643947",
+          "cwe": [
+            "CWE-78"
+          ],
+          "file": "app.py",
+          "line": 3,
+          "purl": "",
+          "rule": "B404",
+          "fixed": "",
+          "package": "",
+          "scanner": "bandit",
+          "category": "source",
+          "severity": "low",
+          "installed": "",
+          "advisories": [],
+          "remediation": "Review the referenced source and apply the rule-specific secure coding guidance."
+        }
+      ],
+      "components": []
+    }
+  },
+  "workspace_counts": {
+    "severity": {
+      "unknown": 0,
+      "info": 1,
+      "low": 5,
+      "medium": 10,
+      "high": 9,
+      "critical": 0
+    },
+    "reports": {
+      "completed": 11
+    },
+    "categories": {
+      "configuration": 3,
+      "dependency": 11,
+      "passive": 4,
+      "secret": 1,
+      "source": 6
+    },
+    "total": 25
+  },
+  "cross_tenant_reports_and_downloads_denied": 22
+}

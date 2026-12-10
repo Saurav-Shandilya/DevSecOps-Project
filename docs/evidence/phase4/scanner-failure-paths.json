@@ -1,0 +1,52 @@
+{
+  "scanner_image_unavailable": {
+    "status": "unavailable",
+    "version": "",
+    "detail": "The approved scanner image is unavailable on this worker.",
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "passive_tool_failure": {
+    "status": "failed",
+    "version": "",
+    "detail": "The scanner exited without an admissible report.",
+    "database_updated_at": null,
+    "subject_digest": "sha256:012f156a4d807087ea8c21355a8bc08826cf03b9d79a994630ebb8f0c0f80d1c"
+  },
+  "incomplete_report": {
+    "status": "incomplete",
+    "version": "1.54.1",
+    "detail": "The scanner report or provenance could not be verified.",
+    "database_updated_at": null,
+    "subject_digest": ""
+  },
+  "missing_scan_subject": {
+    "zap": {
+      "id": "a6b2f527-e464-4ab7-adac-f74fd1a56c82",
+      "status": "unavailable",
+      "version": "",
+      "detail": "The detected source or approved immutable scan target is unavailable.",
+      "database_updated_at": null,
+      "subject_digest": "",
+      "report_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "trivy-image": {
+      "id": "ebf1bcf2-94ea-42de-9807-73190a81e103",
+      "status": "unavailable",
+      "version": "",
+      "detail": "The detected source or approved immutable scan target is unavailable.",
+      "database_updated_at": null,
+      "subject_digest": "",
+      "report_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "grype-image": {
+      "id": "b0b35fcb-0cea-45db-ab33-6f59355daa2a",
+      "status": "unavailable",
+      "version": "",
+      "detail": "The detected source or approved immutable scan target is unavailable.",
+      "database_updated_at": null,
+      "subject_digest": "",
+      "report_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

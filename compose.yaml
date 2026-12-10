@@ -14,11 +14,15 @@ x-app-env: &app-env
   WEBHOOK_PUBLIC_ORIGIN: ${WEBHOOK_PUBLIC_ORIGIN:-}
   VAULT_URL: http://vault:8100
   SOURCE_URL: http://source:8200
+  AI_GATEWAY_URL: http://ai-gateway:8400
+  AI_GATEWAY_TOKEN: ${AI_GATEWAY_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+  AI_APPROVED_ORIGINS: ${AI_APPROVED_ORIGINS:-}
+  AI_OLLAMA_ORIGIN: ${AI_OLLAMA_ORIGIN:-http://ollama:11434}
   EXECUTION_FIXTURE_CATALOG: /app/fixtures
 
 services:
   postgres:
-    image: postgres:18-bookworm
+    image: pgvector/pgvector:0.8.2-pg18-bookworm
     environment:
       POSTGRES_DB: devsecops
       POSTGRES_USER: postgres
@@ -47,6 +51,7 @@ services:
     environment:
       MIGRATION_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD}@postgres:5432/devsecops
       EXECUTION_DB_PASSWORD: ${EXECUTION_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}
     networks: [data]
     depends_on:
       postgres:
@@ -80,6 +85,7 @@ services:
       INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       SOURCE_VAULT_TOKEN: ${SOURCE_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       EXECUTION_VAULT_TOKEN: ${EXECUTION_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      AI_VAULT_TOKEN: ${AI_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:?Run ./infra/scripts/setup-dev.sh}
     networks: [services]
     read_only: true
@@ -143,6 +149,55 @@ services:
         condition: service_healthy
       source:
         condition: service_healthy
+  ai-gateway:
+    build: *api-build
+    command: [uvicorn, devsecops.agents.gateway:app, --host, "0.0.0.0", --port, "8400", --no-access-log]
+    environment:
+      VAULT_URL: http://vault:8100
+      AI_GATEWAY_TOKEN: ${AI_GATEWAY_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      AI_VAULT_TOKEN: ${AI_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      AI_APPROVED_ORIGINS: ${AI_APPROVED_ORIGINS:-}
+      AI_OLLAMA_ORIGIN: ${AI_OLLAMA_ORIGIN:-http://ollama:11434}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [services, model-egress]
+    depends_on:
+      vault:
+        condition: service_healthy
+  ai-worker:
+    build: *api-build
+    command: [python, -m, devsecops.agents.worker]
+    environment:
+      DATABASE_URL: postgresql+psycopg://devsecops_app:${DB_APP_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+      REDIS_URL: redis://redis:6379/0
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-https://localhost:8443}
+      AI_QUEUE_DATABASE_URL: postgresql+psycopg://devsecops_ai:${AI_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+      AI_GATEWAY_URL: http://ai-gateway:8400
+      AI_GATEWAY_TOKEN: ${AI_GATEWAY_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      EXECUTION_FIXTURE_CATALOG: /app/fixtures
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [data, services]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ai-gateway:
+        condition: service_started
+  ollama:
+    profiles: [local-ai]
+    image: ollama/ollama:0.13.5
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "30s"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks: [model-egress]
   web:
     build:
       context: .
@@ -167,6 +222,7 @@ services:
     environment:
       <<: *app-env
       TEST_EXECUTOR_DATABASE_URL: postgresql+psycopg://devsecops_executor:${EXECUTION_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
+      TEST_AI_QUEUE_DATABASE_URL: postgresql+psycopg://devsecops_ai:${AI_DB_PASSWORD:?Run ./infra/scripts/setup-dev.sh}@postgres:5432/devsecops
     networks: [data, services]
     depends_on:
       migrate:
@@ -178,6 +234,7 @@ services:
 
 volumes:
   postgres_data:
+  ollama_models:
 
 networks:
   edge:
@@ -186,3 +243,4 @@ networks:
   services:
     internal: true
   source-egress:
+  model-egress:

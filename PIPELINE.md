@@ -61,4 +61,6 @@ The platform exports provider YAML. Managed dispatch, run reconciliation, result
 
 Detection adds source scans after checkout, before packaging, in parallel with build and test. Dockerfile evidence selects Hadolint and checks for an admitted image archive. Web detection selects passive evidence analysis. Manifest evidence selects advisory matching and SBOM generation. Optional checks may be removed while all logical phases remain represented. Workspace minimums take precedence over project rules. Mandatory missing, stale or incomplete coverage and findings at the configured severity block packaging.
 
+The broker rechecks effective scan policy immediately before creating the local packaging inventory. For a production run, an open or in-review critical finding recorded for the project blocks production packaging even if the current run passed its configured scanners.
+
 Provider YAML export continues to target the previously verified build-and-test subset. The platform rejects export when required security controls would be omitted by that subset. See [scanner operations](SCANNERS.md).

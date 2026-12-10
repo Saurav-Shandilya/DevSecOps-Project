@@ -1,0 +1,731 @@
+{
+  "investigation": {
+    "id": "6ebb4ee6-11a6-4d54-a6ca-1477fc7e18d7",
+    "project_id": "bb805a96-51be-40af-b74e-1b996030a60a",
+    "run_id": "5573989d-17aa-411c-b81a-5642f50a8906",
+    "finding_id": "70571841-904b-41a1-86ba-9a2834fc5931",
+    "conversation_id": null,
+    "trigger": "manual",
+    "state": "completed",
+    "model": {
+      "model": "qwen2.5:1.5b",
+      "provider": "ollama"
+    },
+    "error": null,
+    "usage": {
+      "tools": 7,
+      "input_tokens": 1213,
+      "output_tokens": 51,
+      "charged_tokens": 5046
+    },
+    "started_at": "2026-12-10T21:15:39.227743+00:00",
+    "completed_at": "2026-12-10T21:16:06.420944+00:00",
+    "created_at": "2026-12-10T21:15:13.087682+00:00",
+    "result": {
+      "status": "analyzed",
+      "sections": [
+        {
+          "agent": "security",
+          "status": "analyzed",
+          "problem": "lodash 4.17.20 matched CVE-2026-2950. The scanner recorded high severity.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "severity",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "package",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "installed",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "fixed",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "advisories",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the affected dependency or source and compare the remediation against the linked scanner evidence.",
+              "evidence_ids": [
+                "6ed7a347-8536-4d59-a79e-da6b556d635d"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rescan"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        {
+          "agent": "planner",
+          "status": "analyzed",
+          "problem": "Review the selected project evidence and the recorded validation requirements.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "framework",
+              "evidence_id": "306b7196-4820-49df-8d1b-6e8b4a74d4a2"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review mandatory stages, artifact provenance, and current policy before approving a release.",
+              "evidence_ids": [
+                "306b7196-4820-49df-8d1b-6e8b4a74d4a2",
+                "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        }
+      ]
+    },
+    "question": "",
+    "tasks": [
+      {
+        "agent": "planner",
+        "state": "completed",
+        "dependencies": [
+          "security"
+        ],
+        "result": {
+          "status": "analyzed",
+          "problem": "Review the selected project evidence and the recorded validation requirements.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "framework",
+              "evidence_id": "306b7196-4820-49df-8d1b-6e8b4a74d4a2"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review mandatory stages, artifact provenance, and current policy before approving a release.",
+              "evidence_ids": [
+                "306b7196-4820-49df-8d1b-6e8b4a74d4a2",
+                "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 713,
+          "output_tokens": 30
+        },
+        "started_at": "2026-12-10T21:15:57.171757+00:00",
+        "completed_at": "2026-12-10T21:16:06.401678+00:00"
+      },
+      {
+        "agent": "security",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "lodash 4.17.20 matched CVE-2026-2950. The scanner recorded high severity.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "severity",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "package",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "installed",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "fixed",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            },
+            {
+              "fact": "advisories",
+              "evidence_id": "6ed7a347-8536-4d59-a79e-da6b556d635d"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the affected dependency or source and compare the remediation against the linked scanner evidence.",
+              "evidence_ids": [
+                "6ed7a347-8536-4d59-a79e-da6b556d635d"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rescan"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 500,
+          "output_tokens": 21
+        },
+        "started_at": "2026-12-10T21:15:46.071146+00:00",
+        "completed_at": "2026-12-10T21:15:57.167802+00:00"
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": 940,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "planning",
+        "attempt": 1,
+        "recovered": false
+      },
+      "created_at": "2026-12-10T21:15:39.227299+00:00"
+    },
+    {
+      "id": 941,
+      "kind": "investigation.plan",
+      "agent": null,
+      "payload": {
+        "dependencies": {
+          "planner": [
+            "security"
+          ],
+          "security": []
+        }
+      },
+      "created_at": "2026-12-10T21:15:39.237895+00:00"
+    },
+    {
+      "id": 963,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:46.070237+00:00"
+    },
+    {
+      "id": 964,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:46.082591+00:00"
+    },
+    {
+      "id": 965,
+      "kind": "tool.started",
+      "agent": "security",
+      "payload": {
+        "tool": "security_findings"
+      },
+      "created_at": "2026-12-10T21:15:46.086536+00:00"
+    },
+    {
+      "id": 966,
+      "kind": "tool.completed",
+      "agent": "security",
+      "payload": {
+        "tool": "security_findings",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "6ed7a347-8536-4d59-a79e-da6b556d635d"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:46.094570+00:00"
+    },
+    {
+      "id": 967,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:46.098015+00:00"
+    },
+    {
+      "id": 968,
+      "kind": "tool.started",
+      "agent": "security",
+      "payload": {
+        "tool": "scanner_reports"
+      },
+      "created_at": "2026-12-10T21:15:46.101615+00:00"
+    },
+    {
+      "id": 969,
+      "kind": "tool.completed",
+      "agent": "security",
+      "payload": {
+        "tool": "scanner_reports",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "c30181b8-25f9-42df-81c1-cbd7c6ef8431"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:46.114018+00:00"
+    },
+    {
+      "id": 970,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:46.117929+00:00"
+    },
+    {
+      "id": 971,
+      "kind": "tool.started",
+      "agent": "security",
+      "payload": {
+        "tool": "sbom_components"
+      },
+      "created_at": "2026-12-10T21:15:46.121506+00:00"
+    },
+    {
+      "id": 972,
+      "kind": "tool.completed",
+      "agent": "security",
+      "payload": {
+        "tool": "sbom_components",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "e60f068a-05d7-429e-9a7e-ec23a4884878"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:46.129338+00:00"
+    },
+    {
+      "id": 973,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:46.132692+00:00"
+    },
+    {
+      "id": 974,
+      "kind": "tool.started",
+      "agent": "security",
+      "payload": {
+        "tool": "pinned_repository_file"
+      },
+      "created_at": "2026-12-10T21:15:46.135903+00:00"
+    },
+    {
+      "id": 975,
+      "kind": "tool.completed",
+      "agent": "security",
+      "payload": {
+        "tool": "pinned_repository_file",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:46.143755+00:00"
+    },
+    {
+      "id": 976,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:46.146408+00:00"
+    },
+    {
+      "id": 977,
+      "kind": "usage.reserved",
+      "agent": "security",
+      "payload": {
+        "cost": 0,
+        "tokens": 2291
+      },
+      "created_at": "2026-12-10T21:15:46.153038+00:00"
+    },
+    {
+      "id": 986,
+      "kind": "usage.recorded",
+      "agent": "security",
+      "payload": {
+        "input_tokens": 500,
+        "output_tokens": 21
+      },
+      "created_at": "2026-12-10T21:15:57.149333+00:00"
+    },
+    {
+      "id": 987,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:57.154218+00:00"
+    },
+    {
+      "id": 988,
+      "kind": "validation.accepted",
+      "agent": "security",
+      "payload": {
+        "observations": 5
+      },
+      "created_at": "2026-12-10T21:15:57.163765+00:00"
+    },
+    {
+      "id": 989,
+      "kind": "agent.state",
+      "agent": "security",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:57.166946+00:00"
+    },
+    {
+      "id": 990,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:57.170962+00:00"
+    },
+    {
+      "id": 991,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:57.174521+00:00"
+    },
+    {
+      "id": 992,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:57.178797+00:00"
+    },
+    {
+      "id": 993,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "306b7196-4820-49df-8d1b-6e8b4a74d4a2"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:57.188262+00:00"
+    },
+    {
+      "id": 994,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:57.191284+00:00"
+    },
+    {
+      "id": 995,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation"
+      },
+      "created_at": "2026-12-10T21:15:57.194542+00:00"
+    },
+    {
+      "id": 996,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:57.201151+00:00"
+    },
+    {
+      "id": 997,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:57.204591+00:00"
+    },
+    {
+      "id": 998,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory"
+      },
+      "created_at": "2026-12-10T21:15:57.208339+00:00"
+    },
+    {
+      "id": 999,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:57.215770+00:00"
+    },
+    {
+      "id": 1000,
+      "kind": "agent.handoff",
+      "agent": "planner",
+      "payload": {
+        "from_agents": [
+          "security"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:57.218688+00:00"
+    },
+    {
+      "id": 1001,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:57.222253+00:00"
+    },
+    {
+      "id": 1002,
+      "kind": "usage.reserved",
+      "agent": "planner",
+      "payload": {
+        "cost": 0,
+        "tokens": 2755
+      },
+      "created_at": "2026-12-10T21:15:57.233200+00:00"
+    },
+    {
+      "id": 1027,
+      "kind": "usage.recorded",
+      "agent": "planner",
+      "payload": {
+        "input_tokens": 713,
+        "output_tokens": 30
+      },
+      "created_at": "2026-12-10T21:16:06.371823+00:00"
+    },
+    {
+      "id": 1028,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:16:06.385741+00:00"
+    },
+    {
+      "id": 1029,
+      "kind": "validation.accepted",
+      "agent": "planner",
+      "payload": {
+        "observations": 2
+      },
+      "created_at": "2026-12-10T21:16:06.397063+00:00"
+    },
+    {
+      "id": 1030,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:16:06.400539+00:00"
+    },
+    {
+      "id": 1031,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "completed",
+        "reason": null
+      },
+      "created_at": "2026-12-10T21:16:06.420393+00:00"
+    },
+    {
+      "id": 1032,
+      "kind": "investigation.notification",
+      "agent": null,
+      "payload": {
+        "state": "completed"
+      },
+      "created_at": "2026-12-10T21:16:06.420393+00:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "6ed7a347-8536-4d59-a79e-da6b556d635d",
+      "tool": "security_findings",
+      "source": {
+        "id": "70571841-904b-41a1-86ba-9a2834fc5931",
+        "kind": "finding"
+      },
+      "facts": {
+        "file": "package-lock.json",
+        "rule": "CVE-2026-4800",
+        "fixed": "4.18.0",
+        "package": "lodash",
+        "category": "dependency",
+        "severity": "high",
+        "installed": "4.17.20",
+        "advisories": [
+          "CVE-2026-2950",
+          "CVE-2026-4800",
+          "GHSA-35JH-R3H4-6JHM",
+          "GHSA-R5FR-RJXR-66JC"
+        ],
+        "weaknesses": [
+          "CWE-94"
+        ]
+      },
+      "available": true
+    },
+    {
+      "id": "c30181b8-25f9-42df-81c1-cbd7c6ef8431",
+      "tool": "scanner_reports",
+      "source": {
+        "id": "2e5c0822-9093-4ec7-b58a-c92f3cff2ad0",
+        "kind": "report"
+      },
+      "facts": {
+        "status": "completed",
+        "scanner": "trivy",
+        "version": "0.67.2",
+        "findings": 4,
+        "report_digest": "4321bd0906f6ebce772c0dc659eac541fe3e31d17383521a74129cd66e64889c"
+      },
+      "available": true
+    },
+    {
+      "id": "e60f068a-05d7-429e-9a7e-ec23a4884878",
+      "tool": "sbom_components",
+      "source": {
+        "id": "f3225b83-3238-4092-a7c0-628501f21fee",
+        "kind": "report"
+      },
+      "facts": {
+        "components": [
+          "devsecops-synthetic-scans@0.1.0",
+          "example.invalid/devsecops-scan-fixture@UNKNOWN",
+          "lodash@4.17.20"
+        ],
+        "component_count": 3
+      },
+      "available": true
+    },
+    {
+      "id": "306b7196-4820-49df-8d1b-6e8b4a74d4a2",
+      "tool": "project_metadata",
+      "source": {
+        "id": "fe597ca8-04a6-4549-8f5e-ed876b0e23f9",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "dc980dfdf858578364de2ac4896a360ac4eac545",
+        "framework": "Python",
+        "languages": [
+          "Go",
+          "JavaScript",
+          "Python"
+        ],
+        "manifests": [
+          "go.mod",
+          "package.json",
+          "pyproject.toml"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "f48fdec5-880a-4e95-8fe8-0c3a1a1f6f4d",
+      "tool": "policy_evaluation",
+      "source": {
+        "id": "5573989d-17aa-411c-b81a-5642f50a8906",
+        "kind": "run"
+      },
+      "facts": {
+        "commit": "dc980dfdf858578364de2ac4896a360ac4eac545",
+        "status": "succeeded",
+        "environment": "testing",
+        "approval_recorded": false,
+        "approval_required": false
+      },
+      "available": true
+    }
+  ]
+}

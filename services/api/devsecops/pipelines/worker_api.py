@@ -22,6 +22,7 @@ from ..repositories.connections import sealed_item
 from ..repositories.internal import call, require_service, service_app
 from ..scanning.catalog import SEVERITIES
 from ..scanning.ingest import ScanOutput, record
+from ..scanning.models import Finding
 from ..scanning.policy import inherited
 from ..security import DB, cache, digest
 from .fixtures import archive
@@ -207,6 +208,18 @@ def _reconcile(db: DB) -> None:
     db.execute(delete(Artifact).where(Artifact.id.in_(expired)))
 
 
+def _security_policy_changed(db: DB, run: Run) -> bool:
+    pinned = Policy.model_validate(run.policy)
+    latest = db.scalar(select(ExecutionPolicy).where(
+        ExecutionPolicy.organization_id == run.organization_id, ExecutionPolicy.project_id == run.project_id,
+    ).order_by(ExecutionPolicy.number.desc()).limit(1))
+    active = inherited(db, run.organization_id, Policy.model_validate(latest.rules) if latest else Policy())
+    return any(
+        getattr(pinned, field) != getattr(active, field)
+        for field in ("required_scanners", "severity_threshold", "require_source_security", "require_container_security")
+    )
+
+
 def _claim(db: DB, worker: Worker) -> dict | None:
     is_fixture = Run.source["provider"].astext == "fixture"
     candidate = db.execute(select(Run, StageRun).join(StageRun, StageRun.run_id == Run.id).where(
@@ -220,16 +233,7 @@ def _claim(db: DB, worker: Worker) -> dict | None:
     run, stage = candidate
     spec = _spec(db, run, stage)
     authorization = _source_authorization(db, run)
-    pinned = Policy.model_validate(run.policy)
-    latest = db.scalar(select(ExecutionPolicy).where(
-        ExecutionPolicy.organization_id == run.organization_id, ExecutionPolicy.project_id == run.project_id,
-    ).order_by(ExecutionPolicy.number.desc()).limit(1))
-    active = inherited(db, run.organization_id, Policy.model_validate(latest.rules) if latest else Policy())
-    policy_changed = spec.adapter in {"scan", "package"} and any(
-        getattr(pinned, field) != getattr(active, field)
-        for field in ("required_scanners", "severity_threshold", "require_source_security", "require_container_security")
-    )
-    if policy_changed:
+    if spec.adapter in {"scan", "package"} and _security_policy_changed(db, run):
         set_stage(db, run, stage, "blocked", "Security policy changed. Start an execution with the new policy.")
         db.flush()
         advance(db, run)
@@ -438,7 +442,8 @@ def finish(body: Finish, request: Request, db: DB):
             else:
                 status, reason = "succeeded", None
             emit(db, run, "stage.scan", stage=stage.key, scanner=spec.scanner, report_id=str(report.id),
-                 report_status=report.status, findings=sum(report.counts.values()))
+                 report_status=report.status, findings=sum(report.counts.values()),
+                 critical=report.counts.get("critical", 0))
     if body.tests and spec.adapter == "test" and status != "blocked" and (
         not spec.variables or worker.profile == "trusted-fixture"
     ):
@@ -447,6 +452,14 @@ def finish(body: Finish, request: Request, db: DB):
             summary["details"] = []
         db.add(Result(**scope_for(run), stage_id=stage.id, attempt_id=attempt.id, summary=summary))
         emit(db, run, "stage.tests", stage=stage.key, passed=summary["passed"], failed=summary["failed"])
+    if spec.adapter == "package" and status == "succeeded":
+        if _security_policy_changed(db, run):
+            status, reason = "blocked", "Security policy changed. Start an execution with the new policy."
+        elif run.source["environment"] == "production" and db.scalar(select(Finding.id).where(
+            Finding.organization_id == run.organization_id, Finding.project_id == run.project_id,
+            Finding.max_severity >= SEVERITIES["critical"], Finding.triage_state.in_(("open", "in_review")),
+        ).limit(1)):
+            status, reason = "blocked", "An unresolved critical finding blocked production packaging."
     if spec.adapter == "package" and status == "succeeded":
         inventory = db.execute(select(Artifact.filename, Artifact.sha256, Artifact.size).where(
             Artifact.run_id == run.id, Artifact.kind != "execution_summary", Artifact.expires_at > now(),

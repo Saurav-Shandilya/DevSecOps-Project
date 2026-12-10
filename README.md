@@ -94,3 +94,7 @@ From `apps/web`, run `DEVSECOPS_LIVE_PROVIDER=1 DEVSECOPS_LIVE_WORKER=1 npm run 
 ## Run security scanners
 
 The scanner runtime, advisory databases, synthetic security repository, and offline subject admission are documented in [SCANNERS.md](SCANNERS.md).
+
+## Local AI investigations
+
+See [Agent orchestration and local verification](AI_AGENTS.md). The private local profile can run Ollama inference and embeddings. The core pipeline and security workflows work with AI disabled.

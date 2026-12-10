@@ -3,7 +3,7 @@ import { Check, Copy, Moon, Sun, UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { dateLabel, initials, manager, request, roleNames, scope, type Invitation, type Member, type Role,
+import { dateLabel, initials, manager, request, roleNames, scope, workspaceUrl, type Invitation, type Member, type Role,
   type User, type Workspace } from './api'
 import { Empty, Failure, PageHeading, Skeleton } from './components/shared'
 import { Button } from './components/ui/button'
@@ -26,7 +26,9 @@ export function WorkspaceSettings() {
     },
   })
   return <>
-    <PageHeading title="Workspace settings" description="Manage this workspace and review your current access." />
+    <PageHeading title="Workspace settings" description="Manage this workspace and review your current access."
+      actions={manager(workspace.role) && <Button asChild variant="outline">
+        <Link to={workspaceUrl(workspace.id, '/agents/settings')}>AI provider settings</Link></Button>} />
     <section className="panel settings-panel">
       <header className="panel-header"><div><h2>General</h2><p>The workspace name appears in navigation and team invitations.</p></div></header>
       <form className="stack-form panel-form" onSubmit={event => {

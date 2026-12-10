@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 
 from ..errors import Problem, problem_response
 
-Service = Literal["vault", "source"]
+Service = Literal["vault", "source", "ai_gateway"]
 
 
 def service_app(name: str) -> FastAPI:

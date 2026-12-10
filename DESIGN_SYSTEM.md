@@ -69,3 +69,7 @@ Phase 2 uses a persistent eight-step rail with action controls for steps 1–4. 
 
 Execution nodes show persisted status, service, tools, availability, and observed durations. Pending stages use a neutral treatment. Blue, green, red, amber, and gray distinguish running, succeeded, failed, blocked, and unavailable work. The graph supports zoom, a minimap, and full-screen view. The terminal uses JetBrains Mono and timestamps. Graph animation follows persisted execution events and respects reduced-motion preferences.
 
+
+## Phase 5 investigation surfaces
+
+AI Agents uses the same light-first workspace shell and persisted dark preference. Investigation detail places timeline, analysis and source references in three labeled panels on wide screens and stacks them on narrow screens. The React Flow graph uses persisted dependencies and activates connections from recorded task events. The assistant streams investigation progress and displays validated sections with links to evidence. Status, observations and hypotheses use text labels alongside color so they remain distinguishable across themes.

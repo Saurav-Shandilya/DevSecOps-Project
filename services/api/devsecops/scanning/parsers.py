@@ -147,8 +147,12 @@ def parse(scanner: str, raw) -> tuple[list[dict], list[dict], bool]:
             raise InvalidReport("Expected a scanner result list.")
     elif scanner not in shapes or not isinstance(raw, dict) or shapes[scanner] not in raw:
         raise InvalidReport("Expected a recognized scanner report.")
-    elif raw[shapes[scanner]] is not None and not isinstance(raw[shapes[scanner]], list):
-        raise InvalidReport("Expected a recognized scanner result list.")
+    else:
+        entries = raw[shapes[scanner]]
+        if not isinstance(entries, list) and not (
+            entries is None and scanner in {"gosec", "trivy", "trivy-image"}
+        ):
+            raise InvalidReport("Expected a recognized scanner result list.")
     if scanner in {"semgrep", "bandit"} and raw.get("errors"):
         raise InvalidReport("The scanner reported incomplete source coverage.")
     if scanner == "gosec" and any(raw.get("Golang errors", {}).values()):
@@ -188,4 +192,6 @@ def parse(scanner: str, raw) -> tuple[list[dict], list[dict], bool]:
     if scanner.startswith("trivy"):
         truncated = truncated or any(len(item(row).get(key) or []) > LIMIT for row in rows(raw.get("Results"))
                                     for key in ("Vulnerabilities", "Misconfigurations"))
-    return [value for value in result[:LIMIT] if value], components[:LIMIT], truncated
+    if any(value is None for value in result):
+        raise InvalidReport("A scanner result has no admissible rule identifier.")
+    return result[:LIMIT], components[:LIMIT], truncated

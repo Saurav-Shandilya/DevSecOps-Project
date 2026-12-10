@@ -1,0 +1,969 @@
+{
+  "investigation": {
+    "id": "e20bc847-3689-4b06-b719-31c04fb98d0d",
+    "project_id": "c7030512-178f-4457-95f3-e41faa93fdc6",
+    "run_id": "66430224-7080-46c9-bc55-f052dd60fb0f",
+    "finding_id": null,
+    "conversation_id": null,
+    "trigger": "manual",
+    "state": "completed",
+    "model": {
+      "model": "qwen2.5:1.5b",
+      "provider": "ollama"
+    },
+    "error": null,
+    "usage": {
+      "tools": 9,
+      "input_tokens": 1316,
+      "output_tokens": 76,
+      "charged_tokens": 6841
+    },
+    "started_at": "2026-12-10T21:15:23.742868+00:00",
+    "completed_at": "2026-12-10T21:15:53.055933+00:00",
+    "created_at": "2026-12-10T21:15:13.087452+00:00",
+    "result": {
+      "status": "analyzed",
+      "sections": [
+        {
+          "agent": "test",
+          "status": "analyzed",
+          "problem": "The recorded test report shows 1 failed, 0 passed and 0 skipped.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "failed",
+              "evidence_id": "8deaf85f-3eaf-46f3-afac-088a7429c853"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the recorded failed test and its assertion before proposing a correction. Rerun the affected test and its suite.",
+              "evidence_ids": [
+                "8deaf85f-3eaf-46f3-afac-088a7429c853"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rerun_tests"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        {
+          "agent": "code",
+          "status": "analyzed",
+          "problem": "test-1 has recorded status failed.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "d938e15a-f5d9-43bc-a61a-893eb5746d80"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "c0e0a945-8550-4948-8916-62b903efa031"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Inspect the source location linked to this issue and validate any proposed correction.",
+              "evidence_ids": [
+                "d938e15a-f5d9-43bc-a61a-893eb5746d80",
+                "c0e0a945-8550-4948-8916-62b903efa031"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "review_source"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        {
+          "agent": "planner",
+          "status": "analyzed",
+          "problem": "The selected execution has recorded status failed.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "f11375b0-876b-4ae2-a2d9-d9dc00b51709"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "f11375b0-876b-4ae2-a2d9-d9dc00b51709"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        }
+      ]
+    },
+    "question": "Why did this test fail?",
+    "tasks": [
+      {
+        "agent": "code",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "test-1 has recorded status failed.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "d938e15a-f5d9-43bc-a61a-893eb5746d80"
+            },
+            {
+              "fact": "status",
+              "evidence_id": "c0e0a945-8550-4948-8916-62b903efa031"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Inspect the source location linked to this issue and validate any proposed correction.",
+              "evidence_ids": [
+                "d938e15a-f5d9-43bc-a61a-893eb5746d80",
+                "c0e0a945-8550-4948-8916-62b903efa031"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "review_source"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 401,
+          "output_tokens": 25
+        },
+        "started_at": "2026-12-10T21:15:31.197141+00:00",
+        "completed_at": "2026-12-10T21:15:42.685493+00:00"
+      },
+      {
+        "agent": "planner",
+        "state": "completed",
+        "dependencies": [
+          "test",
+          "code"
+        ],
+        "result": {
+          "status": "analyzed",
+          "problem": "The selected execution has recorded status failed.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "status",
+              "evidence_id": "f11375b0-876b-4ae2-a2d9-d9dc00b51709"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the missing or incompatible configuration and verify it before a new run.",
+              "evidence_ids": [
+                "f11375b0-876b-4ae2-a2d9-d9dc00b51709"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "inspect_configuration"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 595,
+          "output_tokens": 21
+        },
+        "started_at": "2026-12-10T21:15:45.643698+00:00",
+        "completed_at": "2026-12-10T21:15:53.035904+00:00"
+      },
+      {
+        "agent": "test",
+        "state": "completed",
+        "dependencies": [],
+        "result": {
+          "status": "analyzed",
+          "problem": "The recorded test report shows 1 failed, 0 passed and 0 skipped.",
+          "hypotheses": [],
+          "observations": [
+            {
+              "fact": "failed",
+              "evidence_id": "8deaf85f-3eaf-46f3-afac-088a7429c853"
+            }
+          ],
+          "recommendations": [
+            {
+              "risks": [
+                "The available evidence may cover only part of the underlying issue."
+              ],
+              "action": "Review the recorded failed test and its assertion before proposing a correction. Rerun the affected test and its suite.",
+              "evidence_ids": [
+                "8deaf85f-3eaf-46f3-afac-088a7429c853"
+              ],
+              "affected_files": [],
+              "required_checks": [
+                "rerun_tests"
+              ],
+              "expected_outcome": "New validation evidence for the linked issue.",
+              "requires_human_approval": true
+            }
+          ],
+          "missing_information": []
+        },
+        "error": null,
+        "usage": {
+          "input_tokens": 320,
+          "output_tokens": 30
+        },
+        "started_at": "2026-12-10T21:15:31.106054+00:00",
+        "completed_at": "2026-12-10T21:15:45.639562+00:00"
+      }
+    ]
+  },
+  "events": [
+    {
+      "id": 887,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "planning",
+        "attempt": 1,
+        "recovered": false
+      },
+      "created_at": "2026-12-10T21:15:23.742364+00:00"
+    },
+    {
+      "id": 888,
+      "kind": "investigation.plan",
+      "agent": null,
+      "payload": {
+        "dependencies": {
+          "code": [],
+          "test": [],
+          "planner": [
+            "test",
+            "code"
+          ]
+        }
+      },
+      "created_at": "2026-12-10T21:15:23.752152+00:00"
+    },
+    {
+      "id": 910,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:31.101452+00:00"
+    },
+    {
+      "id": 911,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.117503+00:00"
+    },
+    {
+      "id": 912,
+      "kind": "tool.started",
+      "agent": "test",
+      "payload": {
+        "tool": "test_reports"
+      },
+      "created_at": "2026-12-10T21:15:31.121663+00:00"
+    },
+    {
+      "id": 913,
+      "kind": "tool.completed",
+      "agent": "test",
+      "payload": {
+        "tool": "test_reports",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "8deaf85f-3eaf-46f3-afac-088a7429c853"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:31.129714+00:00"
+    },
+    {
+      "id": 914,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.133276+00:00"
+    },
+    {
+      "id": 915,
+      "kind": "tool.started",
+      "agent": "test",
+      "payload": {
+        "tool": "pipeline_logs"
+      },
+      "created_at": "2026-12-10T21:15:31.136850+00:00"
+    },
+    {
+      "id": 916,
+      "kind": "tool.completed",
+      "agent": "test",
+      "payload": {
+        "tool": "pipeline_logs",
+        "count": 2,
+        "reason": null,
+        "evidence_ids": [
+          "f2b6d865-d5c2-498c-918a-a9963b129608",
+          "438fbc55-5508-49db-ba79-aa205aa9c65d"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:31.146307+00:00"
+    },
+    {
+      "id": 917,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.150276+00:00"
+    },
+    {
+      "id": 918,
+      "kind": "tool.started",
+      "agent": "test",
+      "payload": {
+        "tool": "compare_executions"
+      },
+      "created_at": "2026-12-10T21:15:31.154024+00:00"
+    },
+    {
+      "id": 919,
+      "kind": "tool.completed",
+      "agent": "test",
+      "payload": {
+        "tool": "compare_executions",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:31.162334+00:00"
+    },
+    {
+      "id": 920,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:31.165466+00:00"
+    },
+    {
+      "id": 921,
+      "kind": "usage.reserved",
+      "agent": "test",
+      "payload": {
+        "cost": 0,
+        "tokens": 2030
+      },
+      "created_at": "2026-12-10T21:15:31.172005+00:00"
+    },
+    {
+      "id": 922,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:31.196014+00:00"
+    },
+    {
+      "id": 923,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.200091+00:00"
+    },
+    {
+      "id": 924,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "pinned_repository_file"
+      },
+      "created_at": "2026-12-10T21:15:31.203499+00:00"
+    },
+    {
+      "id": 925,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "pinned_repository_file",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:31.210045+00:00"
+    },
+    {
+      "id": 926,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.212897+00:00"
+    },
+    {
+      "id": 927,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:31.216190+00:00"
+    },
+    {
+      "id": 928,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "c4451c93-2b96-4e99-9712-48365eca06fb"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:31.225132+00:00"
+    },
+    {
+      "id": 929,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:31.228561+00:00"
+    },
+    {
+      "id": 930,
+      "kind": "tool.started",
+      "agent": "code",
+      "payload": {
+        "tool": "build_results"
+      },
+      "created_at": "2026-12-10T21:15:31.231775+00:00"
+    },
+    {
+      "id": 931,
+      "kind": "tool.completed",
+      "agent": "code",
+      "payload": {
+        "tool": "build_results",
+        "count": 3,
+        "reason": null,
+        "evidence_ids": [
+          "d938e15a-f5d9-43bc-a61a-893eb5746d80",
+          "c0e0a945-8550-4948-8916-62b903efa031",
+          "bdf2c7a1-1c76-44e5-9fb6-ea3e99e539dd"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:31.239978+00:00"
+    },
+    {
+      "id": 932,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:31.243955+00:00"
+    },
+    {
+      "id": 933,
+      "kind": "usage.reserved",
+      "agent": "code",
+      "payload": {
+        "cost": 0,
+        "tokens": 2221
+      },
+      "created_at": "2026-12-10T21:15:31.250706+00:00"
+    },
+    {
+      "id": 942,
+      "kind": "usage.recorded",
+      "agent": "code",
+      "payload": {
+        "input_tokens": 401,
+        "output_tokens": 25
+      },
+      "created_at": "2026-12-10T21:15:42.657405+00:00"
+    },
+    {
+      "id": 943,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:42.670968+00:00"
+    },
+    {
+      "id": 944,
+      "kind": "validation.accepted",
+      "agent": "code",
+      "payload": {
+        "observations": 2
+      },
+      "created_at": "2026-12-10T21:15:42.681328+00:00"
+    },
+    {
+      "id": 945,
+      "kind": "agent.state",
+      "agent": "code",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:42.684487+00:00"
+    },
+    {
+      "id": 946,
+      "kind": "usage.recorded",
+      "agent": "test",
+      "payload": {
+        "input_tokens": 320,
+        "output_tokens": 30
+      },
+      "created_at": "2026-12-10T21:15:45.610188+00:00"
+    },
+    {
+      "id": 947,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:45.623816+00:00"
+    },
+    {
+      "id": 948,
+      "kind": "validation.accepted",
+      "agent": "test",
+      "payload": {
+        "observations": 1
+      },
+      "created_at": "2026-12-10T21:15:45.635352+00:00"
+    },
+    {
+      "id": 949,
+      "kind": "agent.state",
+      "agent": "test",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:45.638554+00:00"
+    },
+    {
+      "id": 950,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "retrieving_context"
+      },
+      "created_at": "2026-12-10T21:15:45.642766+00:00"
+    },
+    {
+      "id": 951,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:45.646603+00:00"
+    },
+    {
+      "id": 952,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata"
+      },
+      "created_at": "2026-12-10T21:15:45.649942+00:00"
+    },
+    {
+      "id": 953,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "project_metadata",
+        "count": 1,
+        "reason": null,
+        "evidence_ids": [
+          "0feab392-0760-4cf1-96ba-3371e73bec49"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:45.658924+00:00"
+    },
+    {
+      "id": 954,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:45.662552+00:00"
+    },
+    {
+      "id": 955,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation"
+      },
+      "created_at": "2026-12-10T21:15:45.665959+00:00"
+    },
+    {
+      "id": 956,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "policy_evaluation",
+        "count": 2,
+        "reason": null,
+        "evidence_ids": [
+          "f11375b0-876b-4ae2-a2d9-d9dc00b51709",
+          "a6ad7d83-afe6-419c-8490-5b25110d9828"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:45.672010+00:00"
+    },
+    {
+      "id": 957,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "invoking_tool"
+      },
+      "created_at": "2026-12-10T21:15:45.675168+00:00"
+    },
+    {
+      "id": 958,
+      "kind": "tool.started",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory"
+      },
+      "created_at": "2026-12-10T21:15:45.678154+00:00"
+    },
+    {
+      "id": 959,
+      "kind": "tool.completed",
+      "agent": "planner",
+      "payload": {
+        "tool": "search_memory",
+        "count": 0,
+        "reason": "No authorized evidence matched this request.",
+        "evidence_ids": []
+      },
+      "created_at": "2026-12-10T21:15:45.684078+00:00"
+    },
+    {
+      "id": 960,
+      "kind": "agent.handoff",
+      "agent": "planner",
+      "payload": {
+        "from_agents": [
+          "test",
+          "code"
+        ]
+      },
+      "created_at": "2026-12-10T21:15:45.686890+00:00"
+    },
+    {
+      "id": 961,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "analyzing"
+      },
+      "created_at": "2026-12-10T21:15:45.690267+00:00"
+    },
+    {
+      "id": 962,
+      "kind": "usage.reserved",
+      "agent": "planner",
+      "payload": {
+        "cost": 0,
+        "tokens": 2590
+      },
+      "created_at": "2026-12-10T21:15:45.697236+00:00"
+    },
+    {
+      "id": 978,
+      "kind": "usage.recorded",
+      "agent": "planner",
+      "payload": {
+        "input_tokens": 595,
+        "output_tokens": 21
+      },
+      "created_at": "2026-12-10T21:15:53.016082+00:00"
+    },
+    {
+      "id": 979,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "validating_output"
+      },
+      "created_at": "2026-12-10T21:15:53.021690+00:00"
+    },
+    {
+      "id": 980,
+      "kind": "validation.accepted",
+      "agent": "planner",
+      "payload": {
+        "observations": 1
+      },
+      "created_at": "2026-12-10T21:15:53.031606+00:00"
+    },
+    {
+      "id": 981,
+      "kind": "agent.state",
+      "agent": "planner",
+      "payload": {
+        "state": "completed",
+        "outcome": "analyzed"
+      },
+      "created_at": "2026-12-10T21:15:53.034795+00:00"
+    },
+    {
+      "id": 982,
+      "kind": "investigation.state",
+      "agent": null,
+      "payload": {
+        "state": "completed",
+        "reason": null
+      },
+      "created_at": "2026-12-10T21:15:53.055400+00:00"
+    },
+    {
+      "id": 983,
+      "kind": "investigation.notification",
+      "agent": null,
+      "payload": {
+        "state": "completed"
+      },
+      "created_at": "2026-12-10T21:15:53.055400+00:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "8deaf85f-3eaf-46f3-afac-088a7429c853",
+      "tool": "test_reports",
+      "source": {
+        "id": "5efa34e6-e85d-4322-9f05-3c83d235f57a",
+        "kind": "test"
+      },
+      "facts": {
+        "failed": 1,
+        "passed": 0,
+        "skipped": 0,
+        "test_runner": "Node TAP"
+      },
+      "available": true
+    },
+    {
+      "id": "f2b6d865-d5c2-498c-918a-a9963b129608",
+      "tool": "pipeline_logs",
+      "source": {
+        "id": "29",
+        "kind": "log",
+        "run_id": "66430224-7080-46c9-bc55-f052dd60fb0f"
+      },
+      "facts": {
+        "level": "error",
+        "sequence": 29,
+        "observation": "The recorded test output included the controlled fixture test error"
+      },
+      "available": true
+    },
+    {
+      "id": "438fbc55-5508-49db-ba79-aa205aa9c65d",
+      "tool": "pipeline_logs",
+      "source": {
+        "id": "23",
+        "kind": "log",
+        "run_id": "66430224-7080-46c9-bc55-f052dd60fb0f"
+      },
+      "facts": {
+        "level": "info",
+        "sequence": 23,
+        "observation": "The test runner emitted an assertion or failure event"
+      },
+      "available": true
+    },
+    {
+      "id": "c4451c93-2b96-4e99-9712-48365eca06fb",
+      "tool": "project_metadata",
+      "source": {
+        "id": "6d95130c-6ea5-48ac-8046-8e7153a34065",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "d5b6f949c909a29cc0d2837df123b29bd5f177ef",
+        "framework": "Node.js",
+        "languages": [
+          "JavaScript"
+        ],
+        "manifests": [
+          "package.json"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "d938e15a-f5d9-43bc-a61a-893eb5746d80",
+      "tool": "build_results",
+      "source": {
+        "id": "4fcd7939-694d-45d9-bd26-942feb64bf3f",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "test-1",
+        "status": "failed",
+        "adapter": "test",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "c0e0a945-8550-4948-8916-62b903efa031",
+      "tool": "build_results",
+      "source": {
+        "id": "58d499fa-643b-44a4-9e88-28196de50459",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "build-1",
+        "status": "succeeded",
+        "adapter": "build",
+        "runtime": "node",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "bdf2c7a1-1c76-44e5-9fb6-ea3e99e539dd",
+      "tool": "build_results",
+      "source": {
+        "id": "58faa67a-c1a3-4ee9-8a4e-aa49d2874d2a",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "checkout",
+        "status": "succeeded",
+        "adapter": "checkout",
+        "runtime": "static",
+        "attempts": 1
+      },
+      "available": true
+    },
+    {
+      "id": "0feab392-0760-4cf1-96ba-3371e73bec49",
+      "tool": "project_metadata",
+      "source": {
+        "id": "6d95130c-6ea5-48ac-8046-8e7153a34065",
+        "kind": "detection"
+      },
+      "facts": {
+        "commit": "d5b6f949c909a29cc0d2837df123b29bd5f177ef",
+        "framework": "Node.js",
+        "languages": [
+          "JavaScript"
+        ],
+        "manifests": [
+          "package.json"
+        ],
+        "test_configured": true,
+        "build_configured": true
+      },
+      "available": true
+    },
+    {
+      "id": "f11375b0-876b-4ae2-a2d9-d9dc00b51709",
+      "tool": "policy_evaluation",
+      "source": {
+        "id": "66430224-7080-46c9-bc55-f052dd60fb0f",
+        "kind": "run"
+      },
+      "facts": {
+        "commit": "d5b6f949c909a29cc0d2837df123b29bd5f177ef",
+        "status": "failed",
+        "environment": "testing",
+        "approval_recorded": false,
+        "approval_required": false
+      },
+      "available": true
+    },
+    {
+      "id": "a6ad7d83-afe6-419c-8490-5b25110d9828",
+      "tool": "policy_evaluation",
+      "source": {
+        "id": "4fcd7939-694d-45d9-bd26-942feb64bf3f",
+        "kind": "stage"
+      },
+      "facts": {
+        "stage": "test-1",
+        "status": "failed"
+      },
+      "available": true
+    }
+  ]
+}

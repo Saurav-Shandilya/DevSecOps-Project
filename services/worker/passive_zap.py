@@ -31,7 +31,7 @@ def run():
     deadline = time.monotonic() + 100
     options = {**os.environ, "HOME": "/tmp", "JAVA_OPTS": "-Xms64m -Xmx512m"}
     process = subprocess.Popen([
-        "/zap/zap.sh", "-daemon", "-host", "127.0.0.1", "-port", str(PORT), "-dir", "/tmp/zap",
+        "/zap/zap.sh", "-daemon", "-silent", "-host", "127.0.0.1", "-port", str(PORT), "-dir", "/tmp/zap",
         "-config", "api.key=" + KEY, "-config", "mode=safe", "-config", "autoupdate.checkOnStart=false",
     ], env=options, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
@@ -44,7 +44,7 @@ def run():
                 time.sleep(.5)
         if not version:
             raise ValueError("ZAP did not become ready")
-        message = request("/JSON/importExport/action/importHar/",
+        message = request("/JSON/exim/action/importHar/",
                           {"filePath": HAR, "sendRequests": "false", "maxMessages": 100})
         if not isinstance(message, dict) or message.get("Result") != "OK":
             raise ValueError("ZAP did not accept recorded traffic")

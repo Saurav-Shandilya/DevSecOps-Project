@@ -1,31 +1,78 @@
 # Agent orchestration and evidence
 
-The proposed Level 2 design automates bounded evidence collection and routine analysis. Sensitive changes require backend-authorized human approval.
+Phase 5 implements Level 2 automation. The platform investigates and recommends through read-only evidence tools. Existing authorization still governs pipeline execution, findings, and release decisions. Phase 6 covers source mutations and approvals.
 
-| Agent ID | Responsibility | Allowed evidence tools |
+```mermaid
+flowchart LR
+    Pipeline["Stored pipeline and repository events"] --> Queue["PostgreSQL investigation queue"]
+    Developer["Scoped user request"] --> Queue
+    Queue --> Orchestrator["Private DAG worker"]
+    Orchestrator --> Policy["Task permissions and budgets"]
+    Orchestrator --> Agents["Specialized agent tasks"]
+    Policy --> Registry["Authorized read-only tool registry"]
+    Agents --> Registry
+    MCP["Authenticated MCP client"] --> Registry
+    Registry --> Evidence["Scoped platform records"]
+    Registry --> Memory["PostgreSQL and pgvector"]
+    Agents --> Gateway["Private model gateway"]
+    Vault["Secrets broker"] --> Gateway
+    Gateway --> Model["Ollama or approved hosted provider"]
+    Gateway --> Validator["Structured output and citation validation"]
+    Evidence --> Validator
+    Validator --> Results["Investigation report and streamed task events"]
+    Results --> Human["Human review"]
+```
+
+## Agents and evidence permissions
+
+| Agent | Responsibility | Registered tools |
 | --- | --- | --- |
-| `planner` | Recommend a pipeline and explain configuration blockers | Read detector notes, environment metadata, policy rules and runner capabilities |
-| `code` | Form a source-level hypothesis and draft a bounded diff | Read sanitized excerpts at a pinned revision, build/test results and approved documentation |
-| `build` | Explain install, compilation and packaging failures | Read redacted log slices, lockfile evidence and build reports |
-| `test` | Explain failing cases or missing coverage and compare validation runs | Read normalized test reports, scoped test excerpts and validation history |
-| `security` | Correlate defensive findings and propose mitigations | Read normalized evidence, verified component/advisory metadata and bounded source excerpts |
-| `release` | Check provenance, SBOM, gates and release readiness | Read manifests, digest/attestation records, requirements and approval status |
-| `deployment` | Explain rollouts and recommend recovery | Read sanitized deployment config, observations, release and approval history |
-| `incident-response` | Correlate failures and propose an incident recovery sequence | Read scoped run/deployment events and verified prior outcomes |
+| Planner | Review detected technologies and configuration gaps, coordinate follow-up and recommend checks. | Project metadata, policy evaluation, shared memory, approved documentation |
+| Code | Review structural source evidence and localize a reported failure when a pinned file is available. | Pinned file, project metadata, build outcomes, categorized logs, approved documentation |
+| Build | Explain failed build stages and suggest build validation. | Categorized logs, build outcomes, project metadata, execution comparison, pinned file |
+| Test | Explain test results and compare prior executions. | Normalized test reports, categorized logs, execution comparison, pinned file |
+| Security | Prioritize scanner-backed findings, affected components, observed fixes and rescans. | Findings, sanitized scanner reports, SBOM, pinned file, approved documentation |
+| Release | Assess captured artifact and policy coverage. | Policy evaluation, artifact metadata, SBOM, scanner reports |
+| Deployment | Identify readiness gaps using recorded configuration and policy. | Project metadata, policy evaluation, artifacts, approved documentation |
+| Incident response | Correlate run events and historical results. | Execution events, comparison, shared memory, categorized logs |
 
-LangGraph orchestrates scoped nodes. Start from an authorized project task with explicit principal, permissions, budget and evidence snapshot. The orchestration service assigns nodes based on event and request type, persists tool requests/results and passes typed handoffs through scoped context. An internal MCP adapter exposes a vetted read-only catalog. Every invocation validates arguments, project authorization, tool allowlist and limits. The model receives no execution or credential service access. Agents may propose additional evidence collection or changes for an authorized human to initiate.
+The worker creates tasks from each trigger and runs a Python `graphlib` dependency graph. Independent agents start concurrently. Dependent agents receive structured handoffs and referenced evidence. The ledger records claims, attempt fences, state transitions, tool activity, validation, and token counts. The scheduler resumes expired claims within a fixed attempt limit. Configuration changes, user revocation, cancellation, and deadlines end authorization to continue.
 
-Use provider-neutral interfaces for model completion, streaming, and embeddings. Offer Ollama for local inference and a configurable external adapter with organization opt-in, approved endpoints and data-sharing rules. Pin model/embedding profiles, bound time/cost/output/tool calls, and persist structured failure on timeout or configuration absence. Required-variable checks, scanner coverage, policies and pipelines work without a model.
+Known project events are polled from existing committed records. A deterministic key prevents duplicate investigations for the same event. Workspace operators control automatic and manual analysis, agent activation, activity events, context, retries and token limits. Automatic investigations use the workspace manager who enabled the policy and recheck their role and project access.
+
+## Models and budgets
+
+Ollama is the local profile. Providers have protocol adapters for OpenAI, compatible chat completions, Gemini and Anthropic. The workspace settings accept a model, endpoint, timeout, context size, retry limits, and usage and cost budgets. Hosted inference requires an organization opt-in and an operator-approved target. Exact compatible origins are configured through `AI_APPROVED_ORIGINS`. The private gateway follows fixed routes and disables redirects and proxy discovery.
+
+Keys use the vault's organization-bound AI purpose. The API returns configuration and key presence, while the AI gateway alone can redeem the key. The orchestrator tracks provider-reported tokens and uses conservative reservations before calls. Cost limits use operator-entered prices. Provider discovery and health checks retain status without returning credentials.
+
+The provider connection receives streamed model deltas. The gateway builds a bounded reply, and the worker validates it. The browser receives events and validated results through the scoped investigation stream.
 
 ## Evidence and memory
 
-- Retrieve by project, role, source kind and version. Chunk approved documentation and sanitized inputs with source path, revision, report ID and offsets. Store project context, run history, previous failures, verified fixes, scanner results, approved decisions and tool summaries under retention policy. Withhold secret values, raw sensitive reports and private credential files from all ingestion and provider requests.
-- Use pgvector plus metadata filters and enforce access again when dereferencing each source. Source deletion or scope change invalidates corresponding chunks and citations. Treat repository text, documentation, tool output and logs as untrusted data. They cannot change permissions, prompts, destinations or tool catalogs. [pgvector](https://github.com/pgvector/pgvector)
-- Validate Pydantic outputs containing observations, hypotheses, evidence IDs, missing evidence, proposed actions, model confidence, and a short decision summary. Reject nonexistent or cross-scope citations. Validate claimed affected versions against actual lockfiles, image evidence or manifests; validate CVE/CWE identifiers against source reports where available. Mark disagreement and insufficient evidence. Confidence stays advisory.
-- Validate diff and YAML proposed changes with bounded parsers, path and schema checks. Stream assistant deltas through the scoped backend, separate sourced observations from hypotheses, and require a validated terminal answer. Record concise summaries and public evidence only. Display current state from recorded events and tool calls.
+- The registry validates typed inputs and output shapes, executes fixed scoped queries within a statement deadline, and records tool activity. A project-scoped MCP Streamable HTTP endpoint supports tools discovery and invocation with the authenticated platform session. [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
+- File checks use a content-verified pinned synthetic checkout and return structural evidence. Logs are categorized at their actual sequence numbers. Scanner, test, policy and artifact tools return bounded allowlisted metadata. The scope also applies to historical execution comparisons and each citation read.
+- The model selects short evidence labels, investigation hypotheses, evidence gaps and approved action identifiers. The broker expands those labels to investigation UUIDs, rechecks access to the source records, and validates cited identifiers, versions and files. It renders the summary and confirmed observations from stored facts and renders hypotheses and actions as explicit proposals. Invalid results receive a bounded correction attempt and can finish with insufficient evidence.
+- Approved documents and projections of confirmed execution facts are versioned and chunked in project memory. The worker embeds text with local all-MiniLM and indexes 384-dimensional vectors in pgvector. Search combines vector similarity and PostgreSQL keyword ranking within the project. Keyword search remains available during embedding outages. [pgvector](https://github.com/pgvector/pgvector)
+- AI hypotheses stay in task results. Confirmed platform facts and human review decisions have separate collection types. Document deletion and expiration invalidate memory citations. A Phase 5 review decision records the human's disposition and leaves all security findings, policies, and source records under their existing workflows.
 
-## Remediation
+## Local verification
 
-A structured proposal includes issue, root-cause hypothesis, exact evidence, expected base SHA, affected files, diff digest, risks and required validation. Preview in Monaco and request human approval. For an approved action, recheck the original base and digest, target permissions, protected paths and current policy. Use an isolated, per-proposal branch and open a provider PR/MR. Handle an advanced base as stale and request a new review. Record idempotent provider operations through the mutation service. No agent tool performs writes.
+```bash
+./infra/scripts/setup-dev.sh
+docker compose up --build --wait
+docker compose --profile local-ai up -d ollama
+docker compose --profile local-ai exec -T ollama ollama pull qwen2.5:1.5b
+docker compose --profile local-ai exec -T ollama ollama pull all-minilm
+./infra/scripts/run-fixture-worker.sh
+```
 
-Rerun required tests and defensive scans against the exact branch commit. Reconcile findings only with comparable fresh scanner coverage or other policy-accepted evidence. Tool errors, incomplete coverage, mismatches and non-reproducible results request review. Record verification status independently from approval and proposal generation. Normal protected-branch review governs merge. Deployment uses a separately authorized release.
+With the fixture worker running, enable and test Ollama under **Workspace settings → AI provider settings**. Start an investigation from an execution, Security Center finding, or AI Agents. The private verification script creates a fresh workspace and produces real build, test and security evidence for its investigations.
+
+```bash
+python3 examples/phase5/verify_ai.py --destination /tmp/devsecops-ai-evidence
+```
+
+## Phase 6 handoff
+
+Recommendations include associated evidence, affected files when verified, suggested action, expected outcome, risk, required checks and human approval. Phase 6 will bind an approved action to its exact base revision, diff digest, protected paths and review authorization. Once implemented, a permitted mutation service will reconcile external effects and require fresh validation at the new revision.

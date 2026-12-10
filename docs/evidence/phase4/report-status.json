@@ -1,79 +1,101 @@
 {
-  "trivy-image": {
+  "zap": {
+    "id": "73065cf3-5328-415f-8bcf-ac6dc4451e06",
     "status": "completed",
-    "version": "0.67.2",
+    "version": "2.17.0",
     "detail": null,
-    "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
-    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a"
+    "database_updated_at": null,
+    "subject_digest": "sha256:8cc5303a116169bfa025512a9017a12e5e26206aac186aca97e3ffccf887b1e3",
+    "report_digest": "97cb786e86214866c4ea97b081f00e97d2e636cb47ecf47ab827be12ff7935d0"
   },
   "gosec": {
+    "id": "0e3218ce-de66-4e06-b3a9-891bce6eba21",
     "status": "completed",
     "version": "2.22.11",
     "detail": null,
     "database_updated_at": null,
-    "subject_digest": ""
+    "subject_digest": "",
+    "report_digest": "5cd08367e92c6587b6ce122f97194decc07450812de10954cfae5d05a17c5afd"
   },
-  "zap": {
-    "status": "unavailable",
-    "version": "",
-    "detail": "The approved scanner image is unavailable on this worker.",
-    "database_updated_at": null,
-    "subject_digest": ""
-  },
-  "trivy": {
+  "trivy-image": {
+    "id": "284edfb1-c25e-40bd-9c24-376076b33fab",
     "status": "completed",
     "version": "0.67.2",
     "detail": null,
     "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
-    "subject_digest": ""
+    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a",
+    "report_digest": "cd9c0070b2586bc52b8898ca796e2d63771602a889ab552b0ed6af46237479c3"
+  },
+  "trivy": {
+    "id": "6bb4b888-422f-4754-b822-2f6b0910d3a7",
+    "status": "completed",
+    "version": "0.67.2",
+    "detail": null,
+    "database_updated_at": "2026-12-10T13:11:34.736251+00:00",
+    "subject_digest": "",
+    "report_digest": "85de50d1366e04ba231406dc21b34455486a228cb0c2cd9f65f26e6dc1a21577"
   },
   "syft": {
+    "id": "f035e430-354c-41dc-9c30-d63dee8fd135",
     "status": "completed",
     "version": "1.54.1",
     "detail": null,
     "database_updated_at": null,
-    "subject_digest": ""
+    "subject_digest": "",
+    "report_digest": "f71d636374781a7174e12644e5763a1f96bdba68f1b59e613808fe9a1349a16f"
   },
   "semgrep": {
+    "id": "f3fa5f55-9af6-402f-ac57-1576e9a1b25e",
     "status": "completed",
     "version": "1.145.0",
     "detail": null,
     "database_updated_at": null,
-    "subject_digest": ""
-  },
-  "grype-image": {
-    "status": "completed",
-    "version": "0.121.3",
-    "detail": null,
-    "database_updated_at": "2026-12-10T06:26:23+00:00",
-    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a"
+    "subject_digest": "",
+    "report_digest": "7ba846fa628debd8865cc368e06288839ab9ca6588603ccc881192c55f388bb9"
   },
   "hadolint": {
+    "id": "f9e40ba1-a7b2-4827-8ad1-2e8e5363c58d",
     "status": "completed",
     "version": "2.14.0",
     "detail": null,
     "database_updated_at": null,
-    "subject_digest": ""
+    "subject_digest": "",
+    "report_digest": "d763d8003c7c05861bdb5e148aa9b2948e3e63b1b493d792993401405984355b"
   },
-  "grype": {
+  "grype-image": {
+    "id": "be3654c0-a076-4697-881c-10344444e9ad",
     "status": "completed",
     "version": "0.121.3",
     "detail": null,
     "database_updated_at": "2026-12-10T06:26:23+00:00",
-    "subject_digest": ""
+    "subject_digest": "sha256:2450769aeed2aea7614b3f5f81a5be1eb8ef8d54c09b95193493811d9354263a",
+    "report_digest": "3b8ec5cef8d6705b6d7149d048ff8e79760017e89b7cabbdf053117d56cc85fa"
   },
-  "bandit": {
+  "grype": {
+    "id": "89d7a24b-c177-4b8a-a2f6-9129ca5e35d5",
     "status": "completed",
-    "version": "1.9.2",
+    "version": "0.121.3",
     "detail": null,
-    "database_updated_at": null,
-    "subject_digest": ""
+    "database_updated_at": "2026-12-10T06:26:23+00:00",
+    "subject_digest": "",
+    "report_digest": "d36f9361c930e6e4f22a3b6380112085e6aedace4126184278015b3e4ed2b059"
   },
   "gitleaks": {
+    "id": "d7440bac-46f7-4612-aa3f-cc7981f8ca84",
     "status": "completed",
     "version": "8.24.3",
     "detail": null,
     "database_updated_at": null,
-    "subject_digest": ""
+    "subject_digest": "",
+    "report_digest": "a6331514c6f7e3ce4d35636781924fb7d9ec7afbc09e7e55988f5d3266acbdd6"
+  },
+  "bandit": {
+    "id": "5ee5e73d-1947-4aa3-b22d-b8793e2b5849",
+    "status": "completed",
+    "version": "1.9.2",
+    "detail": null,
+    "database_updated_at": null,
+    "subject_digest": "",
+    "report_digest": "0fd849a16d280824640f5a0d305e4dda453302d4295ebaff651e9110690316a2"
   }
 }
