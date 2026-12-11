@@ -198,11 +198,13 @@ def detect(body: Revision, db: DB, actor: Principal, scope: Scope, project: Scop
     if row.provider == "fixture":
         from ..pipelines.fixtures import archive
         result = analyze(archive(row.external_id, row.commit_sha), row.root)
-        if row.external_id != "security":
-            result["execution_profile"] = "synthetic-build-only"
-        else:
+        if row.external_id == "security":
             result["execution_profile"] = "synthetic-security"
             result["services"].sort(key=lambda service: service["language"] != "Python")
+        elif row.external_id.startswith("remediation-"):
+            result["execution_profile"] = "synthetic-remediation"
+        else:
+            result["execution_profile"] = "synthetic-build-only"
         for item in result["services"]:
             if item["language"] in {"JavaScript", "TypeScript"}:
                 item["commands"].update(install="", build="npm run build", test="node --test")

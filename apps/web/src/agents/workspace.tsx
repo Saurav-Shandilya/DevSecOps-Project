@@ -12,6 +12,7 @@ import { aiPath, detailUrl, finalStates, label, totalTokens, useAiOverview, useI
   type AiEvent, type Evidence, type Investigation, type Items, type Section } from './data'
 import { AgentGraph } from './graph'
 import { AiStatus } from './panels'
+import { GenerateRemediation } from '@/remediation/panels'
 import './styles.css'
 
 function useProjects() {
@@ -159,7 +160,8 @@ export function InvestigationPage() {
   return <div className="ai-page">
     <Link className="section-link ai-back" to={root}><ArrowLeft size={15} /> AI Agents</Link>
     <PageHeading title="Investigation workspace" description={job.question || `${label(job.trigger)} investigation · ${dateLabel(job.created_at)}`}
-      actions={<div className="ai-button-group"><AiStatus status={job.state} />{builder(workspace.role) && !ready &&
+      actions={<div className="ai-button-group"><AiStatus status={job.state} />
+        {job.state === 'completed' && job.run_id && <GenerateRemediation project={projectId} investigation={job.id} />}{builder(workspace.role) && !ready &&
         <Button size="small" variant="outline" disabled={cancel.isPending} onClick={() => cancel.mutate()}>Cancel</Button>}
         {job.run_id && <Button asChild variant="outline" size="small"><Link to={workspaceUrl(workspace.id,
           `/projects/${projectId}/executions/${job.run_id}?tab=AI%20analysis`)}>Open execution<ArrowUpRight size={14} /></Link></Button>}</div>} />

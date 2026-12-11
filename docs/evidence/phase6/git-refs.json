@@ -1,0 +1,37 @@
+{
+  "approved": [
+    {
+      "proposal": "8cff64dd-488f-452b-a6a2-0bcf7c386cc6",
+      "ref": "refs/heads/remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+      "head": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+      "parent": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+      "main": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+      "subject": "Apply reviewed fixture remediation"
+    },
+    {
+      "proposal": "bae21e8d-6338-4e6b-81d5-65d8d0d0f29b",
+      "ref": "refs/heads/remediation/9132715a477e4963827867e833f9eba4/75bef786a56c46d98a4a3173ae4ba258/ea40f369e2454016a017a03213ec2337",
+      "head": "d7a62edffae21d98467bc668540edca6053c59b7",
+      "parent": "7b2525ec7ed258dea26a2d90dea85077727a6960",
+      "main": "7b2525ec7ed258dea26a2d90dea85077727a6960",
+      "subject": "Apply reviewed fixture remediation"
+    },
+    {
+      "proposal": "7c175136-4d5b-4539-9329-f5d6b810afb3",
+      "ref": "refs/heads/remediation/104deabde8e44ab89b078a6d19fa8ee7/16439cde4ad443f0b2955c4a6dbb3670/18a4346e70764f0c8340e354355cb4ce",
+      "head": "38d45f2a40d90abdb0149130daf7bca02351bd3e",
+      "parent": "c9b71c7f7f233e8e4c1d132ab1575188587dc277",
+      "main": "c9b71c7f7f233e8e4c1d132ab1575188587dc277",
+      "subject": "Apply reviewed fixture remediation"
+    },
+    {
+      "proposal": "da542460-2c0d-4d3e-96fa-857815bae239",
+      "ref": "refs/heads/remediation/64b2ca0d415b410594ef8f0e781bce2f/9aa8638ddb8b47f2aeb1a26fbed99954/5a77af59b29643baa3eadc8ea48c5bc4",
+      "head": "cdeb84c0d4a0ed3a83cb79c677d4693aea43f0fd",
+      "parent": "888ae19d52f38a919848dbe6db45f93d560755c2",
+      "main": "888ae19d52f38a919848dbe6db45f93d560755c2",
+      "subject": "Apply reviewed fixture remediation"
+    }
+  ],
+  "rejected_ref_absent": "refs/heads/remediation/9132715a477e4963827867e833f9eba4/dd129ed0cf344392b7c4ef3ae6b18f73/e3be696b00dd4298b0d0325e44b4cf14"
+}

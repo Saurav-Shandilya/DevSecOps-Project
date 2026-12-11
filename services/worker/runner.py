@@ -336,7 +336,11 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
             if profile == "trusted-fixture":
                 source = job["source"]
                 fixture = manifest.get(source["external_repository_id"], {})
-                if fixture.get("sha") != source["commit_sha"] or fixture.get("sha256") != hashlib.sha256(raw).hexdigest():
+                commit = source["commit_sha"]
+                expected = fixture.get("sha256") if fixture.get("sha") == commit else None
+                if source.get("remediation_approval") and fixture.get("sha") == source.get("remediation_base"):
+                    expected = fixture.get("remediation_commits", {}).get(commit)
+                if expected != hashlib.sha256(raw).hexdigest():
                     raise ValueError("Fixture provenance failed")
                 if adapter in {"build", "test"}:
                     roots = {"frontend": "node", "backend": "python"} if source["external_repository_id"] == "multi" else {
@@ -471,7 +475,7 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
     finally:
         if created:
             try:
-                docker("rm", "-f", name, timeout=10)
+                docker("rm", "-fv", name, timeout=10)
             except (OSError, subprocess.SubprocessError):
                 pass
         if not cancelled.is_set():

@@ -72,7 +72,7 @@ The start endpoint reports validation failures by field and step.
 | `GET P/findings`, `GET P/findings/{id}`, `POST P/findings/{id}/reviews`, `GET P/findings/export`, `POST P/security-scans` | Filter, search, sort, assign, request risk or false-positive review, export and trigger authorized defensive jobs against a pinned snapshot or image. |
 | `GET P/agents`, `GET/POST P/agent-runs`, `GET P/agent-runs/{id}`, `GET/DELETE P/memory/{id}`, `GET P/memory` | List agent metadata, request bounded read-only analysis, view evidence and allowed tool calls, manage memory retention. |
 | `POST P/assistant/messages`, `GET P/assistant/messages/{id}/events` | Start scoped analysis and stream sanitized response deltas and evidence over SSE. Emit a validated terminal result or a structured failure. |
-| `GET/POST P/remediations`, `GET P/remediations/{id}` | Propose and review a bounded diff, see evidence, expected base, affected files, validation results and open PR/MR. |
+| `GET /remediation/proposals`, `POST P/remediation/proposals`, `GET P/remediation/proposals/{id}` | List proposals, request a bounded patch, and review its evidence, expected base, affected files and validation. |
 | `GET O/approvals`, `GET O/approvals/{id}`, `POST O/approvals/{id}/decisions` | Read actionable approvals and submit approve/reject with a justification and reviewed digest. This records a decision and schedules revalidated processing when eligible. |
 | `GET/POST E/deployments`, `GET E/deployments/{id}`, `POST E/deployments/{id}/rollback` | Start approved publication/rollout from a verified release and snapshot, see health and verified URL, and request rollback from known-good history. |
 
@@ -163,3 +163,21 @@ Workspace AI routes begin at `/api/v1/organizations/{organization_id}/ai`. Proje
 MCP clients send `Accept: application/json, text/event-stream`, link a platform session to the endpoint and send the platform CSRF and origin headers. The server supports protocol revisions `2025-11-25` and `2025-06-18`. Tool schemas describe inputs and structured output, and the request is independently authorized against its project, run and finding. [MCP Streamable HTTP specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
 
 The private model gateway receives version 1 inference contracts. The model produces a compact draft with short evidence aliases. Only the broker expands aliases into the project-scoped evidence UUIDs in the validated report.
+
+## Phase 6 remediation API
+
+Paths are relative to the authenticated workspace prefix. Project paths include `/projects/{project_id}`. Mutations require the normal CSRF header and scoped authorization.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /remediation/overview`, `GET /remediation/proposals`, `GET /remediation/approvals` | Stored dashboard metrics, project-scoped proposal index and filterable approval center. |
+| `POST P/remediation/proposals` | Reserve a bounded generation from an existing investigation. Response shows its persisted state. Poll proposal detail for validation and the approval request. |
+| `GET P/remediation/proposals/{id}`, `GET P/remediation/proposals/{id}/patch`, `GET P/remediation/proposals/{id}/comparison` | Read the latest immutable patch, download its exact diff and inspect recorded before-and-after evidence. |
+| `POST P/remediation/proposals/{id}/cancel` | Cancel an in-progress generation. |
+| `GET P/remediation/approvals/{id}`, `POST P/remediation/approvals/{id}/decisions` | Inspect immutable binding, expiry and audit. Approve, reject, request revision or revoke through an authorized reviewer. |
+| `PUT P/remediation/approvals/{id}/reviewer` | Assign a pending request to an eligible workspace reviewer and record the assignment. |
+| `POST P/remediation/approvals/{id}/apply` | Consume the approval against current authorization and policy. Reconcile the isolated branch and enqueue an idempotent validation run. |
+| `GET/PUT P/remediation/policy` | Inspect or publish an optimistic-concurrency approval policy revision. Writing requires an owner or administrator. |
+| `GET/POST P/remediation/findings/{id}/reviews` | Read finding disposition and audit history or request approval-backed false-positive review, risk acceptance, temporary suppression or reopening. |
+
+The Security Center findings index also supports the `disposition` filter for current, expired-aware review state. The private writer accepts versioned validation, apply and executor-only archive contracts. The model gateway and read-only MCP transport do not receive the writer identity. [Phase 6 report](docs/phase6-remediation.md)

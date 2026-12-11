@@ -188,6 +188,9 @@ def transition(run_id: UUID, action: Literal["cancel", "retry", "rerun", "approv
     db.refresh(project)
     require_active(project)
     run = lookup_run(db, project, run_id, lock=True)
+    if run.trigger == "remediation" and action in {"retry", "rerun"}:
+        raise Problem(409, "remediation_validation_pinned",
+                      "Start a new reviewed remediation attempt to run validation again.")
     if run.source["environment"] == "production":
         require_role(scope, MANAGERS)
     applied = db.scalar(select(Event).where(

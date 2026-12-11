@@ -7,6 +7,7 @@ import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { InvestigateButton } from '@/agents/panels'
+import { FindingReview, RelatedRemediation } from '@/remediation/panels'
 import './styles.css'
 
 export const severities = ['critical', 'high', 'medium', 'low', 'info', 'unknown'] as const
@@ -34,6 +35,7 @@ interface Finding {
   installed: string
   fixed: string
   remediation: string
+  disposition?: string
   triage_state: 'open' | 'in_review'
   assignee_id: string | null
   first_seen_at: string
@@ -126,7 +128,9 @@ function FindingDetails({ id }: { id: string }) {
       {builder(workspace.role) && item.assignee_id !== user.id && <Button size="small" variant="outline" disabled={review.isPending}
         onClick={() => review.mutate()}>Assign to me for review</Button>}
       {review.error && <Failure error={review.error} />}
-      <InvestigateButton projectId={item.project_id} findingId={item.id} />
+      <InvestigateButton projectId={item.project_id} findingId={item.id} runId={item.observations?.[0]?.run_id} />
+      <RelatedRemediation project={item.project_id} finding={item.id} />
+      <FindingReview project={item.project_id} finding={item.id} />
       <h3>Recorded observations</h3>
       {item.observations?.map(observation => <div key={observation.report_id} className="security-observation">
         <Link className="section-link" to={workspaceUrl(workspace.id, '/security?tab=reports&report=' + observation.report_id)}>
@@ -228,6 +232,7 @@ export function SecurityCenter() {
   const [search, setSearch] = useState('')
   const [queryTerm, setQuery] = useState('')
   const [severity, setSeverity] = useState('')
+  const [disposition, setDisposition] = useState('')
   const [scanner, setScanner] = useState('')
   const [cursor, setCursor] = useState('')
   const [sort, setSort] = useState('recent')
@@ -243,6 +248,7 @@ export function SecurityCenter() {
     filters.set('sort', sort)
     if (queryTerm) filters.set('q', queryTerm)
     if (severity) filters.set('severity', severity)
+    if (disposition) filters.set('disposition', disposition)
     if (category) filters.set('category', category)
   }
   const overview = useQuery({ queryKey: ['security-overview', workspace.id, project],
@@ -255,7 +261,7 @@ export function SecurityCenter() {
     return { ...(project ? { project } : {}), ...next }
   }
   function switchTab(id: Tab) {
-    setCursor(''); setScanner(''); setSeverity(''); setSearch(''); setQuery('')
+    setCursor(''); setScanner(''); setSeverity(''); setDisposition(''); setSearch(''); setQuery('')
     navigate(linkFor({ tab: id }))
   }
   const next = reports ? reportList.data?.next_cursor : findingList.data?.next_cursor
@@ -282,6 +288,13 @@ export function SecurityCenter() {
               <select aria-label="Severity" value={severity} onChange={event => { setSeverity(event.target.value); setCursor('') }}>
                 <option value="">All severities</option>{severities.map(level => <option key={level}>{level}</option>)}
               </select>
+              <select aria-label="Finding disposition" value={disposition}
+                onChange={event => { setDisposition(event.target.value); setCursor('') }}>
+                <option value="">All dispositions</option><option value="open">Open</option>
+                <option value="verified_resolution">Verified resolution</option><option value="false_positive">False positive</option>
+                <option value="risk_acceptance">Risk accepted</option><option value="temporary_suppression">Temporarily suppressed</option>
+                <option value="reopen">Reopened</option>
+              </select>
               <select aria-label="Sort findings" value={sort} onChange={event => { setSort(event.target.value); setCursor('') }}>
                 <option value="recent">Most recent</option><option value="severity">Highest severity</option></select></>}
             {tab !== 'sbom' && <select aria-label="Scanner" value={scanner} onChange={event => { setScanner(event.target.value); setCursor('') }}>
@@ -297,7 +310,8 @@ export function SecurityCenter() {
               to={'?' + new URLSearchParams(linkFor({ tab, finding: item.id }))}>{item.rule}</Link>
               <small>{item.package || item.file || item.category}{item.installed ? ' · ' + item.installed : ''}</small></div>
               <Pill label={item.severity} /><div><span>{item.project_name}</span><small>{item.scanner}</small></div>
-              <span>{item.triage_state.replaceAll('_', ' ')}</span></div>)}</div>
+              <span>{(item.disposition && item.disposition !== 'open' ? item.disposition : item.triage_state)
+                .replaceAll('_', ' ')}</span></div>)}</div>
             : findingList.isSuccess && <Empty icon={category === 'dependency' ? Package : ShieldCheck} title="No findings match"
               detail="Scan a project or change your filters to view recorded findings." />}
         </>}

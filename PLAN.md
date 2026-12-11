@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-The architecture and Phases 1–5 are approved for implementation. Phase 6 requires explicit approval after Phase 5 review. Finish one implementation phase at a time and report its acceptance results before requesting approval to proceed. [Architecture](ARCHITECTURE.md) defines trust boundaries. [Database](DATABASE.md), [API contracts](API.md), [Design system](DESIGN_SYSTEM.md), [Security](SECURITY.md), [Pipeline](PIPELINE.md), and [AI agents](AI_AGENTS.md) define interfaces and invariants. The implementation stack follows the brief. Direct production rollout, unrestricted network access, and secret-bearing untrusted executions are outside the runner contract. Dynamic security checking uses bounded passive observation of ordinary traffic from a private test environment.
+The architecture and Phases 1–6 are approved for implementation. Phase 7 requires explicit approval after Phase 6 review. Finish one implementation phase at a time and report its acceptance results before requesting approval to proceed. [Architecture](ARCHITECTURE.md) defines trust boundaries. [Database](DATABASE.md), [API contracts](API.md), [Design system](DESIGN_SYSTEM.md), [Security](SECURITY.md), [Pipeline](PIPELINE.md), and [AI agents](AI_AGENTS.md) define interfaces and invariants. The implementation stack follows the brief. Direct production rollout, unrestricted network access, and secret-bearing untrusted executions are outside the runner contract. Dynamic security checking uses bounded passive observation of ordinary traffic from a private test environment.
 
 ## Phase 1 — Foundation and design system
 
@@ -67,9 +67,15 @@ Implement evidence-grounded diff proposals, protected-path review, Monaco diff, 
 
 | Gate | Acceptance evidence |
 | --- | --- |
-| 6A | One provider integration per SCM creates an isolated branch and PR/MR for an approved diff. Rejection, expiry, stale base, mismatched digest and lost scope produce no mutation. Verify retry after uncertain provider outcome. |
-| 6B | Two authorized actors exercise approval and rejection, including separation of duties. An unverified, incomplete or failed rerun leaves a finding open. Evidence from the actual corrected SHA can move it to verified state. |
-| 6C | Required changes, production action and suppression approval tests cover all unauthorized paths and evaluation immediately before execution. |
+| 6A | An authorized local model generates a targeted patch from real investigation evidence and a pinned source projection. Insufficient source results in a recorded block. |
+| 6B | Deterministic validation enforces the enrolled paths, size, syntax, credential checks, base commit, applicability and runnable tree qualification. |
+| 6C | Backend review enforces separation of duties, approval expiry, reviewer authority and immutable bindings. Changed patch, lost scope and stale policy cannot authorize a new action. |
+| 6D | Approved patches create isolated local branches and commits. Qualify GitHub and GitLab separately through explicitly authorized private projects, protected branches, and PR/MR evidence. Verify reconciliation after uncertainty. |
+| 6E | A validation execution reruns the immutable graph at the actual new commit with the authorized configuration and mandatory policy checks. |
+| 6F | Independent verification compares actual stage, test and scanner results. Regressions and coverage gaps leave the issue unresolved or incomplete. |
+| 6G | Finding reviews and expiring risk exceptions require authorized approvals. Verified outcomes enter project-scoped memory with evidence provenance. |
+| 6H | Remediation dashboard, Monaco diff, Approval Center and before-and-after comparison run against stored facts in light and dark layouts. |
+| 6I | Genuine private executions cover build, test, dependency and Dockerfile cases plus rejected, altered, failed and unauthorized paths. Record any external prerequisites and outcomes. |
 
 ## Phase 7 — Deployment, registries, CLI and operations
 
@@ -94,7 +100,7 @@ Run full automated suites, Playwright, security and accessibility checks, capaci
 | 8D | Verify keyboard and screen-reader navigation, WCAG 2.2 AA criteria applicable to the main flows, reduced motion and responsive layouts at 360, 768 and 1440 px in both themes. |
 | 8E | Capture the complete private demo from provider import through detection, real failed runs, evidence-grounded proposal, approval, isolated branch, corrected checks, packaging and verified test deployment. Record immutable versions, report IDs, and timestamps for each step. |
 
-Phase 1 through Phase 5 acceptance results are recorded in [TESTING.md](TESTING.md). Phase 5 is at the review gate. Phase 6 requires explicit approval, and Phases 7–8 remain gated. Outstanding production and external qualification carries forward with its original evidence and prerequisites.
+Phase 1 through Phase 6 acceptance results are recorded in [TESTING.md](TESTING.md). The Phase 6 review gate remains in effect. Phases 7–8 require explicit approval. Outstanding production and external qualification carries forward with its original evidence and prerequisites.
 
 ## External dependencies and credentials
 

@@ -64,3 +64,7 @@ Detection adds source scans after checkout, before packaging, in parallel with b
 The broker rechecks effective scan policy immediately before creating the local packaging inventory. For a production run, an open or in-review critical finding recorded for the project blocks production packaging even if the current run passed its configured scanners.
 
 Provider YAML export continues to target the previously verified build-and-test subset. The platform rejects export when required security controls would be omitted by that subset. See [scanner operations](SCANNERS.md).
+
+## Remediation validation runs
+
+The approved local commit is recorded in a new pipeline execution with the original immutable graph and configuration version, the current authorized execution policy, and a binding to the original failure and approval. The fixture broker and worker verify the independently enrolled SHA and archive digest. Stages use ordinary leases, logs, artifacts, tests and scanner records. Generic retries or reruns of remediation validation require a new reviewed attempt. The verifier compares records at the exact commit and persists incomplete evidence explicitly. [Phase 6 report](docs/phase6-remediation.md)

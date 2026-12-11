@@ -16,7 +16,7 @@ if __name__ == "__main__":
             if not os.read(sys.stdin.fileno(), 256):
                 break
     try:
-        subprocess.run(["docker", "rm", "-f", name], check=False, timeout=10,
+        subprocess.run(["docker", "rm", "-fv", name], check=False, timeout=10,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
         pass

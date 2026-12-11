@@ -18,3 +18,12 @@ export function VersionDiff({ original, modified, dark }: { original: string; mo
   return <DiffEditor height="330px" theme={dark ? 'vs-dark' : 'vs'} language="json" original={original} modified={modified}
     options={{ ...options, readOnly: true, renderSideBySide: false }} />
 }
+
+export function RemediationDiff({ original, modified, path, dark, sideBySide }: {
+  original: string; modified: string; path: string; dark: boolean; sideBySide: boolean
+}) {
+  const language = path.endsWith('.json') ? 'json' : path.endsWith('.js') ? 'javascript' : 'plaintext'
+  return <DiffEditor height="390px" theme={dark ? 'vs-dark' : 'vs'} language={language} original={original} modified={modified}
+    options={{ ...options, readOnly: true, originalEditable: false, renderSideBySide: sideBySide,
+      renderSideBySideInlineBreakpoint: 550, ariaLabel: 'Remediation patch diff' }} />
+}

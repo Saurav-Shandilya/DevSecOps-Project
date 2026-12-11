@@ -58,7 +58,10 @@ services:
         condition: service_healthy
   api:
     build: *api-build
-    environment: *app-env
+    environment:
+      <<: *app-env
+      REMEDIATION_WRITER_URL: http://remediation-writer:8500
+      REMEDIATION_TOKEN: ${REMEDIATION_TOKEN:-}
     read_only: true
     tmpfs: [/tmp]
     security_opt: [no-new-privileges:true]
@@ -134,6 +137,7 @@ services:
       EXECUTION_SOURCE_TOKEN: ${EXECUTION_SOURCE_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       EXECUTION_VAULT_TOKEN: ${EXECUTION_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       FIXTURE_WORKER_TOKEN: ${FIXTURE_WORKER_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      REMEDIATION_WRITER_URL: http://remediation-writer:8500
       GVISOR_WORKER_TOKEN: ${GVISOR_WORKER_TOKEN:-}
       EXECUTION_FIXTURE_CATALOG: /app/fixtures
     read_only: true
@@ -149,6 +153,25 @@ services:
         condition: service_healthy
       source:
         condition: service_healthy
+  remediation-writer:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+      target: remediation-writer
+    environment:
+      REMEDIATION_TOKEN: ${REMEDIATION_TOKEN:-}
+      EXECUTION_SOURCE_TOKEN: ${EXECUTION_SOURCE_TOKEN:?Run ./infra/scripts/setup-dev.sh}
+      EXECUTION_FIXTURE_CATALOG: /app/fixtures
+      REMEDIATION_REPOSITORIES: /repository-data
+    volumes:
+      - remediation_repositories:/repository-data
+    networks: [services]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    pids_limit: 48
   ai-gateway:
     build: *api-build
     command: [uvicorn, devsecops.agents.gateway:app, --host, "0.0.0.0", --port, "8400", --no-access-log]
@@ -235,6 +258,7 @@ services:
 volumes:
   postgres_data:
   ollama_models:
+  remediation_repositories:
 
 networks:
   edge:

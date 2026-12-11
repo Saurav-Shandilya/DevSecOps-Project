@@ -1,6 +1,6 @@
 # Agent orchestration and evidence
 
-Phase 5 implements Level 2 automation. The platform investigates and recommends through read-only evidence tools. Existing authorization still governs pipeline execution, findings, and release decisions. Phase 6 covers source mutations and approvals.
+Phase 5 implements Level 2 automation. The platform investigates and recommends through read-only evidence tools. Existing authorization still governs pipeline execution, findings, and release decisions. Phase 6 adds evidence-bound remediation proposals and human approvals.
 
 ```mermaid
 flowchart LR
@@ -73,6 +73,10 @@ With the fixture worker running, enable and test Ollama under **Workspace settin
 python3 examples/phase5/verify_ai.py --destination /tmp/devsecops-ai-evidence
 ```
 
-## Phase 6 handoff
+## Phase 6 remediation
 
-Recommendations include associated evidence, affected files when verified, suggested action, expected outcome, risk, required checks and human approval. Phase 6 will bind an approved action to its exact base revision, diff digest, protected paths and review authorization. Once implemented, a permitted mutation service will reconcile external effects and require fresh validation at the new revision.
+The remediation agent consumes completed, validated investigations, recorded failure or scanner observations, and pinned synthetic source. Ollama proposes a single replacement line within the authorized file. The platform constructs the unified diff from the pinned bytes and checks the result independently. A capability is issued only through backend approval. The model receives source evidence and an output schema. The gateway and MCP transport have no access to writer credentials.
+
+The scoped `remediation_status` MCP tool returns approval, static validation and independent verification status. Human reviewers initiate source writes through the application. The memory collection `verified_outcomes` is populated from the validation result after the original issue and regression checks pass. An approved patch, a rejected proposal and a failed attempt remain distinct ledger states.
+
+The covered fixtures, trust boundaries, operating commands and carryover gates are listed in the [Phase 6 report](docs/phase6-remediation.md).

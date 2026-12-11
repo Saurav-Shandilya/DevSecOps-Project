@@ -2,7 +2,16 @@
 
 from alembic import op
 
-from devsecops.remediation.models import Approval, Attempt, Decision, Event, FindingReview, Patch, Policy, Proposal
+from devsecops.remediation.models import (
+    Approval,
+    Attempt,
+    Decision,
+    Event,
+    FindingReview,
+    Patch,
+    Policy,
+    Proposal,
+)
 
 revision = "20261210_09"
 down_revision = "20261210_08"

@@ -6,6 +6,7 @@ import { Empty, Failure, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { aiPath, detailUrl, finalStates, label, useStartInvestigation, type Investigation, type Items } from './data'
+import { RelatedRemediation } from '@/remediation/panels'
 import './styles.css'
 
 export function AiStatus({ status }: { status: string }) {
@@ -48,6 +49,7 @@ export function RunAiAnalysis({ projectId, runId }: { projectId: string; runId: 
       <strong>{label(section.agent)} · {section.problem}</strong>
       <p>{section.hypotheses[0]?.description ?? section.missing_information[0] ?? 'Review the investigation for evidence.'}</p>
       {!!section.recommendations.length && <p>{section.recommendations[0].action}</p>}</div>)}
+    <RelatedRemediation project={projectId} run={runId} />
     {query.data?.items.map(job => <Link className="ai-record" to={detailUrl(workspace.id, job)} key={job.id}>
       <span><strong>{label(job.trigger)} investigation</strong><small>{dateLabel(job.created_at)}</small></span>
       <AiStatus status={job.state} /><ArrowUpRight size={15} />

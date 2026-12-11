@@ -30,3 +30,7 @@
 - Added a durable, project-scoped investigation ledger, specialized agent task graphs, scoped evidence, provider budgets and a private model gateway.
 - Added local Ollama and hosted protocol adapters, authenticated MCP evidence tools, pgvector retrieval and versioned memory.
 - Added AI Agents, investigation workspaces, a contextual assistant, model settings and pipeline and Security Center investigation actions.
+
+## Phase 6
+
+Added the private remediation workspace, bounded Ollama patch generation, project-scoped approval ledger, isolated local Git writer, immutable pipeline validation, independent outcome verification and reviewed finding dispositions. External qualifications remain linked from the [Phase 6 report](docs/phase6-remediation.md).

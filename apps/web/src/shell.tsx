@@ -22,9 +22,10 @@ const groups: { label: string; links: NavItem[] }[] = [
   { label: 'Delivery', links: [
     { name: 'Pipelines', icon: futureModules.pipelines.icon, path: '/pipelines' },
     { ...futureModules.deployments, path: '/deployments' },
-    { ...futureModules.approvals, path: '/approvals' },
+    { name: 'Approval Center', icon: futureModules.approvals.icon, path: '/approvals' },
   ] },
   { label: 'Security & AI', links: [
+    { name: 'Remediation', icon: futureModules.approvals.icon, path: '/remediation' },
     { name: 'Security Center', icon: futureModules.security.icon, path: '/security' },
     { name: futureModules.agents.name, icon: futureModules.agents.icon, path: '/agents' },
   ] },

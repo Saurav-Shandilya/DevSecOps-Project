@@ -78,3 +78,7 @@ The AI transport accepts normalized platform data under a bounded schema. Untrus
 Prompt input contains separate trusted instructions and bounded untrusted JSON. Tool selection and argument checks execute in the backend. The model cannot enlarge an allowlist or change scope by embedding instructions in documentation, log data or outputs. Endpoint selection comes from workspace policy and the operator origin list. The gateway disables redirects, separates model access credentials from inference data, and enforces timeout and response-size caps.
 
 Investigations store public summaries, typed evidence pointers and human review decisions. Backend access is checked before queue processing, tool calls, final validation and each event replay batch. Core security and production policies continue to operate independently.
+
+## Phase 6 review and mutation
+
+Review decisions use current workspace authorization and bind the approval to the SHA-256 diff checksum, base SHA, source, action, project, run, pipeline, configuration and approval policy revision. Private validation currently admits synthetic fixtures with secretless execution. The isolated writer verifies the existing base and creates only a deterministic `remediation/` ref. Its Git commands do not execute repository code or update protected branches. The production packaging gate retains its existing requirements. Finding reviews are scoped audit dispositions with expiration and explicit reopening. [Phase 6 report](docs/phase6-remediation.md)

@@ -12,7 +12,8 @@ EXAMPLES = Path(__file__).resolve().parent
 DEFINITIONS = {
     **{f"remediation-{key}": (f"remediation-{key}", f"Remediation · {label}", {
         "node": ["npm run build", "node --test"],
-    }) for key, label in (("build", "Build manifest"), ("test", "Application test"), ("docker", "Dockerfile"))},
+    }) for key, label in (("build", "Build manifest"), ("test", "Application test"), ("docker", "Dockerfile"),
+                          ("dependency", "Dependency lockfile"))},
     "security": ("security", "Synthetic security coverage", {
         "python": ["python -m compileall -q .", "python -m unittest -v"],
         "node": ["npm run build", "node --test"],
@@ -27,6 +28,36 @@ DEFINITIONS = {
     "build-failure": ("node", "Intentional build failure", {"node": ["npm run build", "node --test"]}),
     "test-failure": ("node", "Intentional test failure", {"node": ["npm run build", "node --test"]}),
     "timeout": ("node", "Long-running build", {"node": ["npm run build", "node --test"]}),
+}
+
+# These exact outputs form the independently enrolled private runner admission set.
+# Changes to this set require operator review and redistribution of the catalog.
+LODASH_ADMISSION = {
+    "package": "lodash", "installed": "4.17.20", "target": "4.18.1",
+    "registry": "https://registry.npmjs.org/lodash/4.18.1",
+    "artifact": {
+        "version": "4.18.1", "resolved": "https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz",
+        "integrity": "sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==",
+    },
+    "advisories": ["https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+                   "https://github.com/advisories/GHSA-f23m-r3pf-42rh"],
+    "rules": ["CVE-2026-4800", "CVE-2026-2950", "GHSA-R5FR-RJXR-66JC", "GHSA-F23M-R3PF-42RH"],
+}
+
+
+def dependency_variant():
+    lines = (EXAMPLES / "remediation-dependency/package-lock.json").read_text().splitlines(keepends=True)
+    lines[7] = '    "node_modules/lodash": ' + json.dumps(LODASH_ADMISSION["artifact"], separators=(",", ":")) + "\n"
+    return "".join(lines)
+
+
+REMEDIATION = {
+    "remediation-build": ("settings.json", ('{\n  "entries": 3\n}\n', '{\n  "entries": 4\n}\n')),
+    "remediation-test": ("calculator.js", (
+        "function total(subtotal, fee) {\n  return subtotal + fee;\n}\n\nmodule.exports = { total };\n",
+    )),
+    "remediation-docker": ("Dockerfile", ("FROM alpine:3.22.2\nWORKDIR /app\n",)),
+    "remediation-dependency": ("package-lock.json", (dependency_variant(),)),
 }
 
 
@@ -67,6 +98,20 @@ def main(destination: Path, seeds: Path | None = None):
             (destination / f"{key}.tgz").write_bytes(data)
             catalog[key] = {"sha": sha, "sha256": hashlib.sha256(data).hexdigest(), "label": label,
                             "commands": commands}
+            if key in REMEDIATION:
+                path, variants = REMEDIATION[key]
+                proofs = {}
+                for content in variants:
+                    (repo / path).write_text(content)
+                    run(repo, "add", "--", path)
+                    tree = run(repo, "write-tree").decode().strip()
+                    commit = run(repo, "commit-tree", tree, "-p", sha, "-m", "Apply reviewed fixture remediation")
+                    resolved = commit.decode().strip()
+                    archive = run(repo, "archive", "--format=tar.gz", "--prefix=snapshot/", resolved)
+                    proofs[resolved] = hashlib.sha256(archive).hexdigest()
+                catalog[key]["remediation_commits"] = proofs
+            if key == "remediation-dependency":
+                catalog[key]["dependency_admission"] = LODASH_ADMISSION
     (destination / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
 
 

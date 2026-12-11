@@ -12,6 +12,7 @@ from .agents import mcp as agent_mcp  # noqa: F401
 from .db import engine
 from .errors import Problem, problem_response
 from .pipelines import api as pipelines
+from .remediation import api as remediation
 from .repositories import connections, onboarding, variables, webhooks
 from .routes import auth, organizations
 from .scanning import api as scanning
@@ -27,7 +28,8 @@ app.include_router(auth.router, prefix=api_prefix)
 app.include_router(organizations.router, prefix=api_prefix)
 app.include_router(organizations.scoped, prefix=api_prefix)
 for route in (connections.router, onboarding.org_router, onboarding.router, variables.router,
-              webhooks.router, webhooks.ingress, pipelines.router, pipelines.workspace, scanning.workspace, scanning.project, agents.workspace, agents.project):
+              webhooks.router, webhooks.ingress, pipelines.router, pipelines.workspace, scanning.workspace, scanning.project,
+              agents.workspace, agents.project, remediation.workspace, remediation.project):
     app.include_router(route, prefix=api_prefix)
 
 

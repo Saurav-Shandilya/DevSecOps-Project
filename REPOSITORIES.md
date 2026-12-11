@@ -24,3 +24,7 @@ Public GitHub and GitLab repositories can be searched or opened by exact namespa
 Configure `WEBHOOK_PUBLIC_ORIGIN` with the operator-controlled HTTPS origin that forwards only `/api/v1/webhooks/` into this deployment. Restart Compose to apply the setting. The local loopback URL is suitable for local verification and cannot receive provider deliveries. Choose **Register webhook** in the project after selecting an authorized repository. Deliveries are verified, deduplicated, and recorded without starting a pipeline.
 
 Use the webhook removal action before disconnecting when provider-side removal is desired. Disconnect deletes platform access to the sealed credential and disables the affected receivers. Short-lived GitHub installation tokens are revoked on a best-effort basis after use. Revoke or rotate the GitLab token or GitHub App key in the provider settings when provider-side credential invalidation is required. Never paste private keys or tokens into issue trackers, commits, or chat.
+
+## Remediation repository writes
+
+The local demonstration writer has its own service identity and private bare Git volume. It creates an approval-scoped branch and serves the immutable archive to the execution broker using the broker-only identity. GitHub and GitLab write adapters require a separately qualified integration and explicit private repository authorization. Provider review remains human-controlled. [Phase 6 report](docs/phase6-remediation.md)

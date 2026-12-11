@@ -1,0 +1,4744 @@
+{
+  "investigation": {
+    "investigation": {
+      "id": "4f6d7b5a-879e-4f52-b2ac-3363bb420c5a",
+      "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+      "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+      "finding_id": null,
+      "conversation_id": null,
+      "trigger": "manual",
+      "state": "completed",
+      "model": {
+        "model": "qwen2.5:1.5b",
+        "provider": "ollama"
+      },
+      "error": null,
+      "usage": {
+        "tools": 3,
+        "input_tokens": 453,
+        "output_tokens": 39,
+        "charged_tokens": 2200
+      },
+      "started_at": "2026-12-11T09:28:47.190450+00:00",
+      "completed_at": "2026-12-11T09:28:57.829904+00:00",
+      "created_at": "2026-12-11T09:28:46.806290+00:00",
+      "result": {
+        "status": "analyzed",
+        "sections": [
+          {
+            "agent": "build",
+            "status": "analyzed",
+            "problem": "The recorded log line reported an error",
+            "hypotheses": [
+              {
+                "description": "The approved configuration might differ from what the recorded execution required.",
+                "evidence_ids": [
+                  "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+                  "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+                ],
+                "verification_status": "unverified"
+              }
+            ],
+            "observations": [
+              {
+                "fact": "observation",
+                "evidence_id": "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7"
+              },
+              {
+                "fact": "observation",
+                "evidence_id": "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+              }
+            ],
+            "recommendations": [
+              {
+                "risks": [
+                  "The available evidence may cover only part of the underlying issue."
+                ],
+                "action": "Review the recorded build diagnostic and the approved runtime before correcting the build configuration.",
+                "evidence_ids": [
+                  "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+                  "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+                ],
+                "affected_files": [],
+                "required_checks": [
+                  "rerun_build"
+                ],
+                "expected_outcome": "New validation evidence for the linked issue.",
+                "requires_human_approval": true
+              }
+            ],
+            "missing_information": []
+          }
+        ]
+      },
+      "question": "Investigate the recorded build failure",
+      "tasks": [
+        {
+          "agent": "build",
+          "state": "completed",
+          "dependencies": [],
+          "result": {
+            "status": "analyzed",
+            "problem": "The recorded log line reported an error",
+            "hypotheses": [
+              {
+                "description": "The approved configuration might differ from what the recorded execution required.",
+                "evidence_ids": [
+                  "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+                  "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+                ],
+                "verification_status": "unverified"
+              }
+            ],
+            "observations": [
+              {
+                "fact": "observation",
+                "evidence_id": "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7"
+              },
+              {
+                "fact": "observation",
+                "evidence_id": "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+              }
+            ],
+            "recommendations": [
+              {
+                "risks": [
+                  "The available evidence may cover only part of the underlying issue."
+                ],
+                "action": "Review the recorded build diagnostic and the approved runtime before correcting the build configuration.",
+                "evidence_ids": [
+                  "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+                  "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+                ],
+                "affected_files": [],
+                "required_checks": [
+                  "rerun_build"
+                ],
+                "expected_outcome": "New validation evidence for the linked issue.",
+                "requires_human_approval": true
+              }
+            ],
+            "missing_information": []
+          },
+          "error": null,
+          "usage": {
+            "input_tokens": 453,
+            "output_tokens": 39
+          },
+          "started_at": "2026-12-11T09:28:47.220719+00:00",
+          "completed_at": "2026-12-11T09:28:57.814991+00:00"
+        }
+      ]
+    },
+    "events": [
+      {
+        "id": 1493,
+        "kind": "investigation.state",
+        "agent": null,
+        "payload": {
+          "state": "planning",
+          "attempt": 1,
+          "recovered": false
+        },
+        "created_at": "2026-12-11T09:28:47.189392+00:00"
+      },
+      {
+        "id": 1494,
+        "kind": "investigation.plan",
+        "agent": null,
+        "payload": {
+          "dependencies": {
+            "build": []
+          }
+        },
+        "created_at": "2026-12-11T09:28:47.211468+00:00"
+      },
+      {
+        "id": 1495,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "retrieving_context"
+        },
+        "created_at": "2026-12-11T09:28:47.218954+00:00"
+      },
+      {
+        "id": 1496,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "invoking_tool"
+        },
+        "created_at": "2026-12-11T09:28:47.225045+00:00"
+      },
+      {
+        "id": 1497,
+        "kind": "tool.started",
+        "agent": "build",
+        "payload": {
+          "tool": "pipeline_logs"
+        },
+        "created_at": "2026-12-11T09:28:47.230473+00:00"
+      },
+      {
+        "id": 1498,
+        "kind": "tool.completed",
+        "agent": "build",
+        "payload": {
+          "tool": "pipeline_logs",
+          "count": 2,
+          "reason": null,
+          "evidence_ids": [
+            "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+            "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+          ]
+        },
+        "created_at": "2026-12-11T09:28:47.245239+00:00"
+      },
+      {
+        "id": 1499,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "invoking_tool"
+        },
+        "created_at": "2026-12-11T09:28:47.251073+00:00"
+      },
+      {
+        "id": 1500,
+        "kind": "tool.started",
+        "agent": "build",
+        "payload": {
+          "tool": "build_results"
+        },
+        "created_at": "2026-12-11T09:28:47.257189+00:00"
+      },
+      {
+        "id": 1501,
+        "kind": "tool.completed",
+        "agent": "build",
+        "payload": {
+          "tool": "build_results",
+          "count": 3,
+          "reason": null,
+          "evidence_ids": [
+            "86516a26-072a-4637-8059-8ac0318158c0",
+            "56a93f94-4b5a-4b51-8ee3-97585f684852",
+            "0cfef289-f86a-4125-b669-920300ad773f"
+          ]
+        },
+        "created_at": "2026-12-11T09:28:47.271442+00:00"
+      },
+      {
+        "id": 1502,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "invoking_tool"
+        },
+        "created_at": "2026-12-11T09:28:47.277579+00:00"
+      },
+      {
+        "id": 1503,
+        "kind": "tool.started",
+        "agent": "build",
+        "payload": {
+          "tool": "project_metadata"
+        },
+        "created_at": "2026-12-11T09:28:47.283320+00:00"
+      },
+      {
+        "id": 1504,
+        "kind": "tool.completed",
+        "agent": "build",
+        "payload": {
+          "tool": "project_metadata",
+          "count": 1,
+          "reason": null,
+          "evidence_ids": [
+            "06b2afcc-a246-4186-8838-b90baab38f03"
+          ]
+        },
+        "created_at": "2026-12-11T09:28:47.300929+00:00"
+      },
+      {
+        "id": 1505,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "analyzing"
+        },
+        "created_at": "2026-12-11T09:28:47.306689+00:00"
+      },
+      {
+        "id": 1506,
+        "kind": "usage.reserved",
+        "agent": "build",
+        "payload": {
+          "cost": 0,
+          "tokens": 2200
+        },
+        "created_at": "2026-12-11T09:28:47.319041+00:00"
+      },
+      {
+        "id": 1507,
+        "kind": "usage.recorded",
+        "agent": "build",
+        "payload": {
+          "input_tokens": 453,
+          "output_tokens": 39
+        },
+        "created_at": "2026-12-11T09:28:57.785804+00:00"
+      },
+      {
+        "id": 1508,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "validating_output"
+        },
+        "created_at": "2026-12-11T09:28:57.798570+00:00"
+      },
+      {
+        "id": 1509,
+        "kind": "validation.accepted",
+        "agent": "build",
+        "payload": {
+          "observations": 2
+        },
+        "created_at": "2026-12-11T09:28:57.811200+00:00"
+      },
+      {
+        "id": 1510,
+        "kind": "agent.state",
+        "agent": "build",
+        "payload": {
+          "state": "completed",
+          "outcome": "analyzed"
+        },
+        "created_at": "2026-12-11T09:28:57.814115+00:00"
+      },
+      {
+        "id": 1511,
+        "kind": "investigation.state",
+        "agent": null,
+        "payload": {
+          "state": "completed",
+          "reason": null
+        },
+        "created_at": "2026-12-11T09:28:57.829339+00:00"
+      },
+      {
+        "id": 1512,
+        "kind": "investigation.notification",
+        "agent": null,
+        "payload": {
+          "state": "completed"
+        },
+        "created_at": "2026-12-11T09:28:57.829339+00:00"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+        "tool": "pipeline_logs",
+        "source": {
+          "id": "26",
+          "kind": "log",
+          "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f"
+        },
+        "facts": {
+          "level": "error",
+          "sequence": 26,
+          "observation": "The recorded log line reported an error"
+        },
+        "available": true
+      },
+      {
+        "id": "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56",
+        "tool": "pipeline_logs",
+        "source": {
+          "id": "23",
+          "kind": "log",
+          "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f"
+        },
+        "facts": {
+          "level": "error",
+          "sequence": 23,
+          "observation": "The recorded log line reported an error"
+        },
+        "available": true
+      },
+      {
+        "id": "86516a26-072a-4637-8059-8ac0318158c0",
+        "tool": "build_results",
+        "source": {
+          "id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "kind": "stage"
+        },
+        "facts": {
+          "stage": "build-1",
+          "status": "failed",
+          "adapter": "build",
+          "runtime": "node",
+          "attempts": 1
+        },
+        "available": true
+      },
+      {
+        "id": "56a93f94-4b5a-4b51-8ee3-97585f684852",
+        "tool": "build_results",
+        "source": {
+          "id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "kind": "stage"
+        },
+        "facts": {
+          "stage": "test-1",
+          "status": "succeeded",
+          "adapter": "test",
+          "runtime": "node",
+          "attempts": 1
+        },
+        "available": true
+      },
+      {
+        "id": "0cfef289-f86a-4125-b669-920300ad773f",
+        "tool": "build_results",
+        "source": {
+          "id": "cd9920c2-9cfc-4c3b-8de7-7e852785a1e8",
+          "kind": "stage"
+        },
+        "facts": {
+          "stage": "checkout",
+          "status": "succeeded",
+          "adapter": "checkout",
+          "runtime": "static",
+          "attempts": 1
+        },
+        "available": true
+      },
+      {
+        "id": "06b2afcc-a246-4186-8838-b90baab38f03",
+        "tool": "project_metadata",
+        "source": {
+          "id": "936b31d7-f3b1-4b7c-96ad-1d6261c9354b",
+          "kind": "detection"
+        },
+        "facts": {
+          "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+          "framework": "Node.js",
+          "languages": [
+            "JavaScript"
+          ],
+          "manifests": [
+            "package.json"
+          ],
+          "test_configured": true,
+          "build_configured": true
+        },
+        "available": true
+      }
+    ]
+  },
+  "proposal": {
+    "id": "8cff64dd-488f-452b-a6a2-0bcf7c386cc6",
+    "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+    "investigation_id": "4f6d7b5a-879e-4f52-b2ac-3363bb420c5a",
+    "original_run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+    "finding_id": null,
+    "category": "build",
+    "state": "verified",
+    "issue": {
+      "stage": "build-1",
+      "reason": "The command exited with code 1.",
+      "status": "failed"
+    },
+    "generation": 1,
+    "reason": null,
+    "created_at": "2026-12-11T09:28:58.207866+00:00",
+    "patch": {
+      "id": "3a5ca040-b48a-4fc7-8ee3-ce817dbcc3d7",
+      "number": 1,
+      "base_sha": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+      "checksum": "40d209324185dd7b4197f3be3cea8d81af8095ae6b4834e674c4a5a7eebcca52",
+      "diff": "--- a/settings.json\n+++ b/settings.json\n@@ -1,3 +1,3 @@\n {\n-  \"entries\": 2\n+  \"entries\": 3\n }\n",
+      "files": [
+        "settings.json"
+      ],
+      "plan": {
+        "agent": "remediation",
+        "expected": "",
+        "hypothesis": "The 'output.entries' variable is not being set to the expected value of 3.",
+        "evidence_ids": [
+          "06b2afcc-a246-4186-8838-b90baab38f03",
+          "0cfef289-f86a-4125-b669-920300ad773f",
+          "56a93f94-4b5a-4b51-8ee3-97585f684852",
+          "86516a26-072a-4637-8059-8ac0318158c0",
+          "cabd3a0f-9abe-47b1-a5ef-d93c013b03b7",
+          "fb52fb37-0d57-4621-a4e0-b71d6c9b1a56"
+        ],
+        "side_effects": "",
+        "required_checks": [
+          "immutable_pipeline_rerun",
+          "no_regressions",
+          "comparable_security_coverage"
+        ],
+        "required_permissions": [
+          "workspace_owner_or_administrator"
+        ]
+      },
+      "validation": {
+        "path": "settings.json",
+        "checks": [
+          "unified_diff",
+          "existing_regular_file",
+          "pinned_base",
+          "applicability",
+          "size_limits",
+          "allowed_file",
+          "credential_pattern_check",
+          "qualified_tree"
+        ],
+        "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+        "modified": "{\n  \"entries\": 3\n}\n",
+        "original": "{\n  \"entries\": 2\n}\n"
+      },
+      "risk": "low",
+      "model": {
+        "model": "qwen2.5:1.5b",
+        "usage": {
+          "input_tokens": 713,
+          "output_tokens": 43
+        },
+        "provider": "ollama"
+      },
+      "created_at": "2026-12-11T09:29:27.137612+00:00"
+    },
+    "versions": [
+      {
+        "id": "3a5ca040-b48a-4fc7-8ee3-ce817dbcc3d7",
+        "number": 1,
+        "checksum": "40d209324185dd7b4197f3be3cea8d81af8095ae6b4834e674c4a5a7eebcca52",
+        "risk": "low",
+        "created_at": "2026-12-11T09:29:27.137612+00:00"
+      }
+    ],
+    "approval": {
+      "id": "d3fe4880-03c7-41c4-98e7-c4afd08e23ca",
+      "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+      "kind": "apply_patch",
+      "risk": "low",
+      "digest": "6d469ca90ac952fe9dac6bc96e807eded2378c707c532558e3741012b3021b52",
+      "patch_id": "3a5ca040-b48a-4fc7-8ee3-ce817dbcc3d7",
+      "finding_id": null,
+      "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+      "expires_at": "2026-12-11T11:29:27.146726+00:00",
+      "requested_by": "551f9dbb-83fa-47be-8edb-604302a75e36",
+      "created_at": "2026-12-11T09:29:27.137612+00:00",
+      "state": "completed",
+      "agent": "remediation"
+    },
+    "attempt": {
+      "id": "86c269c6-7c6a-4a2e-b4f9-37196a5aaf2c",
+      "state": "verified",
+      "operation": {
+        "branch": "remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+        "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+        "adapter": "local_git",
+        "started": true,
+        "remote_request": {
+          "state": "blocked",
+          "reason": "live_provider_write_unqualified"
+        }
+      },
+      "validation_run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+      "verification": {
+        "after": {
+          "build": {
+            "build-1": "succeeded"
+          },
+          "scans": {
+            "scan-syft": {
+              "id": "9d0cb3dd-65a6-460c-ba5b-d7de6a5d8821",
+              "digest": "41c7d2c9966d27c666dfe982bdcedb6d63303d1371f5ce60f728951f7cf1897d",
+              "status": "incomplete",
+              "ruleset": "builtin-1.54.1",
+              "version": "1.54.1"
+            },
+            "scan-grype": {
+              "id": "f8f21f55-f354-4c47-bce9-8df169be6868",
+              "digest": "95a8999f7f14b3cd537eb4b394607d1e9f91d21541e443508e7e0657d957d3f5",
+              "status": "completed",
+              "ruleset": "builtin-0.121.3",
+              "version": "0.121.3"
+            },
+            "scan-trivy": {
+              "id": "9c81f6f2-4de1-461a-af8e-286dd08764c2",
+              "digest": "123a2a9b5641f5611f1e2518ca6b44ece9c72e3f2bec1f22f1897df08593f27f",
+              "status": "incomplete",
+              "ruleset": "builtin-0.67.2",
+              "version": "0.67.2"
+            },
+            "scan-semgrep": {
+              "id": "d79645f9-1552-4168-a5ce-85d02355f7b9",
+              "digest": "63f6155acba453492cbe2d1087db026a45fc36fe5bc93f4ac4038a7e69ef486e",
+              "status": "completed",
+              "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+              "version": "1.145.0"
+            },
+            "scan-gitleaks": {
+              "id": "15bc1ec5-6a5f-4dd9-ba07-36aebb8cb1a6",
+              "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+              "status": "completed",
+              "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+              "version": "8.24.3"
+            }
+          },
+          "tests": {
+            "test-1": {
+              "failed": 0,
+              "passed": 1,
+              "skipped": 0
+            }
+          },
+          "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+          "policy": {
+            "run_status": "succeeded",
+            "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+            "required_scans": []
+          },
+          "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+          "status": "succeeded",
+          "findings": {
+            "high": 0,
+            "critical": 0
+          }
+        },
+        "state": "verified",
+        "before": {
+          "build": {
+            "build-1": "failed"
+          },
+          "scans": {
+            "scan-syft": {
+              "id": "5896d420-67e8-48c0-b236-0b49bed5d6ab",
+              "digest": "1c41883b57a8cbe35d34124809cd0f0130c120888591a1748e20d2eedc9af9b6",
+              "status": "incomplete",
+              "ruleset": "builtin-1.54.1",
+              "version": "1.54.1"
+            },
+            "scan-grype": {
+              "id": "f22aac0c-26b8-4851-956f-eb89dc5c1a49",
+              "digest": "4a3939058acb2ec37aa07eadf4a4403b31375f612e369f1a0107710d298f38af",
+              "status": "completed",
+              "ruleset": "builtin-0.121.3",
+              "version": "0.121.3"
+            },
+            "scan-trivy": {
+              "id": "397bb2e9-6a26-4711-a7e5-a4e95901503e",
+              "digest": "46eab112243ea89dce1f96612c1668ff0bb1f0aadf230ac9121cd7652e48b855",
+              "status": "incomplete",
+              "ruleset": "builtin-0.67.2",
+              "version": "0.67.2"
+            },
+            "scan-semgrep": {
+              "id": "9a440fe7-f581-4091-b69d-3b2713f9acd0",
+              "digest": "0722ba8c84753c7fc40afb107392788dee191f31f4b6ef16ecefbe32f3483f45",
+              "status": "completed",
+              "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+              "version": "1.145.0"
+            },
+            "scan-gitleaks": {
+              "id": "399213e2-5b7a-4955-bd84-80f4225617a7",
+              "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+              "status": "completed",
+              "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+              "version": "8.24.3"
+            }
+          },
+          "tests": {
+            "test-1": {
+              "failed": 0,
+              "passed": 1,
+              "skipped": 0
+            }
+          },
+          "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+          "policy": {
+            "run_status": "failed",
+            "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+            "required_scans": []
+          },
+          "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+          "status": "failed",
+          "findings": {
+            "high": 0,
+            "critical": 0
+          }
+        },
+        "failures": [],
+        "limitations": [],
+        "new_findings": [],
+        "changed_files": [
+          "settings.json"
+        ]
+      },
+      "created_at": "2026-12-11T09:29:27.826865+00:00",
+      "finished_at": "2026-12-11T09:29:44.159156+00:00"
+    },
+    "events": [
+      {
+        "id": "46565ba0-be82-4925-ae36-3c521f11129a",
+        "kind": "patch.generating",
+        "payload": {
+          "base": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+          "generation": 1
+        },
+        "created_at": "2026-12-11T09:28:58.207866+00:00",
+        "actor_id": "551f9dbb-83fa-47be-8edb-604302a75e36"
+      },
+      {
+        "id": "8a45fe48-d322-400a-8c7b-56cf914dbb4f",
+        "kind": "patch.validated",
+        "payload": {
+          "risk": "low",
+          "patch": "40d209324185dd7b4197f3be3cea8d81af8095ae6b4834e674c4a5a7eebcca52",
+          "checks": [
+            "unified_diff",
+            "existing_regular_file",
+            "pinned_base",
+            "applicability",
+            "size_limits",
+            "allowed_file",
+            "credential_pattern_check",
+            "qualified_tree"
+          ]
+        },
+        "created_at": "2026-12-11T09:29:27.137612+00:00",
+        "actor_id": "551f9dbb-83fa-47be-8edb-604302a75e36"
+      },
+      {
+        "id": "f5b1a86f-3f1d-4542-bfd5-fde3d419df16",
+        "kind": "approval.requested",
+        "payload": {},
+        "created_at": "2026-12-11T09:29:27.137612+00:00",
+        "actor_id": "551f9dbb-83fa-47be-8edb-604302a75e36"
+      },
+      {
+        "id": "d51b7175-f8a2-4ccc-8b4d-cb5d2304354c",
+        "kind": "approval.approve",
+        "payload": {
+          "state": "approved"
+        },
+        "created_at": "2026-12-11T09:29:27.826865+00:00",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc"
+      },
+      {
+        "id": "c36c322d-0928-4b8f-9890-d64d3151d19a",
+        "kind": "repository.committed",
+        "payload": {
+          "branch": "remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+          "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1"
+        },
+        "created_at": "2026-12-11T09:29:27.855187+00:00",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc"
+      },
+      {
+        "id": "119ab524-f8ee-4a82-9241-2301f9b00dd9",
+        "kind": "validation.queued",
+        "payload": {
+          "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b"
+        },
+        "created_at": "2026-12-11T09:29:27.855187+00:00",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc"
+      },
+      {
+        "id": "77660d44-2032-4bc5-9a7a-fd1bc1c9b649",
+        "kind": "verification.completed",
+        "payload": {
+          "state": "verified",
+          "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+          "failures": [],
+          "limitations": []
+        },
+        "created_at": "2026-12-11T09:29:43.086020+00:00",
+        "actor_id": null
+      }
+    ]
+  },
+  "approval": {
+    "id": "d3fe4880-03c7-41c4-98e7-c4afd08e23ca",
+    "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+    "kind": "apply_patch",
+    "risk": "low",
+    "digest": "6d469ca90ac952fe9dac6bc96e807eded2378c707c532558e3741012b3021b52",
+    "patch_id": "3a5ca040-b48a-4fc7-8ee3-ce817dbcc3d7",
+    "finding_id": null,
+    "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+    "expires_at": "2026-12-11T11:29:27.146726+00:00",
+    "requested_by": "551f9dbb-83fa-47be-8edb-604302a75e36",
+    "created_at": "2026-12-11T09:29:27.137612+00:00",
+    "state": "completed",
+    "agent": "remediation",
+    "binding": {
+      "action": "apply_patch",
+      "fixture": "remediation-build",
+      "version": "1",
+      "base_sha": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+      "checksum": "40d209324185dd7b4197f3be3cea8d81af8095ae6b4834e674c4a5a7eebcca52",
+      "patch_id": "3a5ca040-b48a-4fc7-8ee3-ce817dbcc3d7",
+      "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+      "proposal_id": "8cff64dd-488f-452b-a6a2-0bcf7c386cc6",
+      "policy_digest": "ec5d1ee5059c217d61631a6a4ec5a83516316e912691220209066567c1d958d1",
+      "organization_id": "a6033c8c-0b51-4380-a134-114a243d4310",
+      "original_run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+      "configuration_id": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+      "pipeline_version_id": "400cbeb1-9ff4-46e8-baa2-4a0f15b56822",
+      "reviewer_policy_revision": 0
+    },
+    "proposal_id": "8cff64dd-488f-452b-a6a2-0bcf7c386cc6",
+    "required_reviewers": 1,
+    "decisions": [
+      {
+        "id": "c950171d-4c74-4437-9a23-cd488d67e486",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc",
+        "action": "approve",
+        "comment": "Reviewed the exact fixture code and validation requirements.",
+        "created_at": "2026-12-11T09:29:27.826865+00:00"
+      }
+    ],
+    "events": [
+      {
+        "id": "8a45fe48-d322-400a-8c7b-56cf914dbb4f",
+        "kind": "patch.validated",
+        "actor_id": "551f9dbb-83fa-47be-8edb-604302a75e36",
+        "payload": {
+          "risk": "low",
+          "patch": "40d209324185dd7b4197f3be3cea8d81af8095ae6b4834e674c4a5a7eebcca52",
+          "checks": [
+            "unified_diff",
+            "existing_regular_file",
+            "pinned_base",
+            "applicability",
+            "size_limits",
+            "allowed_file",
+            "credential_pattern_check",
+            "qualified_tree"
+          ]
+        },
+        "created_at": "2026-12-11T09:29:27.137612+00:00"
+      },
+      {
+        "id": "f5b1a86f-3f1d-4542-bfd5-fde3d419df16",
+        "kind": "approval.requested",
+        "actor_id": "551f9dbb-83fa-47be-8edb-604302a75e36",
+        "payload": {},
+        "created_at": "2026-12-11T09:29:27.137612+00:00"
+      },
+      {
+        "id": "d51b7175-f8a2-4ccc-8b4d-cb5d2304354c",
+        "kind": "approval.approve",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc",
+        "payload": {
+          "state": "approved"
+        },
+        "created_at": "2026-12-11T09:29:27.826865+00:00"
+      },
+      {
+        "id": "c36c322d-0928-4b8f-9890-d64d3151d19a",
+        "kind": "repository.committed",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc",
+        "payload": {
+          "branch": "remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+          "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1"
+        },
+        "created_at": "2026-12-11T09:29:27.855187+00:00"
+      },
+      {
+        "id": "119ab524-f8ee-4a82-9241-2301f9b00dd9",
+        "kind": "validation.queued",
+        "actor_id": "13d921d0-7c31-43a5-b8c1-5463752643dc",
+        "payload": {
+          "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b"
+        },
+        "created_at": "2026-12-11T09:29:27.855187+00:00"
+      },
+      {
+        "id": "77660d44-2032-4bc5-9a7a-fd1bc1c9b649",
+        "kind": "verification.completed",
+        "actor_id": null,
+        "payload": {
+          "state": "verified",
+          "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+          "failures": [],
+          "limitations": []
+        },
+        "created_at": "2026-12-11T09:29:43.086020+00:00"
+      }
+    ]
+  },
+  "comparison": {
+    "before": {
+      "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+      "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+      "status": "failed",
+      "build": {
+        "build-1": "failed"
+      },
+      "tests": {
+        "test-1": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "findings": {
+        "critical": 0,
+        "high": 0
+      },
+      "policy": {
+        "run_status": "failed",
+        "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+        "required_scans": []
+      },
+      "scans": {
+        "scan-gitleaks": {
+          "id": "399213e2-5b7a-4955-bd84-80f4225617a7",
+          "status": "completed",
+          "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "version": "8.24.3",
+          "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d"
+        },
+        "scan-semgrep": {
+          "id": "9a440fe7-f581-4091-b69d-3b2713f9acd0",
+          "status": "completed",
+          "digest": "0722ba8c84753c7fc40afb107392788dee191f31f4b6ef16ecefbe32f3483f45",
+          "version": "1.145.0",
+          "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b"
+        },
+        "scan-trivy": {
+          "id": "397bb2e9-6a26-4711-a7e5-a4e95901503e",
+          "status": "incomplete",
+          "digest": "46eab112243ea89dce1f96612c1668ff0bb1f0aadf230ac9121cd7652e48b855",
+          "version": "0.67.2",
+          "ruleset": "builtin-0.67.2"
+        },
+        "scan-grype": {
+          "id": "f22aac0c-26b8-4851-956f-eb89dc5c1a49",
+          "status": "completed",
+          "digest": "4a3939058acb2ec37aa07eadf4a4403b31375f612e369f1a0107710d298f38af",
+          "version": "0.121.3",
+          "ruleset": "builtin-0.121.3"
+        },
+        "scan-syft": {
+          "id": "5896d420-67e8-48c0-b236-0b49bed5d6ab",
+          "status": "incomplete",
+          "digest": "1c41883b57a8cbe35d34124809cd0f0130c120888591a1748e20d2eedc9af9b6",
+          "version": "1.54.1",
+          "ruleset": "builtin-1.54.1"
+        }
+      }
+    },
+    "after": {
+      "build": {
+        "build-1": "succeeded"
+      },
+      "scans": {
+        "scan-syft": {
+          "id": "9d0cb3dd-65a6-460c-ba5b-d7de6a5d8821",
+          "digest": "41c7d2c9966d27c666dfe982bdcedb6d63303d1371f5ce60f728951f7cf1897d",
+          "status": "incomplete",
+          "ruleset": "builtin-1.54.1",
+          "version": "1.54.1"
+        },
+        "scan-grype": {
+          "id": "f8f21f55-f354-4c47-bce9-8df169be6868",
+          "digest": "95a8999f7f14b3cd537eb4b394607d1e9f91d21541e443508e7e0657d957d3f5",
+          "status": "completed",
+          "ruleset": "builtin-0.121.3",
+          "version": "0.121.3"
+        },
+        "scan-trivy": {
+          "id": "9c81f6f2-4de1-461a-af8e-286dd08764c2",
+          "digest": "123a2a9b5641f5611f1e2518ca6b44ece9c72e3f2bec1f22f1897df08593f27f",
+          "status": "incomplete",
+          "ruleset": "builtin-0.67.2",
+          "version": "0.67.2"
+        },
+        "scan-semgrep": {
+          "id": "d79645f9-1552-4168-a5ce-85d02355f7b9",
+          "digest": "63f6155acba453492cbe2d1087db026a45fc36fe5bc93f4ac4038a7e69ef486e",
+          "status": "completed",
+          "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+          "version": "1.145.0"
+        },
+        "scan-gitleaks": {
+          "id": "15bc1ec5-6a5f-4dd9-ba07-36aebb8cb1a6",
+          "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+          "status": "completed",
+          "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+          "version": "8.24.3"
+        }
+      },
+      "tests": {
+        "test-1": {
+          "failed": 0,
+          "passed": 1,
+          "skipped": 0
+        }
+      },
+      "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+      "policy": {
+        "run_status": "succeeded",
+        "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+        "required_scans": []
+      },
+      "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+      "status": "succeeded",
+      "findings": {
+        "high": 0,
+        "critical": 0
+      }
+    },
+    "verification": {
+      "after": {
+        "build": {
+          "build-1": "succeeded"
+        },
+        "scans": {
+          "scan-syft": {
+            "id": "9d0cb3dd-65a6-460c-ba5b-d7de6a5d8821",
+            "digest": "41c7d2c9966d27c666dfe982bdcedb6d63303d1371f5ce60f728951f7cf1897d",
+            "status": "incomplete",
+            "ruleset": "builtin-1.54.1",
+            "version": "1.54.1"
+          },
+          "scan-grype": {
+            "id": "f8f21f55-f354-4c47-bce9-8df169be6868",
+            "digest": "95a8999f7f14b3cd537eb4b394607d1e9f91d21541e443508e7e0657d957d3f5",
+            "status": "completed",
+            "ruleset": "builtin-0.121.3",
+            "version": "0.121.3"
+          },
+          "scan-trivy": {
+            "id": "9c81f6f2-4de1-461a-af8e-286dd08764c2",
+            "digest": "123a2a9b5641f5611f1e2518ca6b44ece9c72e3f2bec1f22f1897df08593f27f",
+            "status": "incomplete",
+            "ruleset": "builtin-0.67.2",
+            "version": "0.67.2"
+          },
+          "scan-semgrep": {
+            "id": "d79645f9-1552-4168-a5ce-85d02355f7b9",
+            "digest": "63f6155acba453492cbe2d1087db026a45fc36fe5bc93f4ac4038a7e69ef486e",
+            "status": "completed",
+            "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+            "version": "1.145.0"
+          },
+          "scan-gitleaks": {
+            "id": "15bc1ec5-6a5f-4dd9-ba07-36aebb8cb1a6",
+            "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "status": "completed",
+            "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+            "version": "8.24.3"
+          }
+        },
+        "tests": {
+          "test-1": {
+            "failed": 0,
+            "passed": 1,
+            "skipped": 0
+          }
+        },
+        "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+        "policy": {
+          "run_status": "succeeded",
+          "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+          "required_scans": []
+        },
+        "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+        "status": "succeeded",
+        "findings": {
+          "high": 0,
+          "critical": 0
+        }
+      },
+      "state": "verified",
+      "before": {
+        "build": {
+          "build-1": "failed"
+        },
+        "scans": {
+          "scan-syft": {
+            "id": "5896d420-67e8-48c0-b236-0b49bed5d6ab",
+            "digest": "1c41883b57a8cbe35d34124809cd0f0130c120888591a1748e20d2eedc9af9b6",
+            "status": "incomplete",
+            "ruleset": "builtin-1.54.1",
+            "version": "1.54.1"
+          },
+          "scan-grype": {
+            "id": "f22aac0c-26b8-4851-956f-eb89dc5c1a49",
+            "digest": "4a3939058acb2ec37aa07eadf4a4403b31375f612e369f1a0107710d298f38af",
+            "status": "completed",
+            "ruleset": "builtin-0.121.3",
+            "version": "0.121.3"
+          },
+          "scan-trivy": {
+            "id": "397bb2e9-6a26-4711-a7e5-a4e95901503e",
+            "digest": "46eab112243ea89dce1f96612c1668ff0bb1f0aadf230ac9121cd7652e48b855",
+            "status": "incomplete",
+            "ruleset": "builtin-0.67.2",
+            "version": "0.67.2"
+          },
+          "scan-semgrep": {
+            "id": "9a440fe7-f581-4091-b69d-3b2713f9acd0",
+            "digest": "0722ba8c84753c7fc40afb107392788dee191f31f4b6ef16ecefbe32f3483f45",
+            "status": "completed",
+            "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+            "version": "1.145.0"
+          },
+          "scan-gitleaks": {
+            "id": "399213e2-5b7a-4955-bd84-80f4225617a7",
+            "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "status": "completed",
+            "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+            "version": "8.24.3"
+          }
+        },
+        "tests": {
+          "test-1": {
+            "failed": 0,
+            "passed": 1,
+            "skipped": 0
+          }
+        },
+        "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+        "policy": {
+          "run_status": "failed",
+          "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+          "required_scans": []
+        },
+        "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+        "status": "failed",
+        "findings": {
+          "high": 0,
+          "critical": 0
+        }
+      },
+      "failures": [],
+      "limitations": [],
+      "new_findings": [],
+      "changed_files": [
+        "settings.json"
+      ]
+    },
+    "attempts": [
+      {
+        "id": "86c269c6-7c6a-4a2e-b4f9-37196a5aaf2c",
+        "state": "verified",
+        "operation": {
+          "branch": "remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+          "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+          "adapter": "local_git",
+          "started": true,
+          "remote_request": {
+            "state": "blocked",
+            "reason": "live_provider_write_unqualified"
+          }
+        },
+        "validation_run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+        "verification": {
+          "after": {
+            "build": {
+              "build-1": "succeeded"
+            },
+            "scans": {
+              "scan-syft": {
+                "id": "9d0cb3dd-65a6-460c-ba5b-d7de6a5d8821",
+                "digest": "41c7d2c9966d27c666dfe982bdcedb6d63303d1371f5ce60f728951f7cf1897d",
+                "status": "incomplete",
+                "ruleset": "builtin-1.54.1",
+                "version": "1.54.1"
+              },
+              "scan-grype": {
+                "id": "f8f21f55-f354-4c47-bce9-8df169be6868",
+                "digest": "95a8999f7f14b3cd537eb4b394607d1e9f91d21541e443508e7e0657d957d3f5",
+                "status": "completed",
+                "ruleset": "builtin-0.121.3",
+                "version": "0.121.3"
+              },
+              "scan-trivy": {
+                "id": "9c81f6f2-4de1-461a-af8e-286dd08764c2",
+                "digest": "123a2a9b5641f5611f1e2518ca6b44ece9c72e3f2bec1f22f1897df08593f27f",
+                "status": "incomplete",
+                "ruleset": "builtin-0.67.2",
+                "version": "0.67.2"
+              },
+              "scan-semgrep": {
+                "id": "d79645f9-1552-4168-a5ce-85d02355f7b9",
+                "digest": "63f6155acba453492cbe2d1087db026a45fc36fe5bc93f4ac4038a7e69ef486e",
+                "status": "completed",
+                "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+                "version": "1.145.0"
+              },
+              "scan-gitleaks": {
+                "id": "15bc1ec5-6a5f-4dd9-ba07-36aebb8cb1a6",
+                "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                "status": "completed",
+                "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+                "version": "8.24.3"
+              }
+            },
+            "tests": {
+              "test-1": {
+                "failed": 0,
+                "passed": 1,
+                "skipped": 0
+              }
+            },
+            "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+            "policy": {
+              "run_status": "succeeded",
+              "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+              "required_scans": []
+            },
+            "run_id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+            "status": "succeeded",
+            "findings": {
+              "high": 0,
+              "critical": 0
+            }
+          },
+          "state": "verified",
+          "before": {
+            "build": {
+              "build-1": "failed"
+            },
+            "scans": {
+              "scan-syft": {
+                "id": "5896d420-67e8-48c0-b236-0b49bed5d6ab",
+                "digest": "1c41883b57a8cbe35d34124809cd0f0130c120888591a1748e20d2eedc9af9b6",
+                "status": "incomplete",
+                "ruleset": "builtin-1.54.1",
+                "version": "1.54.1"
+              },
+              "scan-grype": {
+                "id": "f22aac0c-26b8-4851-956f-eb89dc5c1a49",
+                "digest": "4a3939058acb2ec37aa07eadf4a4403b31375f612e369f1a0107710d298f38af",
+                "status": "completed",
+                "ruleset": "builtin-0.121.3",
+                "version": "0.121.3"
+              },
+              "scan-trivy": {
+                "id": "397bb2e9-6a26-4711-a7e5-a4e95901503e",
+                "digest": "46eab112243ea89dce1f96612c1668ff0bb1f0aadf230ac9121cd7652e48b855",
+                "status": "incomplete",
+                "ruleset": "builtin-0.67.2",
+                "version": "0.67.2"
+              },
+              "scan-semgrep": {
+                "id": "9a440fe7-f581-4091-b69d-3b2713f9acd0",
+                "digest": "0722ba8c84753c7fc40afb107392788dee191f31f4b6ef16ecefbe32f3483f45",
+                "status": "completed",
+                "ruleset": "sha256:8fd079ececb80e78d7a0672a7e078d0f897e6a23b2b69733a8ba6f8c77a6d16b",
+                "version": "1.145.0"
+              },
+              "scan-gitleaks": {
+                "id": "399213e2-5b7a-4955-bd84-80f4225617a7",
+                "digest": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+                "status": "completed",
+                "ruleset": "sha256:d71fcefac3cb99b6683b373f391a6f808fc16cc1740c73fce6f46ddad89d344d",
+                "version": "8.24.3"
+              }
+            },
+            "tests": {
+              "test-1": {
+                "failed": 0,
+                "passed": 1,
+                "skipped": 0
+              }
+            },
+            "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+            "policy": {
+              "run_status": "failed",
+              "configuration": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+              "required_scans": []
+            },
+            "run_id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+            "status": "failed",
+            "findings": {
+              "high": 0,
+              "critical": 0
+            }
+          },
+          "failures": [],
+          "limitations": [],
+          "new_findings": [],
+          "changed_files": [
+            "settings.json"
+          ]
+        },
+        "created_at": "2026-12-11T09:29:27.826865+00:00",
+        "finished_at": "2026-12-11T09:29:44.159156+00:00"
+      }
+    ]
+  },
+  "after": {
+    "run": {
+      "id": "8e5eb188-a654-4349-8652-2f393accdd3b",
+      "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+      "pipeline_version_id": "400cbeb1-9ff4-46e8-baa2-4a0f15b56822",
+      "configuration_id": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+      "policy": {
+        "max_retries": 2,
+        "require_tests": false,
+        "stop_on_failure": false,
+        "require_approval": false,
+        "required_scanners": [],
+        "severity_threshold": null,
+        "max_concurrent_runs": 3,
+        "require_source_security": false,
+        "require_container_security": false
+      },
+      "source": {
+        "branch": "remediation/a6033c8c0b514380a134114a243d4310/1c18a9f58ba54924aaa5df1e8399f92d/d3fe488003c741c498e7c4afd08e23ca",
+        "provider": "fixture",
+        "commit_sha": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+        "repository": "examples/remediation-build",
+        "environment": "testing",
+        "repository_id": "5a89d9b3-9283-4723-973f-19cfde4f1022",
+        "remediation_base": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+        "variable_versions": [],
+        "remediation_approval": "d3fe4880-03c7-41c4-98e7-c4afd08e23ca",
+        "remediation_proposal": "8cff64dd-488f-452b-a6a2-0bcf7c386cc6",
+        "external_repository_id": "remediation-build"
+      },
+      "status": "succeeded",
+      "trigger": "remediation",
+      "requested_by": "13d921d0-7c31-43a5-b8c1-5463752643dc",
+      "created_at": "2026-12-11T09:29:27.855187+00:00",
+      "started_at": "2026-12-11T09:29:29.705724+00:00",
+      "completed_at": "2026-12-11T09:29:42.422153+00:00",
+      "failure": null,
+      "sequence": 63,
+      "graph": {
+        "stages": [
+          {
+            "id": "checkout",
+            "name": "Resolve pinned source",
+            "root": ".",
+            "phase": 1,
+            "tools": [
+              "Provider archive",
+              "Commit verification"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "checkout",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 120,
+            "selection_reason": null
+          },
+          {
+            "id": "build-1",
+            "name": "Build",
+            "root": ".",
+            "phase": 2,
+            "tools": [
+              "Node.js",
+              "npm"
+            ],
+            "output": "dist",
+            "reason": null,
+            "adapter": "build",
+            "retries": 0,
+            "runtime": "node",
+            "scanner": null,
+            "service": "Remediation \u00b7 Build manifest",
+            "approval": false,
+            "commands": [
+              "npm run build"
+            ],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "node:22-bookworm-slim",
+            "timeout_seconds": 600,
+            "selection_reason": null
+          },
+          {
+            "id": "test-1",
+            "name": "Test",
+            "root": ".",
+            "phase": 3,
+            "tools": [
+              "Node.js",
+              "npm"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "test",
+            "retries": 0,
+            "runtime": "node",
+            "scanner": null,
+            "service": "Remediation \u00b7 Build manifest",
+            "approval": false,
+            "commands": [
+              "node --test"
+            ],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": "tap",
+            "runtime_image": "node:22-bookworm-slim",
+            "timeout_seconds": 600,
+            "selection_reason": null
+          },
+          {
+            "id": "scan-gitleaks",
+            "name": "Gitleaks",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Gitleaks"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "gitleaks",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Scan the pinned source tree for committed secret patterns."
+          },
+          {
+            "id": "scan-semgrep",
+            "name": "Semgrep",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Semgrep"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "semgrep",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "The detected project contains source covered by the local SAST ruleset."
+          },
+          {
+            "id": "scan-trivy",
+            "name": "Trivy filesystem",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Trivy filesystem"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "trivy",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Detected manifests and lockfiles support dependency inventory and vulnerability checks."
+          },
+          {
+            "id": "scan-grype",
+            "name": "Grype filesystem",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Grype filesystem"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "grype",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "The source tree has dependency manifests for an additional advisory match."
+          },
+          {
+            "id": "scan-syft",
+            "name": "Syft SBOM",
+            "root": ".",
+            "phase": 7,
+            "tools": [
+              "Syft SBOM"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "syft",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Generate a CycloneDX inventory from the detected project manifests."
+          },
+          {
+            "id": "phase-5",
+            "name": "Container Security",
+            "root": ".",
+            "phase": 5,
+            "tools": [],
+            "output": "",
+            "reason": "Image building and container scanners require a registered image builder.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "phase-6",
+            "name": "Dynamic Security",
+            "root": ".",
+            "phase": 6,
+            "tools": [],
+            "output": "",
+            "reason": "Passive assessment needs an enrolled private preview and authorized traffic evidence.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "release",
+            "name": "Collect local outputs",
+            "root": ".",
+            "phase": 7,
+            "tools": [
+              "Artifact inventory"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "package",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "always",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "build-1",
+              "test-1"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "deploy",
+            "name": "Deployment",
+            "root": ".",
+            "phase": 8,
+            "tools": [],
+            "output": "",
+            "reason": "Deployment adapters arrive in Phase 7.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "release"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          }
+        ]
+      },
+      "stages": [
+        {
+          "id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "key": "build-1",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:31.518075+00:00",
+          "completed_at": "2026-12-11T09:29:32.574811+00:00",
+          "failure": null
+        },
+        {
+          "id": "dece5f6e-e884-4240-82ca-cabadbc007c4",
+          "key": "checkout",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:29.705543+00:00",
+          "completed_at": "2026-12-11T09:29:29.790261+00:00",
+          "failure": null
+        },
+        {
+          "id": "8bcfd077-1d2b-4be3-9047-9bc3339d0b17",
+          "key": "deploy",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:29:27.941373+00:00",
+          "failure": "Deployment adapters arrive in Phase 7."
+        },
+        {
+          "id": "0fc0ec4e-bcb3-4816-9b10-89240d2fa997",
+          "key": "phase-5",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:29:27.941312+00:00",
+          "failure": "Image building and container scanners require a registered image builder."
+        },
+        {
+          "id": "72868abc-fd2c-4be8-8a30-2ccb0236efb3",
+          "key": "phase-6",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:29:27.941343+00:00",
+          "failure": "Passive assessment needs an enrolled private preview and authorized traffic evidence."
+        },
+        {
+          "id": "009796bb-58ad-4d76-9097-a6e017aa9f3c",
+          "key": "release",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:42.388155+00:00",
+          "completed_at": "2026-12-11T09:29:42.419131+00:00",
+          "failure": null
+        },
+        {
+          "id": "9d923fc5-eb1e-4064-bce3-f60d294c79d2",
+          "key": "scan-gitleaks",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:32.586229+00:00",
+          "completed_at": "2026-12-11T09:29:33.283754+00:00",
+          "failure": null
+        },
+        {
+          "id": "4e351e00-b5e3-43d1-9420-d26bd5b73b4b",
+          "key": "scan-grype",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:33.292863+00:00",
+          "completed_at": "2026-12-11T09:29:42.170290+00:00",
+          "failure": null
+        },
+        {
+          "id": "3c92e124-b7a8-455b-82e4-e130b69dc4a0",
+          "key": "scan-semgrep",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:34.334278+00:00",
+          "completed_at": "2026-12-11T09:29:37.464405+00:00",
+          "failure": null
+        },
+        {
+          "id": "8a7255fd-fe27-4aa3-8f75-eeea23c4638c",
+          "key": "scan-syft",
+          "status": "skipped",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:35.440653+00:00",
+          "completed_at": "2026-12-11T09:29:37.536267+00:00",
+          "failure": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "dc0aa76c-bb02-4f74-91e0-398cbc5c3464",
+          "key": "scan-trivy",
+          "status": "skipped",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:37.565537+00:00",
+          "completed_at": "2026-12-11T09:29:41.712794+00:00",
+          "failure": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "key": "test-1",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:29:37.889135+00:00",
+          "completed_at": "2026-12-11T09:29:38.797796+00:00",
+          "failure": null
+        }
+      ]
+    },
+    "logs": {
+      "items": [
+        {
+          "sequence": 17,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:29:32.308809+00:00"
+        },
+        {
+          "sequence": 18,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "level": "info",
+          "text": "> build",
+          "created_at": "2026-12-11T09:29:32.308809+00:00"
+        },
+        {
+          "sequence": 19,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "level": "info",
+          "text": "> node build.js",
+          "created_at": "2026-12-11T09:29:32.308809+00:00"
+        },
+        {
+          "sequence": 20,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:29:32.308809+00:00"
+        },
+        {
+          "sequence": 21,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "level": "info",
+          "text": "Wrote dist/index.html",
+          "created_at": "2026-12-11T09:29:32.336483+00:00"
+        },
+        {
+          "sequence": 36,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "TAP version 13",
+          "created_at": "2026-12-11T09:29:38.477342+00:00"
+        },
+        {
+          "sequence": 37,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# Subtest: build fixture arithmetic",
+          "created_at": "2026-12-11T09:29:38.526939+00:00"
+        },
+        {
+          "sequence": 38,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "ok 1 - build fixture arithmetic",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 39,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "  ---",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 40,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "  duration_ms: 1.523856",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 41,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "  type: 'test'",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 42,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "  ...",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 43,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "1..1",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 44,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# tests 1",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 45,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# suites 0",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 46,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# pass 1",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 47,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# fail 0",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 48,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# cancelled 0",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 49,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# skipped 0",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 50,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# todo 0",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        },
+        {
+          "sequence": 51,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "level": "info",
+          "text": "# duration_ms 87.082279",
+          "created_at": "2026-12-11T09:29:38.543994+00:00"
+        }
+      ],
+      "next_cursor": null
+    },
+    "results": {
+      "attempts": [
+        {
+          "id": "207799b9-0739-4b2c-b65d-efa56898a815",
+          "number": 1,
+          "stage_id": "dece5f6e-e884-4240-82ca-cabadbc007c4",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:28.603573+00:00",
+          "finished_at": "2026-12-11T09:29:29.788500+00:00",
+          "reason": null
+        },
+        {
+          "id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "number": 1,
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:30.458101+00:00",
+          "finished_at": "2026-12-11T09:29:32.572408+00:00",
+          "reason": null
+        },
+        {
+          "id": "3d634c51-2e17-4427-a981-e5f482151d77",
+          "number": 1,
+          "stage_id": "9d923fc5-eb1e-4064-bce3-f60d294c79d2",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:31.541187+00:00",
+          "finished_at": "2026-12-11T09:29:33.280934+00:00",
+          "reason": null
+        },
+        {
+          "id": "2ab9af3a-f8d0-4ce3-aeea-098e23ec1cd0",
+          "number": 1,
+          "stage_id": "4e351e00-b5e3-43d1-9420-d26bd5b73b4b",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:32.601517+00:00",
+          "finished_at": "2026-12-11T09:29:42.167938+00:00",
+          "reason": null
+        },
+        {
+          "id": "8c414081-6704-4d80-82e1-4f42dae59206",
+          "number": 1,
+          "stage_id": "3c92e124-b7a8-455b-82e4-e130b69dc4a0",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:33.308657+00:00",
+          "finished_at": "2026-12-11T09:29:37.455690+00:00",
+          "reason": null
+        },
+        {
+          "id": "bc008eff-cf02-4f03-b4df-e51ef33c0b68",
+          "number": 1,
+          "stage_id": "8a7255fd-fe27-4aa3-8f75-eeea23c4638c",
+          "status": "skipped",
+          "created_at": "2026-12-11T09:29:34.350567+00:00",
+          "finished_at": "2026-12-11T09:29:37.533682+00:00",
+          "reason": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "2d38f838-c844-43f3-9a29-ba105360a7ea",
+          "number": 1,
+          "stage_id": "dc0aa76c-bb02-4f74-91e0-398cbc5c3464",
+          "status": "skipped",
+          "created_at": "2026-12-11T09:29:37.556170+00:00",
+          "finished_at": "2026-12-11T09:29:41.709319+00:00",
+          "reason": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "number": 1,
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:37.880948+00:00",
+          "finished_at": "2026-12-11T09:29:38.794015+00:00",
+          "reason": null
+        },
+        {
+          "id": "b567365f-468d-4387-9557-281644e0f1bb",
+          "number": 1,
+          "stage_id": "009796bb-58ad-4d76-9097-a6e017aa9f3c",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:29:42.381684+00:00",
+          "finished_at": "2026-12-11T09:29:42.416861+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "62b2b825-b8d4-466e-ad1c-86d78c05f03d",
+          "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+          "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2",
+          "kind": "build_output",
+          "filename": "build-output.tar.gz",
+          "size": 184,
+          "sha256": "9eb45546e274c564e1e9d8cc687764eafd96639bfa5608e235d04942a7c76959",
+          "expires_at": "2026-12-25T09:29:32.571422+00:00",
+          "created_at": "2026-12-11T09:29:32.567662+00:00"
+        },
+        {
+          "id": "e869cc4a-4f30-494d-a40a-5bdfc040adc2",
+          "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+          "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-25T09:29:38.791268+00:00",
+          "created_at": "2026-12-11T09:29:38.786910+00:00"
+        },
+        {
+          "id": "e5ed6525-d93f-4ec8-b51e-886de0e4e5d5",
+          "stage_id": "009796bb-58ad-4d76-9097-a6e017aa9f3c",
+          "attempt_id": "b567365f-468d-4387-9557-281644e0f1bb",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 314,
+          "sha256": "c45c7c40f86a0f6c1a0a5e2c9648430031cae5f3c894d0d16d5c98e4c9d3d9e5",
+          "expires_at": "2026-12-25T09:29:42.415965+00:00",
+          "created_at": "2026-12-11T09:29:42.410200+00:00"
+        }
+      ]
+    },
+    "events": {
+      "items": [
+        {
+          "sequence": 1,
+          "kind": "run.created",
+          "created_at": "2026-12-11T09:29:27.855187+00:00",
+          "data": {
+            "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+            "trigger": "remediation"
+          }
+        },
+        {
+          "sequence": 2,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:27.855187+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 3,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:27.855187+00:00",
+          "data": {
+            "stage": "phase-5",
+            "reason": "Image building and container scanners require a registered image builder.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 4,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:27.855187+00:00",
+          "data": {
+            "stage": "phase-6",
+            "reason": "Passive assessment needs an enrolled private preview and authorized traffic evidence.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 5,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:27.855187+00:00",
+          "data": {
+            "stage": "deploy",
+            "reason": "Deployment adapters arrive in Phase 7.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 6,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:28.603573+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 7,
+          "kind": "run.status",
+          "created_at": "2026-12-11T09:29:28.603573+00:00",
+          "data": {
+            "reason": null,
+            "status": "running"
+          }
+        },
+        {
+          "sequence": 8,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 9,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 10,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 11,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 12,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 13,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 14,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 15,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:29.784933+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 16,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:30.458101+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 17,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:32.308809+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+            "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2"
+          }
+        },
+        {
+          "sequence": 18,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:32.308809+00:00",
+          "data": {
+            "text": "> build",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+            "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2"
+          }
+        },
+        {
+          "sequence": 19,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:32.308809+00:00",
+          "data": {
+            "text": "> node build.js",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+            "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2"
+          }
+        },
+        {
+          "sequence": 20,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:32.308809+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+            "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2"
+          }
+        },
+        {
+          "sequence": 21,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:32.336483+00:00",
+          "data": {
+            "text": "Wrote dist/index.html",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "947c1a38-3f8f-4016-88a1-b402b72d202c",
+            "attempt_id": "27cb6898-2bf5-422e-89e7-17d4d4bef0f2"
+          }
+        },
+        {
+          "sequence": 22,
+          "kind": "stage.artifact",
+          "created_at": "2026-12-11T09:29:32.567662+00:00",
+          "data": {
+            "stage": "build-1",
+            "artifact_id": "62b2b825-b8d4-466e-ad1c-86d78c05f03d",
+            "artifact_kind": "build_output"
+          }
+        },
+        {
+          "sequence": 23,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:32.567662+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 24,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:31.541187+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 25,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:29:33.275593+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "scanner": "gitleaks",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "15bc1ec5-6a5f-4dd9-ba07-36aebb8cb1a6",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 26,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:33.275593+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 27,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:32.601517+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 28,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:33.308657+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 29,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:34.350567+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 30,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:29:37.449711+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "scanner": "semgrep",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "d79645f9-1552-4168-a5ce-85d02355f7b9",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 31,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:37.449711+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 32,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:29:37.528470+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "scanner": "syft",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "9d0cb3dd-65a6-460c-ba5b-d7de6a5d8821",
+            "report_status": "incomplete"
+          }
+        },
+        {
+          "sequence": 33,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:37.528470+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": "The scanner report or provenance could not be verified.",
+            "status": "skipped",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 34,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:37.556170+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 35,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:37.880948+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 36,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.477342+00:00",
+          "data": {
+            "text": "TAP version 13",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 37,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.526939+00:00",
+          "data": {
+            "text": "# Subtest: build fixture arithmetic",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 38,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "ok 1 - build fixture arithmetic",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 39,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "  ---",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 40,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "  duration_ms: 1.523856",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 41,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "  type: 'test'",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 42,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "  ...",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 43,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "1..1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 44,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# tests 1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 45,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# suites 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 46,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# pass 1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 47,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# fail 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 48,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# cancelled 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 49,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# skipped 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 50,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# todo 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 51,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:29:38.543994+00:00",
+          "data": {
+            "text": "# duration_ms 87.082279",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "76534ac5-7249-4ebf-a7bb-45780a4c9f94",
+            "attempt_id": "a4400d4b-5730-48fd-b25b-11fb812a5b80"
+          }
+        },
+        {
+          "sequence": 52,
+          "kind": "stage.tests",
+          "created_at": "2026-12-11T09:29:38.786910+00:00",
+          "data": {
+            "stage": "test-1",
+            "failed": 0,
+            "passed": 1
+          }
+        },
+        {
+          "sequence": 53,
+          "kind": "stage.artifact",
+          "created_at": "2026-12-11T09:29:38.786910+00:00",
+          "data": {
+            "stage": "test-1",
+            "artifact_id": "e869cc4a-4f30-494d-a40a-5bdfc040adc2",
+            "artifact_kind": "test_report"
+          }
+        },
+        {
+          "sequence": 54,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:38.786910+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 55,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:29:41.702239+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "scanner": "trivy",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "9c81f6f2-4de1-461a-af8e-286dd08764c2",
+            "report_status": "incomplete"
+          }
+        },
+        {
+          "sequence": 56,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:41.702239+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": "The scanner report or provenance could not be verified.",
+            "status": "skipped",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 57,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:29:42.162976+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "scanner": "grype",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "f8f21f55-f354-4c47-bce9-8df169be6868",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 58,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:42.162976+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 59,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:42.162976+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 60,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:42.381684+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 61,
+          "kind": "stage.artifact",
+          "created_at": "2026-12-11T09:29:42.410200+00:00",
+          "data": {
+            "stage": "release",
+            "artifact_id": "e5ed6525-d93f-4ec8-b51e-886de0e4e5d5",
+            "artifact_kind": "execution_summary"
+          }
+        },
+        {
+          "sequence": 62,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:29:42.410200+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 63,
+          "kind": "run.status",
+          "created_at": "2026-12-11T09:29:42.410200+00:00",
+          "data": {
+            "reason": null,
+            "status": "succeeded"
+          }
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "before": {
+    "run": {
+      "id": "1f9b5896-3280-41e5-b88f-c04b58c68a5f",
+      "project_id": "1c18a9f5-8ba5-4924-aaa5-df1e8399f92d",
+      "pipeline_version_id": "400cbeb1-9ff4-46e8-baa2-4a0f15b56822",
+      "configuration_id": "bf614434-b2de-4d52-baf3-d7d716d232f4",
+      "policy": {
+        "max_retries": 2,
+        "require_tests": false,
+        "stop_on_failure": false,
+        "require_approval": false,
+        "required_scanners": [],
+        "severity_threshold": null,
+        "max_concurrent_runs": 3,
+        "require_source_security": false,
+        "require_container_security": false
+      },
+      "source": {
+        "branch": "main",
+        "provider": "fixture",
+        "commit_sha": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+        "repository": "examples/remediation-build",
+        "environment": "testing",
+        "repository_id": "5a89d9b3-9283-4723-973f-19cfde4f1022",
+        "variable_versions": [],
+        "external_repository_id": "remediation-build"
+      },
+      "status": "failed",
+      "trigger": "manual",
+      "requested_by": "551f9dbb-83fa-47be-8edb-604302a75e36",
+      "created_at": "2026-12-11T09:28:28.908898+00:00",
+      "started_at": "2026-12-11T09:28:30.660229+00:00",
+      "completed_at": "2026-12-11T09:28:46.743287+00:00",
+      "failure": "At least one stage is failed.",
+      "sequence": 76,
+      "graph": {
+        "stages": [
+          {
+            "id": "checkout",
+            "name": "Resolve pinned source",
+            "root": ".",
+            "phase": 1,
+            "tools": [
+              "Provider archive",
+              "Commit verification"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "checkout",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 120,
+            "selection_reason": null
+          },
+          {
+            "id": "build-1",
+            "name": "Build",
+            "root": ".",
+            "phase": 2,
+            "tools": [
+              "Node.js",
+              "npm"
+            ],
+            "output": "dist",
+            "reason": null,
+            "adapter": "build",
+            "retries": 0,
+            "runtime": "node",
+            "scanner": null,
+            "service": "Remediation \u00b7 Build manifest",
+            "approval": false,
+            "commands": [
+              "npm run build"
+            ],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "node:22-bookworm-slim",
+            "timeout_seconds": 600,
+            "selection_reason": null
+          },
+          {
+            "id": "test-1",
+            "name": "Test",
+            "root": ".",
+            "phase": 3,
+            "tools": [
+              "Node.js",
+              "npm"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "test",
+            "retries": 0,
+            "runtime": "node",
+            "scanner": null,
+            "service": "Remediation \u00b7 Build manifest",
+            "approval": false,
+            "commands": [
+              "node --test"
+            ],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": "tap",
+            "runtime_image": "node:22-bookworm-slim",
+            "timeout_seconds": 600,
+            "selection_reason": null
+          },
+          {
+            "id": "scan-gitleaks",
+            "name": "Gitleaks",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Gitleaks"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "gitleaks",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Scan the pinned source tree for committed secret patterns."
+          },
+          {
+            "id": "scan-semgrep",
+            "name": "Semgrep",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Semgrep"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "semgrep",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "The detected project contains source covered by the local SAST ruleset."
+          },
+          {
+            "id": "scan-trivy",
+            "name": "Trivy filesystem",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Trivy filesystem"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "trivy",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Detected manifests and lockfiles support dependency inventory and vulnerability checks."
+          },
+          {
+            "id": "scan-grype",
+            "name": "Grype filesystem",
+            "root": ".",
+            "phase": 4,
+            "tools": [
+              "Grype filesystem"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "grype",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "The source tree has dependency manifests for an additional advisory match."
+          },
+          {
+            "id": "scan-syft",
+            "name": "Syft SBOM",
+            "root": ".",
+            "phase": 7,
+            "tools": [
+              "Syft SBOM"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "scan",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": "syft",
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": true,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 1024,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": "Generate a CycloneDX inventory from the detected project manifests."
+          },
+          {
+            "id": "phase-5",
+            "name": "Container Security",
+            "root": ".",
+            "phase": 5,
+            "tools": [],
+            "output": "",
+            "reason": "Image building and container scanners require a registered image builder.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "phase-6",
+            "name": "Dynamic Security",
+            "root": ".",
+            "phase": 6,
+            "tools": [],
+            "output": "",
+            "reason": "Passive assessment needs an enrolled private preview and authorized traffic evidence.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "checkout"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "release",
+            "name": "Collect local outputs",
+            "root": ".",
+            "phase": 7,
+            "tools": [
+              "Artifact inventory"
+            ],
+            "output": "",
+            "reason": null,
+            "adapter": "package",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "always",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "build-1",
+              "test-1"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          },
+          {
+            "id": "deploy",
+            "name": "Deployment",
+            "root": ".",
+            "phase": 8,
+            "tools": [],
+            "output": "",
+            "reason": "Deployment adapters arrive in Phase 7.",
+            "adapter": "unavailable",
+            "retries": 0,
+            "runtime": "static",
+            "scanner": null,
+            "service": "Workspace",
+            "approval": false,
+            "commands": [],
+            "optional": false,
+            "position": null,
+            "condition": "on_success",
+            "resources": {
+              "cpus": 1.0,
+              "memory_mb": 768,
+              "processes": 64,
+              "storage_mb": 256
+            },
+            "variables": [],
+            "dependencies": [
+              "release"
+            ],
+            "report_format": null,
+            "runtime_image": "",
+            "timeout_seconds": 300,
+            "selection_reason": null
+          }
+        ]
+      },
+      "stages": [
+        {
+          "id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "key": "build-1",
+          "status": "failed",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:32.477546+00:00",
+          "completed_at": "2026-12-11T09:28:34.005801+00:00",
+          "failure": "The command exited with code 1."
+        },
+        {
+          "id": "cd9920c2-9cfc-4c3b-8de7-7e852785a1e8",
+          "key": "checkout",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:30.659992+00:00",
+          "completed_at": "2026-12-11T09:28:30.729555+00:00",
+          "failure": null
+        },
+        {
+          "id": "84728709-5137-4af7-8dbc-6e8a64af125f",
+          "key": "deploy",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:28:28.974941+00:00",
+          "failure": "Deployment adapters arrive in Phase 7."
+        },
+        {
+          "id": "8eef7c6f-03d9-415d-8140-98a90ea11219",
+          "key": "phase-5",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:28:28.974824+00:00",
+          "failure": "Image building and container scanners require a registered image builder."
+        },
+        {
+          "id": "4e833d3d-318f-48a6-b98a-15440d03a61c",
+          "key": "phase-6",
+          "status": "skipped",
+          "attempt_count": 0,
+          "started_at": null,
+          "completed_at": "2026-12-11T09:28:28.974884+00:00",
+          "failure": "Passive assessment needs an enrolled private preview and authorized traffic evidence."
+        },
+        {
+          "id": "fe9626e9-c298-4e30-9e5d-4421c49ab4cd",
+          "key": "release",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:46.687063+00:00",
+          "completed_at": "2026-12-11T09:28:46.737708+00:00",
+          "failure": null
+        },
+        {
+          "id": "74f3276c-9324-40b8-8024-998e161e59e7",
+          "key": "scan-gitleaks",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:33.586817+00:00",
+          "completed_at": "2026-12-11T09:28:34.694479+00:00",
+          "failure": null
+        },
+        {
+          "id": "557dce0b-ccd3-4bc3-907a-80656f72a310",
+          "key": "scan-grype",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:34.024546+00:00",
+          "completed_at": "2026-12-11T09:28:44.929030+00:00",
+          "failure": null
+        },
+        {
+          "id": "f2f2b3f6-6fc1-4837-b48d-f6286c549f02",
+          "key": "scan-semgrep",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:34.713144+00:00",
+          "completed_at": "2026-12-11T09:28:39.467167+00:00",
+          "failure": null
+        },
+        {
+          "id": "95df61f3-331a-4a82-9fd1-52f2e86cf401",
+          "key": "scan-syft",
+          "status": "skipped",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:36.107371+00:00",
+          "completed_at": "2026-12-11T09:28:39.097860+00:00",
+          "failure": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "12190b47-e0d6-418d-8cbd-6a49d77e38eb",
+          "key": "scan-trivy",
+          "status": "skipped",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:39.441566+00:00",
+          "completed_at": "2026-12-11T09:28:42.557340+00:00",
+          "failure": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "key": "test-1",
+          "status": "succeeded",
+          "attempt_count": 1,
+          "started_at": "2026-12-11T09:28:39.776347+00:00",
+          "completed_at": "2026-12-11T09:28:40.912602+00:00",
+          "failure": null
+        }
+      ]
+    },
+    "logs": {
+      "items": [
+        {
+          "sequence": 18,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:28:33.685708+00:00"
+        },
+        {
+          "sequence": 19,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "> build",
+          "created_at": "2026-12-11T09:28:33.685708+00:00"
+        },
+        {
+          "sequence": 20,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "> node build.js",
+          "created_at": "2026-12-11T09:28:33.685708+00:00"
+        },
+        {
+          "sequence": 21,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:28:33.685708+00:00"
+        },
+        {
+          "sequence": 22,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "/workspace/build.js:3",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 23,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "error",
+          "text": "if (output.entries !== 3) throw new Error('Build requires a manifest with exactly 3 entries');",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 24,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "                          ^",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 25,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 26,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "error",
+          "text": "Error: Build requires a manifest with exactly 3 entries",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 27,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Object.<anonymous> (/workspace/build.js:3:33)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 28,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Module._compile (node:internal/modules/cjs/loader:1781:14)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 29,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Object..js (node:internal/modules/cjs/loader:1913:10)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 30,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Module.load (node:internal/modules/cjs/loader:1505:32)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 31,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Function._load (node:internal/modules/cjs/loader:1309:12)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 32,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 33,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 34,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "    at node:internal/main/run_main_module:36:49",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 35,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 36,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "level": "info",
+          "text": "Node.js v22.23.5",
+          "created_at": "2026-12-11T09:28:33.735737+00:00"
+        },
+        {
+          "sequence": 49,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "TAP version 13",
+          "created_at": "2026-12-11T09:28:40.448461+00:00"
+        },
+        {
+          "sequence": 50,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# Subtest: build fixture arithmetic",
+          "created_at": "2026-12-11T09:28:40.516570+00:00"
+        },
+        {
+          "sequence": 51,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "ok 1 - build fixture arithmetic",
+          "created_at": "2026-12-11T09:28:40.544536+00:00"
+        },
+        {
+          "sequence": 52,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "  ---",
+          "created_at": "2026-12-11T09:28:40.544536+00:00"
+        },
+        {
+          "sequence": 53,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "  duration_ms: 1.428817",
+          "created_at": "2026-12-11T09:28:40.544536+00:00"
+        },
+        {
+          "sequence": 54,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "  type: 'test'",
+          "created_at": "2026-12-11T09:28:40.544536+00:00"
+        },
+        {
+          "sequence": 55,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "  ...",
+          "created_at": "2026-12-11T09:28:40.544536+00:00"
+        },
+        {
+          "sequence": 56,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "1..1",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 57,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# tests 1",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 58,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# suites 0",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 59,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# pass 1",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 60,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# fail 0",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 61,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# cancelled 0",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 62,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# skipped 0",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 63,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# todo 0",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        },
+        {
+          "sequence": 64,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "level": "info",
+          "text": "# duration_ms 148.537094",
+          "created_at": "2026-12-11T09:28:40.589822+00:00"
+        }
+      ],
+      "next_cursor": null
+    },
+    "results": {
+      "attempts": [
+        {
+          "id": "b0c675d1-0bac-49cc-9603-43498a238617",
+          "number": 1,
+          "stage_id": "cd9920c2-9cfc-4c3b-8de7-7e852785a1e8",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:29.647068+00:00",
+          "finished_at": "2026-12-11T09:28:30.725933+00:00",
+          "reason": null
+        },
+        {
+          "id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c",
+          "number": 1,
+          "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+          "status": "failed",
+          "created_at": "2026-12-11T09:28:31.409027+00:00",
+          "finished_at": "2026-12-11T09:28:34.002260+00:00",
+          "reason": "The command exited with code 1."
+        },
+        {
+          "id": "2909cae2-9de5-4649-8b54-9ad43c10d124",
+          "number": 1,
+          "stage_id": "74f3276c-9324-40b8-8024-998e161e59e7",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:32.512633+00:00",
+          "finished_at": "2026-12-11T09:28:34.689414+00:00",
+          "reason": null
+        },
+        {
+          "id": "b07cd094-2662-49a5-a9e0-0f2acb78427f",
+          "number": 1,
+          "stage_id": "557dce0b-ccd3-4bc3-907a-80656f72a310",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:33.614768+00:00",
+          "finished_at": "2026-12-11T09:28:44.924207+00:00",
+          "reason": null
+        },
+        {
+          "id": "8e0d7b44-a71f-45d2-ba3d-6fab25f9bc14",
+          "number": 1,
+          "stage_id": "f2f2b3f6-6fc1-4837-b48d-f6286c549f02",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:34.347836+00:00",
+          "finished_at": "2026-12-11T09:28:39.460920+00:00",
+          "reason": null
+        },
+        {
+          "id": "bcd98469-0357-44b9-ae45-87361e76a3af",
+          "number": 1,
+          "stage_id": "95df61f3-331a-4a82-9fd1-52f2e86cf401",
+          "status": "skipped",
+          "created_at": "2026-12-11T09:28:35.033737+00:00",
+          "finished_at": "2026-12-11T09:28:39.093541+00:00",
+          "reason": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "fdafa698-23b9-49bc-be6d-13d72156129b",
+          "number": 1,
+          "stage_id": "12190b47-e0d6-418d-8cbd-6a49d77e38eb",
+          "status": "skipped",
+          "created_at": "2026-12-11T09:28:39.428841+00:00",
+          "finished_at": "2026-12-11T09:28:42.554361+00:00",
+          "reason": "The scanner report or provenance could not be verified."
+        },
+        {
+          "id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "number": 1,
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:39.766376+00:00",
+          "finished_at": "2026-12-11T09:28:40.907375+00:00",
+          "reason": null
+        },
+        {
+          "id": "4338c1c9-06a4-4455-91a8-29b9f92b302f",
+          "number": 1,
+          "stage_id": "fe9626e9-c298-4e30-9e5d-4421c49ab4cd",
+          "status": "succeeded",
+          "created_at": "2026-12-11T09:28:45.605789+00:00",
+          "finished_at": "2026-12-11T09:28:46.733035+00:00",
+          "reason": null
+        }
+      ],
+      "tests": [
+        {
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "failed": 0,
+          "passed": 1,
+          "details": [],
+          "seconds": null,
+          "skipped": 0,
+          "coverage": null,
+          "framework": "Node TAP"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": "1470402f-1427-40a8-8924-0a153fd12eb6",
+          "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+          "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334",
+          "kind": "test_report",
+          "filename": "test-results.json",
+          "size": 97,
+          "sha256": "c6d5cbe205c711ff8317bdfed2aac6d7d716b3955c3fff50809e74c5b8d89ed3",
+          "expires_at": "2026-12-25T09:28:40.902805+00:00",
+          "created_at": "2026-12-11T09:28:40.895206+00:00"
+        },
+        {
+          "id": "41c6c913-ce2f-411f-bf7b-918624be0429",
+          "stage_id": "fe9626e9-c298-4e30-9e5d-4421c49ab4cd",
+          "attempt_id": "4338c1c9-06a4-4455-91a8-29b9f92b302f",
+          "kind": "execution_summary",
+          "filename": "execution-summary.json",
+          "size": 190,
+          "sha256": "e133780232df6f158179852cee8ec9b3327e1929b13b40d8fac9b09119364794",
+          "expires_at": "2026-12-25T09:28:46.731464+00:00",
+          "created_at": "2026-12-11T09:28:46.720323+00:00"
+        }
+      ]
+    },
+    "events": {
+      "items": [
+        {
+          "sequence": 1,
+          "kind": "run.created",
+          "created_at": "2026-12-11T09:28:28.908898+00:00",
+          "data": {
+            "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+            "trigger": "manual"
+          }
+        },
+        {
+          "sequence": 2,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:28.908898+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 3,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:28.908898+00:00",
+          "data": {
+            "stage": "phase-5",
+            "reason": "Image building and container scanners require a registered image builder.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 4,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:28.908898+00:00",
+          "data": {
+            "stage": "phase-6",
+            "reason": "Passive assessment needs an enrolled private preview and authorized traffic evidence.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 5,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:28.908898+00:00",
+          "data": {
+            "stage": "deploy",
+            "reason": "Deployment adapters arrive in Phase 7.",
+            "status": "skipped",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 6,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:29.647068+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 7,
+          "kind": "run.status",
+          "created_at": "2026-12-11T09:28:29.647068+00:00",
+          "data": {
+            "reason": null,
+            "status": "running"
+          }
+        },
+        {
+          "sequence": 8,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "checkout",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 9,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 10,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 11,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 12,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 13,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 14,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 15,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:30.719183+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 16,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:31.409027+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 17,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:32.512633+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 18,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.685708+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 19,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.685708+00:00",
+          "data": {
+            "text": "> build",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 20,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.685708+00:00",
+          "data": {
+            "text": "> node build.js",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 21,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.685708+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 22,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "/workspace/build.js:3",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 23,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "if (output.entries !== 3) throw new Error('Build requires a manifest with exactly 3 entries');",
+            "level": "error",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 24,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "                          ^",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 25,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 26,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "Error: Build requires a manifest with exactly 3 entries",
+            "level": "error",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 27,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Object.<anonymous> (/workspace/build.js:3:33)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 28,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Module._compile (node:internal/modules/cjs/loader:1781:14)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 29,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Object..js (node:internal/modules/cjs/loader:1913:10)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 30,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Module.load (node:internal/modules/cjs/loader:1505:32)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 31,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Function._load (node:internal/modules/cjs/loader:1309:12)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 32,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 33,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 34,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "    at node:internal/main/run_main_module:36:49",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 35,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 36,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:33.735737+00:00",
+          "data": {
+            "text": "Node.js v22.23.5",
+            "level": "info",
+            "stage": "build-1",
+            "stage_id": "8f51cce0-6d07-4f48-b274-ccb21839ddea",
+            "attempt_id": "ac5e449c-db6b-44dc-b6b5-70ec9ae5395c"
+          }
+        },
+        {
+          "sequence": 37,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:33.994230+00:00",
+          "data": {
+            "stage": "build-1",
+            "reason": "The command exited with code 1.",
+            "status": "failed",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 38,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:33.614768+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 39,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:28:34.678253+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "scanner": "gitleaks",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "399213e2-5b7a-4955-bd84-80f4225617a7",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 40,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:34.678253+00:00",
+          "data": {
+            "stage": "scan-gitleaks",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 41,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:34.347836+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 42,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:35.033737+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 43,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:28:39.084676+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "scanner": "syft",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "5896d420-67e8-48c0-b236-0b49bed5d6ab",
+            "report_status": "incomplete"
+          }
+        },
+        {
+          "sequence": 44,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:39.084676+00:00",
+          "data": {
+            "stage": "scan-syft",
+            "reason": "The scanner report or provenance could not be verified.",
+            "status": "skipped",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 45,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:39.428841+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 46,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:28:39.449041+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "scanner": "semgrep",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "9a440fe7-f581-4091-b69d-3b2713f9acd0",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 47,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:39.449041+00:00",
+          "data": {
+            "stage": "scan-semgrep",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 48,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:39.766376+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 49,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.448461+00:00",
+          "data": {
+            "text": "TAP version 13",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 50,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.516570+00:00",
+          "data": {
+            "text": "# Subtest: build fixture arithmetic",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 51,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.544536+00:00",
+          "data": {
+            "text": "ok 1 - build fixture arithmetic",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 52,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.544536+00:00",
+          "data": {
+            "text": "  ---",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 53,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.544536+00:00",
+          "data": {
+            "text": "  duration_ms: 1.428817",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 54,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.544536+00:00",
+          "data": {
+            "text": "  type: 'test'",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 55,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.544536+00:00",
+          "data": {
+            "text": "  ...",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 56,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "1..1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 57,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# tests 1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 58,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# suites 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 59,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# pass 1",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 60,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# fail 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 61,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# cancelled 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 62,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# skipped 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 63,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# todo 0",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 64,
+          "kind": "stage.log",
+          "created_at": "2026-12-11T09:28:40.589822+00:00",
+          "data": {
+            "text": "# duration_ms 148.537094",
+            "level": "info",
+            "stage": "test-1",
+            "stage_id": "93bd3daf-e282-40f1-9d36-8cdfab2a5981",
+            "attempt_id": "b9a05772-8ab5-4087-8d54-139418b9a334"
+          }
+        },
+        {
+          "sequence": 65,
+          "kind": "stage.tests",
+          "created_at": "2026-12-11T09:28:40.895206+00:00",
+          "data": {
+            "stage": "test-1",
+            "failed": 0,
+            "passed": 1
+          }
+        },
+        {
+          "sequence": 66,
+          "kind": "stage.artifact",
+          "created_at": "2026-12-11T09:28:40.895206+00:00",
+          "data": {
+            "stage": "test-1",
+            "artifact_id": "1470402f-1427-40a8-8924-0a153fd12eb6",
+            "artifact_kind": "test_report"
+          }
+        },
+        {
+          "sequence": 67,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:40.895206+00:00",
+          "data": {
+            "stage": "test-1",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 68,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:28:42.548510+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "scanner": "trivy",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "397bb2e9-6a26-4711-a7e5-a4e95901503e",
+            "report_status": "incomplete"
+          }
+        },
+        {
+          "sequence": 69,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:42.548510+00:00",
+          "data": {
+            "stage": "scan-trivy",
+            "reason": "The scanner report or provenance could not be verified.",
+            "status": "skipped",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 70,
+          "kind": "stage.scan",
+          "created_at": "2026-12-11T09:28:44.913117+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "scanner": "grype",
+            "critical": 0,
+            "findings": 0,
+            "report_id": "f22aac0c-26b8-4851-956f-eb89dc5c1a49",
+            "report_status": "completed"
+          }
+        },
+        {
+          "sequence": 71,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:44.913117+00:00",
+          "data": {
+            "stage": "scan-grype",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 72,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:44.913117+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "queued",
+            "attempt": 0
+          }
+        },
+        {
+          "sequence": 73,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:45.605789+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "running",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 74,
+          "kind": "stage.artifact",
+          "created_at": "2026-12-11T09:28:46.720323+00:00",
+          "data": {
+            "stage": "release",
+            "artifact_id": "41c6c913-ce2f-411f-bf7b-918624be0429",
+            "artifact_kind": "execution_summary"
+          }
+        },
+        {
+          "sequence": 75,
+          "kind": "stage.status",
+          "created_at": "2026-12-11T09:28:46.720323+00:00",
+          "data": {
+            "stage": "release",
+            "reason": null,
+            "status": "succeeded",
+            "attempt": 1
+          }
+        },
+        {
+          "sequence": 76,
+          "kind": "run.status",
+          "created_at": "2026-12-11T09:28:46.720323+00:00",
+          "data": {
+            "reason": "At least one stage is failed.",
+            "status": "failed"
+          }
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "denials": {
+    "self_approval": 403,
+    "cross_tenant_approval": 404,
+    "mcp_write": true
+  }
+}

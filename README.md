@@ -98,3 +98,7 @@ The scanner runtime, advisory databases, synthetic security repository, and offl
 ## Local AI investigations
 
 See [Agent orchestration and local verification](AI_AGENTS.md). The private local profile can run Ollama inference and embeddings. The core pipeline and security workflows work with AI disabled.
+
+## Private remediation
+
+Run `./infra/scripts/setup-dev.sh` to provision the private writer token and bring up the Compose application including `remediation-writer`. Start the existing isolated fixture worker and configure private Ollama. The phase report describes the demonstration commands, actual acceptance evidence and external qualifications. [Phase 6 report](docs/phase6-remediation.md)

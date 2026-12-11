@@ -23,12 +23,12 @@ class API:
         }, expected=201)["csrf_token"]
         self.root = "/organizations/" + self.request("/organizations", {"name": "Phase 3 real execution"}, expected=201)["id"]
 
-    def request(self, path, value=None, *, method=None, expected=200):
+    def request(self, path, value=None, *, method=None, expected=200, timeout=15):
         body = json.dumps(value).encode() if value is not None else None
         request = Request(self.origin + "/api/v1" + path, data=body, method=method or ("POST" if body else "GET"),
                           headers={"Origin": self.origin, "Content-Type": "application/json", "X-CSRF-Token": self.csrf})
         try:
-            response = self.browser.open(request, timeout=15)
+            response = self.browser.open(request, timeout=timeout)
         except HTTPError as exc:
             response = exc
         with response:

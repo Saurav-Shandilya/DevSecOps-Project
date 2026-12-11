@@ -18,6 +18,8 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..errors import Problem, problem_response
+from ..remediation.models import Attempt as RemediationAttempt
+from ..remediation.verification import finish_verification
 from ..repositories.connections import sealed_item
 from ..repositories.internal import call, require_service, service_app
 from ..scanning.catalog import SEVERITIES
@@ -206,6 +208,12 @@ def _reconcile(db: DB) -> None:
         _finish(db, run, stage, attempt, outcome, "The worker lease expired before completion.")
     expired = select(Artifact.id).where(Artifact.expires_at <= now()).limit(20)
     db.execute(delete(Artifact).where(Artifact.id.in_(expired)))
+    terminal = select(Run).join(RemediationAttempt, RemediationAttempt.validation_run_id == Run.id).where(
+        Run.status.in_(("succeeded", "failed", "blocked", "canceled", "timed_out")),
+        RemediationAttempt.verification.is_(None),
+    ).with_for_update(of=Run, skip_locked=True).limit(6)
+    for run in db.scalars(terminal):
+        finish_verification(db, run)
 
 
 def _security_policy_changed(db: DB, run: Run) -> bool:
@@ -267,7 +275,8 @@ def _claim(db: DB, worker: Worker) -> dict | None:
     return {"worker_id": worker.id, "attempt_id": attempt.id, "token": token, "stage": spec,
             "source": {**{key: run.source[key] for key in (
                 "provider", "repository", "commit_sha", "external_repository_id", "branch",
-            )}, "project_id": str(run.project_id), "organization_id": str(run.organization_id)},
+            )}, **{key: run.source[key] for key in ("remediation_approval", "remediation_base") if key in run.source},
+                "project_id": str(run.project_id), "organization_id": str(run.organization_id)},
             "lease_seconds": LEASE_SECONDS}
 
 
@@ -313,6 +322,12 @@ def source(body: Lease, request: Request, db: DB):
         graph = Graph(stages=[spec] * 8)  # Scope the fixture check to the leased stage.
         if worker.profile != "trusted-fixture" or not fixture_matches(source_data, graph):
             raise Problem(403, "fixture_denied", "The job does not match the enrolled fixture profile.")
+        if approval := source_data.get("remediation_approval"):
+            return call("remediation_writer", "/v1/archive", {
+                "schema_version": "1", "fixture": source_data["external_repository_id"],
+                "project_id": str(run.project_id), "organization_id": str(run.organization_id),
+                "approval_id": approval, "commit": source_data["commit_sha"],
+            }, identity="EXECUTION_SOURCE_TOKEN")
         return {"archive": base64.b64encode(archive(source_data["external_repository_id"], source_data["commit_sha"])).decode()}
     if worker.profile != "gvisor":
         raise Problem(403, "sandbox_required", "Source access requires an enrolled isolated worker.")

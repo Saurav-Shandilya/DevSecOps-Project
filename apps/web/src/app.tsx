@@ -22,6 +22,11 @@ const WorkspacePipelines = lazy(() => import('./pipelines/execution').then(modul
 const ExecutionPage = lazy(() => import('./pipelines/execution').then(module => ({ default: module.ExecutionPage })))
 const ProjectPipelinePage = lazy(() => import('./pipelines/builder').then(module => ({ default: module.ProjectPipelinePage })))
 
+const RemediationDashboard = lazy(() => import('./remediation/workspace').then(module => ({ default: module.RemediationDashboard })))
+const ApprovalCenter = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ApprovalCenter })))
+const ProposalPage = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ProposalPage })))
+const ComparisonPage = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ComparisonPage })))
+
 function Frame({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return <main className="standalone"><div className="standalone-top"><Brand />{action}</div>{children}</main>
 }
@@ -229,7 +234,11 @@ export function App() {
       <Route path="settings" element={<WorkspaceSettings />} />
       <Route path="account" element={<ProfilePage />} />
       <Route path="audit" element={<RestrictedAudit user={user} />} />
-      {Object.keys(futureModules).filter(key => !['repositories', 'pipelines', 'security', 'agents'].includes(key)).map(key => <Route key={key} path={key}
+      <Route path="remediation" element={<Suspense fallback={<Skeleton />}><RemediationDashboard /></Suspense>} />
+      <Route path="remediation/:projectId/:proposalId" element={<Suspense fallback={<Skeleton />}><ProposalPage /></Suspense>} />
+      <Route path="remediation/:projectId/:proposalId/comparison" element={<Suspense fallback={<Skeleton />}><ComparisonPage /></Suspense>} />
+      <Route path="approvals" element={<Suspense fallback={<Skeleton />}><ApprovalCenter /></Suspense>} />
+      {Object.keys(futureModules).filter(key => !['repositories', 'pipelines', 'security', 'agents', 'approvals'].includes(key)).map(key => <Route key={key} path={key}
         element={<ScheduledModule module={key as keyof typeof futureModules} />} />)}
       <Route path="*" element={<Empty title="Page unavailable" detail="Return to your workspace or use navigation to find a page."
         action={<Button asChild><Link to="/">Workspace overview</Link></Button>} />} />

@@ -73,3 +73,7 @@ Execution nodes show persisted status, service, tools, availability, and observe
 ## Phase 5 investigation surfaces
 
 AI Agents uses the same light-first workspace shell and persisted dark preference. Investigation detail places timeline, analysis and source references in three labeled panels on wide screens and stacks them on narrow screens. The React Flow graph uses persisted dependencies and activates connections from recorded task events. The assistant streams investigation progress and displays validated sections with links to evidence. Status, observations and hypotheses use text labels alongside color so they remain distinguishable across themes.
+
+## Remediation workspace
+
+The light-first dashboard shows stored status and activity. Proposal detail uses an evidence column, a read-only Monaco diff, and a risk and approval column. The layout collapses for narrow viewports. The Approval Center groups pending and historical requests and preserves the exact patch and audit links. Before-and-after comparisons show recorded values and visible coverage gaps. [Phase 6 report](docs/phase6-remediation.md)

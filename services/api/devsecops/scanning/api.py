@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from ..errors import Problem
 from ..models import Project
 from ..pipelines.service import lookup_run
+from ..remediation.models import finding_disposition
 from ..repositories.connections import prefix
 from ..repositories.project_scope import ScopedProject, require_active
 from ..security import DB, Principal
@@ -63,7 +64,9 @@ def overview(db: DB, scope: Scope, project_id: UUID | None = None):
 def findings(db: DB, scope: Scope, project_id: UUID | None = None, severity: str | None = None,
              category: str | None = None, scanner: Scanner | None = None, before: UUID | None = None,
              q: str = Query("", max_length=100), limit: int = Query(30, ge=1, le=100),
-             sort: Literal["recent", "severity"] = "recent"):
+             sort: Literal["recent", "severity"] = "recent",
+             disposition: Literal["open", "verified_resolution", "false_positive", "risk_acceptance",
+                                  "temporary_suppression", "reopen"] | None = None):
     constraints = [Finding.organization_id == scope.id]
     if project_id:
         constraints.append(Finding.project_id == project_id)
@@ -84,7 +87,11 @@ def findings(db: DB, scope: Scope, project_id: UUID | None = None, severity: str
             | Finding.evidence["package"].astext.icontains(search, autoescape=True)
             | Finding.evidence["file"].astext.icontains(search, autoescape=True)
         )
-    statement = select(Finding, Project.name).join(Project, Project.id == Finding.project_id).where(*constraints)
+    current_disposition = finding_disposition(Finding)
+    if disposition:
+        constraints.append(current_disposition == disposition)
+    statement = select(Finding, Project.name, current_disposition).join(
+        Project, Project.id == Finding.project_id).where(*constraints)
     if before:
         anchor = db.scalar(statement.with_only_columns(Finding).where(Finding.id == before))
         if anchor is None:
@@ -101,7 +108,7 @@ def findings(db: DB, scope: Scope, project_id: UUID | None = None, severity: str
     if sort == "severity":
         order = (Finding.max_severity.desc(), *order)
     items = list(db.execute(statement.order_by(*order).limit(limit + 1)))
-    return {"items": [finding_view(row, name) for row, name in items[:limit]],
+    return {"items": [{**finding_view(row, name), "disposition": review} for row, name, review in items[:limit]],
             "next_cursor": items[limit - 1][0].id if len(items) > limit else None}
 
 

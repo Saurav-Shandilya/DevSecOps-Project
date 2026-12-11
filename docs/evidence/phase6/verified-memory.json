@@ -1,0 +1,13 @@
+[
+  {
+    "source": {
+      "kind": "memory",
+      "id": "d5ca94d4-4166-4d82-908e-5afe48eeef09"
+    },
+    "facts": {
+      "collection": "verified_outcomes",
+      "excerpt": "Independently verified dependency remediation at cdeb84c0d4a0ed3a83cb79c677d4693aea43f0fd. Original execution 6035861b-c17f-461c-8eec-8703ea6fae6c. Validation execution c4ec52ca-dc97-4ea4-827c-20958c269932. Changed files package-lock.json. Patch checksum bcc65af23294bd2745a4b391180fcffd11993fa97dd484495fb4f6d090752a3b.",
+      "retrieval": "keyword"
+    }
+  }
+]

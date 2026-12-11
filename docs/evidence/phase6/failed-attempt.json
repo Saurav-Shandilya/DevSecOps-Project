@@ -1,0 +1,83 @@
+{
+    "operation": {
+        "branch": "remediation/fbddb8ddb40141ffaecc2542650c09ee/03276370c863464d917f10d95210026d/827601a9765c49aa95108456c97020cc",
+        "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+        "adapter": "local_git",
+        "started": true,
+        "remote_request": {
+            "state": "blocked",
+            "reason": "live_provider_write_unqualified"
+        }
+    },
+    "attempt_id": "495e5d2f-e054-44c3-a994-5c2a0ba4153b",
+    "approval_id": "827601a9-765c-49aa-9510-8456c97020cc",
+    "proposal_id": "4c25ab7a-c51a-4207-b3a8-0274d1af57c1",
+    "verification": {
+        "after": {
+            "build": {
+                "build-1": "succeeded"
+            },
+            "scans": {
+            },
+            "tests": {
+                "test-1": {
+                    "failed": 0,
+                    "passed": 1,
+                    "skipped": 0
+                }
+            },
+            "commit": "13b212c3a0c220fd3b4835226dcbed4fc957f2a1",
+            "policy": {
+                "run_status": "failed",
+                "configuration": "c68540b5-f259-46d7-bacb-12d01ff5d2d9",
+                "required_scans": [
+                ]
+            },
+            "run_id": "3efced77-fc00-4d82-b16c-95917a8f578b",
+            "status": "failed",
+            "findings": {
+                "high": null,
+                "critical": null
+            }
+        },
+        "state": "unresolved",
+        "before": {
+            "build": {
+                "build-1": "failed"
+            },
+            "scans": {
+            },
+            "tests": {
+                "test-1": {
+                    "failed": 0,
+                    "passed": 1,
+                    "skipped": 0
+                }
+            },
+            "commit": "10ee04f9ca17a77668bbcb9c713b723b555fc0f1",
+            "policy": {
+                "run_status": "failed",
+                "configuration": "c68540b5-f259-46d7-bacb-12d01ff5d2d9",
+                "required_scans": [
+                ]
+            },
+            "run_id": "afe80375-1d89-451a-a1bd-44506e0fd16b",
+            "status": "failed",
+            "findings": {
+                "high": null,
+                "critical": null
+            }
+        },
+        "failures": [
+            "validation_failed",
+            "stage_regression:release"
+        ],
+        "limitations": [
+        ],
+        "new_findings": [
+        ],
+        "changed_files": [
+            "settings.json"
+        ]
+    }
+}

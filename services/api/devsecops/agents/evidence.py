@@ -296,6 +296,36 @@ def documentation(scope: Scope, args: SearchInput):
     return search_memory(scope, args, documentation_only=True)
 
 
+class RemediationInput(Contract):
+    proposal_id: UUID
+
+
+def remediation_status(scope: Scope, args: RemediationInput):
+    from ..remediation.models import Approval, Attempt, Patch, Proposal
+
+    query = scope.query(Proposal).where(Proposal.id == args.proposal_id)
+    if scope.run:
+        query = query.where(Proposal.original_run_id == scope.run.id)
+    if scope.finding:
+        query = query.where(Proposal.finding_id == scope.finding.id)
+    proposal = scope.db.scalar(query)
+    if not proposal:
+        return
+    patch = scope.db.scalar(scope.query(Patch).where(Patch.proposal_id == proposal.id)
+                            .order_by(Patch.number.desc()).limit(1))
+    if not patch:
+        yield item("remediation", proposal.id, status=proposal.state, reason=proposal.reason)
+        return
+    approval = scope.db.scalar(scope.query(Approval).where(Approval.patch_id == patch.id))
+    attempt = scope.db.scalar(scope.query(Attempt).where(Attempt.approval_id == approval.id)) if approval else None
+    approval_state = approval.state if approval else None
+    if approval and approval_state in {"approved", "pending"} and approval.expires_at <= now():
+        approval_state = "expired"
+    yield item("remediation", proposal.id, status=proposal.state, risk=patch.risk,
+               approval=approval_state, validation_checks=patch.validation["checks"],
+               verification=attempt.verification["state"] if attempt and attempt.verification else None)
+
+
 @dataclass(frozen=True)
 class Tool:
     description: str
@@ -323,6 +353,8 @@ TOOLS = {
     "execution_events": Tool("Read scoped pipeline status and scan events.", EmptyInput, execution_events),
     "search_memory": Tool("Find in-scope shared records.", SearchInput, memory),
     "approved_documentation": Tool("Find in-scope reviewed documentation and advisories.", SearchInput, documentation),
+    "remediation_status": Tool("Read scoped remediation, approval and verification status.", RemediationInput,
+                               remediation_status),
 }
 
 AGENT_TOOLS: dict[Agent, tuple[str, ...]] = {
@@ -366,6 +398,8 @@ def source_exists(scope: Scope, source: dict) -> bool:
         return scope.db.scalar(scope.query(table).where(table.run_id == run_id, table.sequence == int(key))) is not None
     if kind == "test":
         return scope.db.scalar(scope.query(Result).where(Result.attempt_id == UUID(key))) is not None
+    if kind == "remediation":
+        return bool(list(remediation_status(scope, RemediationInput(proposal_id=UUID(key)))))
     table = {"run": Run, "stage": StageRun, "finding": Finding, "report": ScanReport, "artifact": Artifact,
              "memory": Document, "detection": Detection}.get(kind)
     if not table:

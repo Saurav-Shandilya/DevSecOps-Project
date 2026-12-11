@@ -3,7 +3,17 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, ForeignKeyConstraint, Index, String, Text, UniqueConstraint
+from sqlalchemy import (
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    select,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -152,3 +162,12 @@ class Event(Base, Created, ProjectScoped):
     actor_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     kind: Mapped[str] = mapped_column(String(40))
     payload: Mapped[dict] = mapped_column(JSONB)
+
+
+def finding_disposition(finding):
+    review = select(FindingReview.disposition).where(
+        FindingReview.organization_id == finding.organization_id, FindingReview.project_id == finding.project_id,
+        FindingReview.finding_id == finding.id,
+        (FindingReview.expires_at.is_(None) | (FindingReview.expires_at > func.now())),
+    ).order_by(FindingReview.created_at.desc(), FindingReview.id.desc()).limit(1).scalar_subquery()
+    return func.coalesce(review, "open")

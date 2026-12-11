@@ -1,7 +1,7 @@
 FROM python:3.12-slim-bookworm AS fixtures
 RUN apt-get update -qq && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 COPY examples/phase3 /examples/phase3
-RUN python /examples/phase3/build_catalog.py /fixtures
+RUN python /examples/phase3/build_catalog.py /fixtures --seeds /remediation-seeds
 
 FROM python:3.12-slim-bookworm AS base
 WORKDIR /app
@@ -25,3 +25,10 @@ USER service
 
 FROM base AS runtime
 CMD ["uvicorn", "devsecops.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]
+
+FROM base AS remediation-writer
+USER root
+RUN apt-get update -qq && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+COPY --from=fixtures --chown=10001:10001 /remediation-seeds /repository-data
+USER service
+CMD ["uvicorn", "devsecops.remediation.writer:app", "--host", "0.0.0.0", "--port", "8500", "--no-access-log"]

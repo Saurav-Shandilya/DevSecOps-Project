@@ -79,7 +79,7 @@ A draft update validates its expected revision. Finalization locks the draft and
 | `releases`, `deployments`, `deployment_observations` | Immutable source/artifact/image digests, SBOM and attestation refs, published registry ref and provider ID. Deployment pins release, environment and exact configuration, request/approval, previous deployment and rollout identity. Record immutable health attempts, status, timestamps and verified URL. |
 | `ai_agents`, `agent_permission_versions`, `agent_runs`, `agent_tool_calls` | Agent catalog, tenant/project permission versions, task, trigger, model and schema versions, state, duration, sanitized inputs/outputs and evidence. Tool calls record permitted name, scoped input summary, result reference, status and duration. |
 | `memory_documents`, `agent_memory` | Tenant/project-scoped origin, checksum, classification, retention, text chunks, offsets, embedding profile and vector data. Every evidence reference identifies the source version and its access path. |
-| `remediation_proposals`, `remediation_validations` | Proposal pins evidence, finding/run, expected base SHA, bounded patch digest, state and provider branch/PR metadata. Validation binds resulting commit, required verification checks, coverage and outcome. |
+| `remediation_proposals`, `remediation_patches`, `remediation_attempts` | Proposals pin investigations and original execution evidence. Patches store the base, checksum and validation. Attempts bind the approved commit to verification and validation execution. |
 
 ## Isolation, indexes, and migrations
 
@@ -129,3 +129,7 @@ Migration `20261210_08` enables pgvector on PostgreSQL 18 and adds the Phase 5 l
 | `ai_documents` | Project collections, versioned chunks, source references, expiry, embedding model and 384-dimensional vector |
 
 Composite foreign keys carry organization and project scope through jobs, tasks, citations and conversations. All new relations enforce row security. Conversation rows and related evidence are visible to their requester. The trusted AI worker role is limited to the ledger and uses separately scoped application-role transactions for source data. The vector column has an HNSW index and the text column has a GIN keyword index.
+
+## Phase 6 ledger
+
+Revision `20261210_09` adds `remediation_proposals`, `remediation_patches`, `remediation_approval_policies`, `remediation_approvals`, `remediation_decisions`, `remediation_attempts`, `remediation_finding_reviews`, and `remediation_events`. The scoped foreign keys carry organization and project. Patch versions, bindings, decisions, review records and events are append-only through the application role. Attempts record the capability expiry, local branch and commit, validation-run relationship and independent verification. The executor may append verified memory documents through its limited PostgreSQL grant. [Phase 6 report](docs/phase6-remediation.md)
