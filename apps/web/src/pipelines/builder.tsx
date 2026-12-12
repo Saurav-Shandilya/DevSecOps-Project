@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, CircleAlert, Download, GitBranch, Plus, Workflow } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { builder, manager, request, workspaceUrl } from '@/api'
+import { ApiError, builder, manager, request, workspaceUrl } from '@/api'
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
@@ -73,14 +73,18 @@ function ServiceEditor({ service, approved, change }: { service: Service; approv
     <label className="checkbox-field"><input type="checkbox" checked={Boolean(approved)}
       onChange={event => change(event.target.checked ? initial : undefined)} /><strong>{service.name}</strong>
       <code>{service.root}</code><span className="muted">{service.framework}</span></label>
-    {approved && <div className="form-grid">{(['install', 'build', 'test', 'output_directory'] as const).map(field =>
-      <label key={field}>{field.replace('_', ' ')}<input value={approved[field]}
-        onChange={event => change({ ...approved, [field]: event.target.value })} /></label>)}</div>}
+    {approved && <div className="form-grid">
+      <label>Runtime version<input value={approved.runtime_version} maxLength={250}
+        onChange={event => change({ ...approved, runtime_version: event.target.value })} /></label>
+      {(['install', 'build', 'test', 'output_directory'] as const).map(field =>
+        <label key={field}>{field.replace('_', ' ')}<input value={approved[field]}
+          onChange={event => change({ ...approved, [field]: event.target.value })} /></label>)}
+    </div>}
   </div>
 }
 
-function GraphWorkspace({ draft, version, start, preview, refresh }: {
-  draft: Draft; version?: Version; start: Graph; preview: { services: Service[]; primary_root: string }
+function GraphWorkspace({ draft, initialServices, start, preview, refresh }: {
+  draft: Draft; initialServices: Build[]; start: Graph; preview: { services: Service[]; primary_root: string }
   refresh: (value: Build[]) => void
 }) {
   const { workspace, user } = useWorkspace()
@@ -88,7 +92,7 @@ function GraphWorkspace({ draft, version, start, preview, refresh }: {
   const base = projectPath(workspace.id, draft.project_id)
   const editable = builder(workspace.role) && !draft.archived_at
   const [graph, setGraph] = useState(start)
-  const [services, setServices] = useState(version?.service_configurations.slice(1) ?? [])
+  const [services, setServices] = useState(initialServices)
   const [selected, setSelected] = useState(graph.stages[0]?.id)
   const [provider, setProvider] = useState<Provider>('github')
   const [yaml, setYaml] = useState<{ path: string; text: string }>()
@@ -212,11 +216,36 @@ export function PipelineBuilder({ draft }: { draft: Draft }) {
   if (!draft.build) return <Empty icon={Workflow} title="Approve build configuration first"
     detail="Pipeline generation uses the commands and application root you select during onboarding." />
   if (preview.isPending) return <Skeleton />
+  if (preview.error instanceof ApiError && preview.error.code === 'runtime_version_unavailable') {
+    const editable = builder(workspace.role) && !draft.archived_at
+    const field = preview.error.issues.find(issue => issue.code === 'runtime_version_unavailable')?.field
+    const index = field?.match(/^services\.(\d+)\.runtime_version$/)?.[1]
+    const service = index === undefined ? undefined : extra[Number(index)]
+    if (service) return <div className="pipeline-stack">
+      <Failure error={preview.error} />
+      <section className="panel">
+        <header className="panel-header"><div><h2>{service.project_name} runtime</h2><code>{service.root}</code></div></header>
+        {editable && <form className="pipeline-tab-content stack-form" key={service.root} onSubmit={event => {
+          event.preventDefault()
+          const runtimeVersion = new FormData(event.currentTarget).get('runtime_version')
+          if (typeof runtimeVersion === 'string') {
+            setOverride(extra.map(item => item.root === service.root ? { ...item, runtime_version: runtimeVersion } : item))
+          }
+        }}>
+          <label>Runtime version<input name="runtime_version" defaultValue={service.runtime_version} maxLength={250} /></label>
+          <div className="form-actions"><Button>Apply service configuration</Button></div>
+        </form>}
+      </section>
+    </div>
+    return <Failure error={preview.error} action={editable &&
+      <Button asChild variant="outline" size="small"><Link to={workspaceUrl(workspace.id, `/projects/${draft.project_id}/onboarding?step=3`)}>
+        Edit build settings</Link></Button>} />
+  }
   if (preview.error) return <Failure error={preview.error} retry={() => void preview.refetch()} />
   const matches = first && preview.data.graph.stages.every(stage => first.graph.stages.some(item =>
     item.id === stage.id && item.root === stage.root && item.adapter === stage.adapter &&
-    item.commands.join('\0') === stage.commands.join('\0')))
-  return <GraphWorkspace key={JSON.stringify(override)} draft={draft} version={override ? undefined : first}
+    item.runtime_image === stage.runtime_image && item.commands.join('\0') === stage.commands.join('\0')))
+  return <GraphWorkspace key={JSON.stringify(override)} draft={draft} initialServices={extra}
     start={override ? preview.data.graph : matches ? first.graph : preview.data.graph} preview={preview.data}
     refresh={value => setOverride([...value])} />
 }

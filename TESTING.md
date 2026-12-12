@@ -113,6 +113,20 @@ The verification environment uses the HTTPS Compose stack, PostgreSQL, Redis, an
 
 Remaining qualification includes arbitrary repository execution on the dedicated gVisor host, Java Maven and Gradle execution with approved dependency caches, isolated BuildKit and sensitive build mounts, remote provider orchestration, and private S3-compatible storage. Existing OIDC, broader pagination, remote GitHub Actions verification, production TLS, authorized private import, and remote webhook delivery remain tracked.
 
+### Runtime selection and recovery
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| 3A — Pipeline generation | Passed | The detected `go 1.24.0` selected `golang:1.24-bookworm`. The API accepted a saved patch version for preview, version creation, and both provider YAML exports. Unsupported versions returned `runtime_version_unavailable` with the primary or additional service field path. |
+| 3E — Onboarding integration | Passed | Chromium followed **Edit build settings** from an unsupported Go series and saved a second version using `golang:1.25-bookworm` after entering `1.25.3`. It also corrected an additional service in the builder and saved the graph with both services. |
+| Original project and managed provider runs | Pending | Verification used private synthetic Go and multi-service fixtures. The original project value and managed execution evidence are unavailable. |
+
+- The API continues to choose runtime images from its allowlist. Its error identifies the field through the existing problem response schema. The builder carries corrected additional service settings through normal preview and immutable publication. This change requires no migration.
+- Backend changes cover `errors.py`, `main.py`, `pipelines/graph.py`, `pipelines/runtimes.py`, and `tests/test_phase3.py` under `services/api`. Frontend changes cover `src/api.ts`, `src/components/shared.tsx`, `src/pipelines/builder.tsx`, and `tests/pipeline.spec.ts` under `apps/web`. `API.md` and `PIPELINE.md` describe the behavior.
+- `docker compose --profile test run --rm --no-deps --pull never -v ./services/api/devsecops:/app/services/api/devsecops:ro -v ./services/api/tests:/app/services/api/tests:ro api-test pytest -q services/api/tests/test_phase3.py services/api/tests/test_phase4.py` passed 13 tests with local PostgreSQL and the existing Starlette TestClient deprecation warning. Ruff passed on the changed backend files.
+- `npm run build`, `npm run lint`, and `npm test` passed in `apps/web`. `npm run test:e2e -- --grep 'runtime errors'` passed both Chromium journeys against a temporary private HTTPS instance using the built frontend and updated API code.
+- `docker compose up -d --build --no-deps --wait api web` refreshed the development API and frontend. The HTTPS dashboard returned HTTP 200 and `/api/v1/health/ready` returned `available`.
+
 ## Phase 4 acceptance and review
 
 The private HTTPS Compose environment used real PostgreSQL and Redis, an enrolled synthetic-fixture worker, offline public advisory databases, a pinned Git snapshot, an approved Alpine image archive, and recorded loopback preview traffic. Run `b8243299-03b9-4e5e-885b-0eb51b27965d` completed all 11 scanner stages and recorded 25 distinct findings and three SBOM components. [Sanitized execution evidence](docs/evidence/phase4/security-execution.json)

@@ -231,7 +231,8 @@ def generate(build: dict, evidence: dict, services: list[dict] | None = None, *,
         service = configuration.get("project_name") or evidence_service.get("name") or f"Service {index}"
         service = service[:90]
         tools = list(TOOLS[runtime])
-        configured_image = runtime_image(runtime, configuration.get("runtime_version") or "")
+        runtime_field = "build.runtime_version" if index == 1 else f"services.{index - 2}.runtime_version"
+        configured_image = runtime_image(runtime, configuration.get("runtime_version") or "", field=runtime_field)
         manager = evidence_service.get("manager")
         if manager and runtime == "node" and manager != "npm":
             tools = ["Node.js", manager]

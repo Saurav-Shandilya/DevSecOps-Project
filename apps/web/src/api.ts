@@ -15,8 +15,10 @@ export interface Member { user_id: string; name: string; email: string; role: Ro
 export interface Invitation { id: string; email: string; role: Role; expires_at: string }
 export interface SearchResult { id: string; type: 'workspace' | 'project'; name: string; workspace_id: string }
 
+interface ProblemIssue { field: string; code: string; message: string }
+
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
+  constructor(readonly status: number, readonly code: string, message: string, readonly issues: ProblemIssue[] = []) {
     super(message)
   }
 }
@@ -35,7 +37,8 @@ export async function request<T>(path: string, options: { method?: string; body?
   })
   if (!response.ok) {
     const problem = await response.json().catch(() => null)
-    throw new ApiError(response.status, problem?.code ?? 'request_failed', problem?.title ?? 'Unable to complete the request.')
+    throw new ApiError(response.status, problem?.code ?? 'request_failed',
+      problem?.title ?? 'Unable to complete the request.', Array.isArray(problem?.issues) ? problem.issues : [])
   }
   return response.status === 204 ? undefined as T : response.json()
 }

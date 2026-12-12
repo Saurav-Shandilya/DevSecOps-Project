@@ -11,6 +11,7 @@ from devsecops.errors import Problem
 from devsecops.pipelines.export import validate_workflow, workflow
 from devsecops.pipelines.graph import Graph, Policy, enforce_graph, generate, topological
 from devsecops.pipelines.models import Run
+from devsecops.pipelines.runtimes import runtime_image
 from devsecops.repositories.detection import analyze
 
 
@@ -18,10 +19,14 @@ def test_multi_framework_plans_and_native_workflow(archive):  # noqa: F811
     evidence = analyze(archive, ".")
     builds = [{"project_name": service["framework"], "root": service["root"], "framework": service["framework"],
                **service["commands"]} for service in evidence["services"]]
+    go = next(service for service in evidence["services"] if service["language"] == "Go")
+    assert go["runtime"] == "1.24.0"
+    next(build for build in builds if build["root"] == go["root"])["runtime_version"] = go["runtime"]
     graph = generate(builds[0], evidence, builds)
     order = topological(graph)
     assert order[0] == "checkout"
     assert {"node", "maven", "gradle", "go", "python", "static"} <= {item.runtime for item in graph.stages}
+    assert {item.runtime_image for item in graph.stages if item.runtime == "go"} == {"golang:1.24-bookworm"}
     assert all(item.dependencies == ["checkout"] for item in graph.stages if item.adapter == "test")
     assert [item.phase for item in graph.stages if item.adapter == "unavailable" and item.phase >= 4] == [8]
     github = validate_workflow(workflow(graph, Policy(), "github"), "github")
@@ -35,6 +40,13 @@ def test_multi_framework_plans_and_native_workflow(archive):  # noqa: F811
     assert all(gitlab[key]["tags"] == ["devsecops-isolated"] for key in github["jobs"])
     with pytest.raises(Problem, match="platform-only"):
         workflow(graph, Policy(require_approval=True), "github")
+
+
+def test_go_runtime_patch_uses_approved_minor_image():
+    assert runtime_image("go", "go1.25.3") == "golang:1.25-bookworm"
+    with pytest.raises(Problem) as error:
+        runtime_image("go", "1.27.1")
+    assert error.value.code == "runtime_version_unavailable"
 
 
 def test_reject_cycle_unknown_dependencies_and_unapproved_commands():
@@ -78,10 +90,48 @@ def prepared(fixture="node", build=None):
                        headers=auth)
     assert response.status_code == 200, response.text
     draft = response.json()
-    graph = api.post(project + "/pipeline/preview", headers=auth, json={}).json()["graph"]
+    preview = api.post(project + "/pipeline/preview", headers=auth, json={})
+    assert preview.status_code == 200, preview.text
+    graph = preview.json()["graph"]
     response = api.post(project + "/pipeline/versions", headers=auth, json={"revision": draft["revision"], "graph": graph})
     assert response.status_code == 201, response.text
     return api, actor, auth, project, draft, response.json()
+
+
+def test_go_patch_version_can_preview_save_and_export():
+    api, _, auth, project, draft, version = prepared("go", {
+        "project_name": "Go runtime verification", "framework": "Go", "root": ".",
+        "runtime_version": "1.24.1", "build": "go build ./...", "test": "go test ./...",
+    })
+    stages = [stage for stage in version["graph"]["stages"] if stage["adapter"] in {"build", "test"}]
+    assert len(stages) == 2
+    assert {stage["runtime_image"] for stage in stages} == {"golang:1.24-bookworm"}
+    for provider in ("github", "gitlab"):
+        exported = api.post(project + "/pipeline/export", headers=auth, json={
+            "graph": version["graph"], "provider": provider,
+        })
+        assert exported.status_code == 200, exported.text
+        assert "golang:1.24-bookworm" in exported.json()["text"]
+    saved = api.put(project + "/onboarding/build", headers=auth, json={
+        "revision": draft["revision"], "configuration": {**draft["build"], "runtime_version": "99"},
+    })
+    assert saved.status_code == 200, saved.text
+    preview = api.post(project + "/pipeline/preview", headers=auth, json={})
+    assert preview.status_code == 422, preview.text
+    assert preview.json()["code"] == "runtime_version_unavailable"
+    assert preview.json()["issues"][0]["field"] == "build.runtime_version"
+
+
+def test_invalid_additional_runtime_identifies_the_service_configuration():
+    api, _, auth, project, draft, _ = prepared("multi", {
+        "project_name": "Frontend", "framework": "Node.js", "root": "frontend", "build": "npm run build",
+    })
+    detected = next(service for service in draft["detection"]["services"] if service["root"] != "frontend")
+    service = {"project_name": detected["name"], "root": detected["root"], "runtime_version": "99"}
+    preview = api.post(project + "/pipeline/preview", headers=auth, json={"services": [service]})
+    assert preview.status_code == 422, preview.text
+    assert preview.json()["code"] == "runtime_version_unavailable"
+    assert preview.json()["issues"][0]["field"] == "services.0.runtime_version"
 
 
 def test_phase3_snapshot_approval_and_tenant_scope():

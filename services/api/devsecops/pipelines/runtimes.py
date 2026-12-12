@@ -22,7 +22,7 @@ FORMATS = {
 }
 
 
-def runtime_image(runtime: str, requested: str = "") -> str:
+def runtime_image(runtime: str, requested: str = "", *, field: str = "runtime_version") -> str:
     supported = VERSIONS[runtime]
     tag = FORMATS[runtime]
     if not requested or runtime == "static":
@@ -30,16 +30,19 @@ def runtime_image(runtime: str, requested: str = "") -> str:
     matching = re.fullmatch(r"\s*(>=|>|==|=|~|\^)?\s*(?:v|go)?(\d+(?:\.\d+){0,2})(?:\.x)?\s*", requested)
     if matching:
         compare, version = matching.groups()
+        # Go manifests can include a patch version, while approved images track each minor series.
+        series = ".".join(version.split(".")[:2]) if runtime == "go" else version
         try:
             target = tuple(map(int, version.split(".")))
             values = [value for value in supported if (
                 tuple(map(int, value.split("."))) >= target if compare == ">=" else
                 tuple(map(int, value.split("."))) > target if compare == ">" else
-                value == version or value.startswith(version + ".")
+                value == series or value.startswith(series + ".")
             )]
         except ValueError:
             values = []
         if values:
             return tag.format(values[0])
-    raise Problem(422, "runtime_version_unavailable",
-                  "Choose an approved runtime version for this service: " + ", ".join(supported) + ".")
+    message = "Choose an approved runtime version for this service: " + ", ".join(supported) + "."
+    code = "runtime_version_unavailable"
+    raise Problem(422, code, message, issues=[{"field": field, "code": code, "message": message}])

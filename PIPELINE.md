@@ -33,6 +33,8 @@ Logs are captured from actual subprocess output in sequenced chunks. Run events 
 
 The pipeline editor publishes the approved build settings and canonical DAG as an immutable version. Each stage records its adapter, service root, tools, commands, resource bounds, timeout, retry policy, dependencies, and authorized variable names. Additional detected roots require user approval. A verified cycle-free graph must retain logical phases 1–8 and the generated mandatory edges. Workspace managers own the execution policy. Source, container, and dynamic security and deployment display an explicit unavailable reason. Local packaging collects an artifact inventory. Registry publishing, SBOM generation, and rollout remain scheduled capabilities.
 
+Go versions such as `1.24.0` map to the approved minor-series image, such as `golang:1.24-bookworm`. This applies to detected and saved build settings and both provider exports. If a runtime is unavailable, users with write access can edit the primary build settings or correct the affected additional service from the builder, then validate and save the graph.
+
 ```mermaid
 flowchart LR
     A[Resolve exact commit] --> B[Build approved services]

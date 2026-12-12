@@ -61,7 +61,7 @@ async def on_validation(request: Request, exc: RequestValidationError):
          "message": "Check the value for this field."}
         for e in exc.errors()
     ]
-    return problem_response(request, Problem(422, "invalid_input", "Some fields need attention."), issues)
+    return problem_response(request, Problem(422, "invalid_input", "Some fields need attention.", issues=issues))
 
 
 @app.exception_handler(SQLAlchemyError)

@@ -119,7 +119,7 @@ All public routes below use `/api/v1/organizations/{organization_id}`. Project r
 | GET `/execution-metrics?days=30` | Scoped counts, durations, failure breakdown, recent runs, and project health |
 | GET `/execution-fixtures` | Available synthetic demo catalog |
 | POST `/execution-fixtures/{key}/import` | Import a bundled Git commit into ordinary project onboarding |
-| POST `/projects/{id}/pipeline/preview` | Generate a validated graph from the approved build and additional service configurations |
+| POST `/projects/{id}/pipeline/preview` | Generate a validated graph from the approved build and additional service configurations. Go patch versions select the approved minor-series image. An unsupported version returns `422 runtime_version_unavailable` with an issue for `build.runtime_version` or `services.<zero-based index>.runtime_version`. |
 | GET, POST `/projects/{id}/pipeline/versions` | List immutable versions and publish a validated version |
 | POST `/projects/{id}/pipeline/export` | Generate GitHub Actions or GitLab CI YAML and validate optional editor content against the canonical workflow |
 | GET, PUT `/projects/{id}/pipeline/policy` | Read the current policy or publish a manager-approved version |

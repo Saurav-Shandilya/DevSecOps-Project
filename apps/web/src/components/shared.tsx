@@ -29,11 +29,11 @@ export function Empty({ icon: Icon = Box, title, detail, action }: {
   </div>
 }
 
-export function Failure({ error, retry }: { error: unknown; retry?: () => void }) {
+export function Failure({ error, retry, action }: { error: unknown; retry?: () => void; action?: ReactNode }) {
   const message = error instanceof ApiError ? error.message : 'The platform could not be reached. Try again shortly.'
   return <div role="alert" className="error-block">
     <CircleAlert size={17} /><span>{message}</span>
-    {retry && <Button variant="outline" size="small" onClick={retry}>Retry</Button>}
+    {action ?? (retry && <Button variant="outline" size="small" onClick={retry}>Retry</Button>)}
   </div>
 }
 
