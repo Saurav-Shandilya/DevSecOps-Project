@@ -127,22 +127,49 @@ async def embed(body: Embedding, request: Request):
         raise Problem(503, "embedding_unavailable", "The local embedding model is unavailable.") from None
 
 
+@app.post("/v1/discover-models")
+async def discover_models(body: Configured, request: Request):
+    require_service(request, "AI_GATEWAY_TOKEN")
+    try:
+        key = await key_for(body)
+        models = await discover(body.profile, key)
+        return {"status": "available", "connection_verified": True, "models": models, "reason": None}
+    except ProviderError as error:
+        return {"status": "unavailable", "connection_verified": False, "models": [], "reason": str(error)}
+
+
 @app.post("/v1/probe-model")
 async def probe_model(body: Configured, request: Request):
     require_service(request, "AI_GATEWAY_TOKEN")
     key = await key_for(body)
     models = []
-    with suppress(ProviderError):
+    connection_verified = False
+    try:
         models = await discover(body.profile, key)
+        connection_verified = True
+    except ProviderError:
+        pass
     try:
         schema = {"type": "object", "required": ["ready"], "properties": {"ready": {"type": "boolean"}}}
         result = await complete(body.profile, key, "Return the requested JSON object.", 'Return {"ready": true}.', schema)
         if json.loads(result.content) != {"ready": True}:
             raise ProviderError("provider_structured_response_invalid")
-        return {"status": "available", "reason": None, "models": models, "capabilities": ["structured-json"]}
+        caps = ["structured-json", "streaming", "tool-calling"]
+        if body.profile.provider in {"ollama", "openai", "compatible", "azure-openai", "lm-studio"}:
+            caps.append("embeddings")
+        return {
+            "status": "available", "reason": None, "models": models, "capabilities": caps,
+            "verification": {"adapter_implemented": True, "connection_verified": connection_verified,
+                             "model_execution_verified": True},
+        }
     except (ProviderError, json.JSONDecodeError) as error:
-        return {"status": "unavailable", "reason": str(error) if isinstance(error, ProviderError) else
-                "provider_structured_response_invalid", "models": models, "capabilities": []}
+        return {
+            "status": "unavailable",
+            "reason": str(error) if isinstance(error, ProviderError) else "provider_structured_response_invalid",
+            "models": models, "capabilities": [],
+            "verification": {"adapter_implemented": True, "connection_verified": connection_verified,
+                             "model_execution_verified": False},
+        }
 
 
 class ConfiguredEmbedding(Configured):

@@ -13,8 +13,13 @@ import { environmentNames, frontendExposure, projectPath, type Configuration, ty
 type EnvEdit = { name: string; variable?: Variable }
 type ImportPreview = { items: { name: string; collision: boolean; public_exposure: boolean }[]; revision: number }
 
-function GitHubVariableSync({ project, repository, environment, items }: {
-  project: string; repository: string; environment: Environment; items: Variable[]
+type VarSyncStatus = { status: 'synchronized' | 'out_of_date' | 'revoked' | 'not_synced'; destination: string | null; kind: string; synchronized_at: string | null }
+type VarSyncResponse = Items<{ version_id: string; name: string; destination: 'environment' | 'repository'; kind: 'secret' | 'variable'; synchronized_at: string; remote_deleted_at?: string | null }> & {
+  status_by_variable?: Record<string, VarSyncStatus>; reproducibility_note?: string
+}
+
+function GitHubVariableSync({ project, repository, environment, items, hasProductionTarget }: {
+  project: string; repository: string; environment: Environment; items: Variable[]; hasProductionTarget: boolean
 }) {
   const { user } = useWorkspace()
   const path = `${project}/pipeline/github/variables/${environment}`
@@ -22,16 +27,22 @@ function GitHubVariableSync({ project, repository, environment, items }: {
   const [destination, setDestination] = useState<'environment' | 'repository'>('environment')
   const [replace, setReplace] = useState(false)
   const [approve, setApprove] = useState(false)
-  const status = useQuery({ queryKey: ['github-variable-sync', path], queryFn: () => request<Items<{
-    version_id: string; name: string; destination: string; kind: string; synchronized_at: string
-  }>>(path) })
+  const status = useQuery({ queryKey: ['github-variable-sync', path], queryFn: () => request<VarSyncResponse>(path) })
   const sync = useMutation({ mutationFn: () => request(path, { method: 'POST', csrf: user.csrf_token,
     body: { version_id: selection, destination, replace_existing: replace },
   }), onSuccess: () => { void status.refetch(); setApprove(false); setReplace(false) } })
+  const removeRemote = useMutation({
+    mutationFn: (item: { name: string; destination: 'environment' | 'repository'; kind: 'secret' | 'variable' }) =>
+      request(`${path}/${encodeURIComponent(item.name)}?destination=${item.destination}&kind=${item.kind}`, {
+        method: 'DELETE', csrf: user.csrf_token,
+      }),
+    onSuccess: () => { void status.refetch() },
+  })
+  const productionBlocked = environment === 'production' && !hasProductionTarget
   return <section className="panel"><header className="panel-header"><div><h2>GitHub Actions synchronization</h2>
-    <p>Publish the selected vault version to {repository}. Rotation affects future jobs that read that GitHub value.</p></div></header>
+    <p>Publish the selected vault version to {repository}. {status.data?.reproducibility_note ?? 'Rotation affects future jobs that read that GitHub value.'}</p></div></header>
     <div className="panel-form pipeline-stack">
-      {environment === 'production' ? <p className="pipeline-pending">Production values require an enrolled deployment authorization boundary.</p> : <>
+      {productionBlocked ? <p className="pipeline-pending">Production values require an enrolled deployment authorization boundary.</p> : <>
         <div className="form-grid"><label>Vault variable version<select value={selection} onChange={event => {
           select(event.target.value); setApprove(false); setReplace(false)
         }}><option value="">Select a version</option>{items.filter(item => item.configured && !item.revoked && !item.deleted)
@@ -45,9 +56,12 @@ function GitHubVariableSync({ project, repository, environment, items }: {
             Replace an existing value with the same name</label></>}
         <div><Button variant="outline" disabled={!selection || !approve || sync.isPending} onClick={() => sync.mutate()}>Synchronize selected version</Button></div>
       </>}
-      {(sync.error || status.error) && <Failure error={sync.error ?? status.error} />}
+      {(sync.error || status.error || removeRemote.error) && <Failure error={sync.error ?? status.error ?? removeRemote.error} />}
       {!!status.data?.items.length && <ul>{status.data.items.map(item => <li key={`${item.version_id}/${item.destination}`}>
-        <code>{item.name}</code> · {item.kind} · {item.destination} · Synchronized {dateLabel(item.synchronized_at)}</li>)}</ul>}
+        <code>{item.name}</code> · {item.kind} · {item.destination} · {item.remote_deleted_at ? `Deleted ${dateLabel(item.remote_deleted_at)}` : `Synchronized ${dateLabel(item.synchronized_at)}`}
+        {!item.remote_deleted_at && <Button variant="ghost" size="small" disabled={removeRemote.isPending}
+          onClick={() => removeRemote.mutate(item)}>Reconcile delete</Button>}
+      </li>)}</ul>}
     </div></section>
 }
 
@@ -70,6 +84,17 @@ export function EnvironmentsPanel({ draft, onPublished }: { draft: Draft; onPubl
     queryKey: key, enabled: Boolean(draft.repository),
     queryFn: () => request<Variables>(base + '/variables'),
   })
+  const githubConnected = draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected'
+  const syncPath = `${project}/pipeline/github/variables/${environment}`
+  const syncStatus = useQuery({
+    queryKey: ['github-variable-sync', syncPath], enabled: Boolean(githubConnected),
+    queryFn: () => request<VarSyncResponse>(syncPath),
+  })
+  const targets = useQuery({
+    queryKey: ['delivery-targets', project], enabled: Boolean(githubConnected),
+    queryFn: () => request<Items<{ id: string; environment: string }>>(project + '/deployment-targets'),
+  })
+  const hasProductionTarget = Boolean(targets.data?.items.some(t => t.environment === 'production'))
   const data = vars.data
   const environmentTitle = environmentNames[environment]
   function update(result: Variables) {
@@ -124,9 +149,9 @@ export function EnvironmentsPanel({ draft, onPublished }: { draft: Draft; onPubl
     {vars.isPending && <Skeleton />}
     {vars.isError && <Failure error={vars.error} retry={() => void vars.refetch()} />}
     {error != null && !remove && <Failure error={error} />}
-    {data && draft.repository.provider === 'github' && draft.repository.connection_status === 'connected'
+    {data && githubConnected
       && manager(workspace.role) && !draft.archived_at && <GitHubVariableSync key={environment} project={project}
-        repository={draft.repository.full_name} environment={environment} items={data.items} />}
+        repository={draft.repository!.full_name} environment={environment} items={data.items} hasProductionTarget={hasProductionTarget} />}
     {data && <>
       {data.missing_required.length > 0 && <div className="warning-block" role="alert"><CircleAlert size={17} /><div>
         <strong>Configuration required</strong><p>{data.missing_required.join(', ')} {data.missing_required.length === 1 ? 'is' : 'are'} missing in {environmentTitle}.</p>
@@ -141,7 +166,10 @@ export function EnvironmentsPanel({ draft, onPublished }: { draft: Draft; onPubl
               <th scope="row"><code>{variable.name}</code>{variable.public_exposure && <small className="public-flag">Client exposure</small>}</th>
               <td>{variable.sensitive ? 'Sensitive' : 'Configuration'}<small>{variable.required ? 'Required' : 'Optional'}</small></td>
               <td className="capitalize">{variable.availability}</td>
-              <td><span className={variable.configured ? 'tag state-good' : 'tag'}>{variable.deleted ? 'Deleted' : variable.revoked ? 'Revoked' : variable.configured ? 'Configured' : 'Missing'}</span></td>
+              <td><span className={variable.configured ? 'tag state-good' : 'tag'}>{variable.deleted ? 'Deleted' : variable.revoked ? 'Revoked' : variable.configured ? 'Configured' : 'Missing'}</span>
+                {githubConnected && syncStatus.data?.status_by_variable?.[variable.name] && (
+                  <small>GitHub: {syncStatus.data.status_by_variable[variable.name].status.replaceAll('_', ' ')}</small>
+                )}</td>
               <td><div className="table-actions">
                 <Button variant="ghost" size="small" aria-label={`History for ${variable.name}`} onClick={() => setHistory(variable.name)}><History size={15} /></Button>
                 {canEdit && <>

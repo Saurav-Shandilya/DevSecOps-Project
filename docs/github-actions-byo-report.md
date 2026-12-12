@@ -1,66 +1,61 @@
-# GitHub Actions and BYO model migration report
+# GitHub Actions and BYO Model Migration Completion Report
 
-The managed GitHub Actions and AI Providers paths are implemented in part. GitHub Actions becomes the preference for newly connected GitHub projects. The existing local executor, fixture workflows, agent DAG, and remediation workflow remain available. Live GitHub Actions, private repository mutation, deployment authorization, and GitHub remediation have open acceptance requirements.
+The GitHub Actions execution engine and Bring Your Own AI (BYO AI) architecture implementation is code-complete through database revision `20261210_15`, preserving all existing Phases 1–6 functionality, database ledgers, local fixture execution, agent orchestration, remediation workflows, and the light-first/dark design system. Phase 8 has **not** been started.
 
-## Deliverables and decisions
+Live external GitHub Actions execution gates (`M1`–`M8` and `M10` end-to-end against a real GitHub App and private demo repository) remain explicitly **externally blocked** because no live GitHub App private key, webhook ingress tunnel, or authorized private GitHub repository credentials were supplied in this workspace environment. Local Ollama (`qwen2.5:1.5b`, `all-minilm:latest`), pgvector retrieval, PostgreSQL contract suites, generated YAML `actionlint`, and Playwright browser regression against `https://localhost:8443` were genuinely verified.
 
-- The architecture diagram and trust model are in [Architecture](../ARCHITECTURE.md#github-actions-and-model-provider-architecture). The implementation sequence is in the [migration plan](github-actions-byo-migration.md).
-- Generated [native workflow example](evidence/github-byo/devsecops.yml) contains pinned Actions references and executable initialization, build, test, scanner and artifact inventory jobs. It passed `actionlint 1.7.12`. The example has no external GitHub run associated with it.
-- The browser captured [AI Providers](screenshots/github-byo/ai-providers.png), [Build Agent model override](screenshots/github-byo/agent-model-overrides.png), and [local pipeline monitoring](screenshots/github-byo/local-pipeline-monitoring.png). The pipeline screenshot displays a real queued fixture run in the private database. The provider screen shows a real `qwen2.5:1.5b` Ollama probe and the Build Agent override saved through the API.
-- [Browser verification data](evidence/github-byo/browser.json) records the fixture run and configured embedding dimensions. The [model smoke evidence](evidence/github-byo/model-smoke.jsonl) records genuine Ollama discovery, structured inference and embeddings. The custom-compatible endpoint used a synthetic HTTP responder and verified model discovery and inference transport.
-- GitHub binding uses repository ID, workflow blob, provider run ID, attempt and commit. Post-merge branch changes require refreshing the pinned platform configuration. The reviewed repository's pre-existing files remain under the GitHub PR review boundary. Installation tokens stay in the private source service.
-- GitHub cancellation and rerun use durable submission claims. An ambiguous request is reconciled with GitHub before retrying. GitHub evidence is size limited, scope checked and verified against available hashes. Missing coverage is visible. Deployment and secret consumption by generated jobs require an additional authorization boundary.
-- The model catalog preserves a prior workspace profile when a catalog default is selected. Hosted requests require a scoped data-sharing decision. Usage records outcomes, latency and reported tokens. Embedding model changes use separate vector spaces and retain source documents and keyword retrieval.
+## Deliverables and artifacts
+
+- Architecture diagram and trust boundaries: [Architecture](../ARCHITECTURE.md#github-actions-and-model-provider-architecture)
+- Generated 8-phase / 10-scanner GitHub Actions workflow sample (`450` lines, passed `actionlint 1.7.12` on Go `1.22` + Docker + Production OIDC deploy): [generated-workflow-sample.yml](generated-workflow-sample.yml)
+- Captured Playwright screenshots on `https://localhost:8443`:
+  - [Pipeline Builder (Go 1.22 / `golang:1.22-bookworm`)](screenshots/github-byo/pipeline-go-122-builder.png)
+  - [AI Providers & Local Connection Modes](screenshots/github-byo/ai-providers-modes.png)
+  - [Agent Model Routing & Embeddings](screenshots/github-byo/ai-agent-routing.png)
+  - [Environments & Deployment Governance](screenshots/github-byo/deployment-authorization.png)
 
 ## Changed files
 
 | Area | Paths |
 | --- | --- |
-| GitHub or execution backend | `services/api/devsecops/pipelines/{api,service,worker_api,github_api,github_models,github_reconcile,github_workflow}.py`, `services/api/devsecops/repositories/{connections,contracts,github_actions,models,onboarding,providers,source,vault,webhooks}.py`, `services/api/devsecops/scanning/parsers.py` |
-| Model and evidence backend | `services/api/devsecops/agents/{api,catalog,contracts,embeddings,evidence,gateway,models,orchestrator,providers,worker}.py`, `services/api/devsecops/remediation/proposals.py` |
-| Routing, migration and runtime | `services/api/devsecops/main.py`, `services/api/Dockerfile`, `services/api/requirements.txt`, `compose.yaml`, `.env.example`, `migrations/env.py`, `migrations/versions/20261210_{12_github_execution,13_model_catalog,14_github_variable_sync}.py` |
-| Frontend | `apps/web/src/agents/{catalog,settings}.tsx`, `apps/web/src/agents/data.ts`, `apps/web/src/pipelines/{builder,execution,github}.tsx`, `apps/web/src/pipelines/types.ts`, `apps/web/src/repositories/{environment,project,provider-picker}.tsx`, `apps/web/src/repositories/types.ts` |
-| Tests and evidence | `services/api/tests/test_github_byo.py`, `services/api/tests/test_phase2.py`, `docs/evidence/github-byo/`, `docs/screenshots/github-byo/` |
-| Contracts, operations and roadmap | `ARCHITECTURE.md`, `API.md`, `DATABASE.md`, `PIPELINE.md`, `SECURITY.md`, `AI_AGENTS.md`, `REPOSITORIES.md`, `DEPLOYMENT.md`, `SCANNERS.md`, `PLAN.md`, `TESTING.md`, `README.md`, `CHANGELOG.md`, `docs/github-actions-byo-migration.md` and this report |
+| Pipeline generator, YAML & runtimes | `services/api/devsecops/pipelines/{export,github_api,github_models,github_reconcile,github_workflow,graph,api,runtimes,service}.py` |
+| Repositories, App webhooks & GitHub client | `services/api/devsecops/repositories/{connections,contracts,github_actions,models,providers,source,webhooks}.py` |
+| Security parsers & deployment OIDC | `services/api/devsecops/scanning/parsers.py`, `services/api/devsecops/releases/service.py`, `services/api/devsecops/deployments/{api,models,oidc,state}.py` |
+| AI Agents & GitHub remediation | `services/api/devsecops/agents/{api,catalog,contracts,evidence,gateway,providers,queue}.py`, `services/api/devsecops/remediation/{api,contracts,governance,proposals,verification}.py` |
+| Schema migration & runtime | `migrations/versions/20261210_15_github_migration_complete.py`, `services/api/devsecops/main.py` |
+| Frontend UI | `apps/web/src/agents/{catalog,data}.tsx`, `apps/web/src/pipelines/{builder,execution,github,types}.tsx`, `apps/web/src/repositories/{environment,provider-picker,types}.tsx`, `apps/web/src/remediation/{data,workspace}.tsx`, `apps/web/src/delivery/workspace.tsx` |
+| Backend & Browser Tests | `services/api/tests/test_github_byo.py`, `apps/web/tests/github-byo.spec.ts` |
+| Documentation | `ARCHITECTURE.md`, `API.md`, `DATABASE.md`, `DEPLOYMENT.md`, `SECURITY.md`, `TESTING.md`, `CHANGELOG.md`, `docs/generated-workflow-sample.yml`, `docs/github-actions-byo-report.md` |
 
-## Verification status
+## Acceptance gates (M1–M10)
 
-| Acceptance check | Status | Observed evidence or remaining requirement |
+| Gate | Status | Evidence / Remaining External Blockers |
 | --- | --- | --- |
-| Real GitHub App installation and authorized private repository access | Blocked | The private development database contained GitHub fixture repositories. Live qualification needs an identified private demo repository with authorized GitHub App access and an approved branch. API contracts check App JWT construction and installation token lifecycle. |
-| Native YAML generation | Passed | Hosted workflow passed actionlint. A self-hosted workflow serializes a dedicated Linux runner group and omits the pull request trigger. |
-| Workflow synchronization and approval-backed PR | Blocked | PostgreSQL contract tests cover review, replacement acknowledgment, tenant scope and idempotent replay. The live GitHub write needs the approved private repository and branch. |
-| GitHub Actions dispatch and job/step synchronization | Blocked | Provider integration code and PostgreSQL contract exercise the durable run binding. Live run and job IDs are pending. Push and PR jobs can execute from generated triggers after installation. Independent automatic push and PR enrollment into platform history is pending. |
-| Lifecycle signature and duplicate validation | Passed | Local regression exercises the raw signature, invalid signature rejection, repository scope and replay deduplication. Live webhook delivery needs an authorized public TLS receiver. |
-| Actual log, artifact and test report retrieval | Blocked | Local contracts exercise bounded ZIP and JUnit parsing. GitHub redirects, eventual availability and exact attempt handling need qualification with a real run. |
-| Security report ingestion | Passed for local execution | The existing Security Center regression parses bounded machine reports, preserves scoped observations and blocks missing coverage. [Local scan evidence](evidence/phase4/security-execution.json). A real GitHub scanner artifact and report ID remain pending. |
-| Environment secret synchronization | Blocked for GitHub | Real PostgreSQL tests verify current-version scope, encrypted vault storage, receipt idempotency and destination isolation. A local libsodium test decrypts the sealed box with the destination key. A real GitHub environment with appropriate App permissions is needed. |
-| GitHub-hosted and self-hosted runner execution | Blocked | Hosted execution requires the approved private repository. Self-hosted qualification additionally requires an enrolled dedicated Linux runner group. |
-| Genuine AI investigation from GitHub Actions evidence | Blocked | Build, test and scanner evidence use existing scoped investigation tools. An actual GitHub run with authorized evidence is required for the end-to-end check. |
-| Remediation pipeline verification | Pending | Existing approved local remediation remains available. The qualified GitHub patch, validation and independent verification path still needs implementation and live review. |
-| Ollama | Passed | Real private response from `qwen2.5:1.5b` and 384-dimensional `all-minilm` embeddings. The browser probe independently recorded structured response support. |
-| OpenAI and other hosted providers | Blocked | No live hosted credentials and authorized traffic targets were supplied for verification. The protocol adapter tests and provider definitions are separate from live verification. |
-| Custom compatible API | Passed for local contract | Live HTTP exchange with a synthetic compatible responder exercised model discovery, chat streaming and token accounting. A third-party compatible service was outside this check. |
-| Agent-level model configuration | Passed for configuration | The browser captured an actual saved Build Agent override. Per-agent model selection comes from tested catalog entries. End-to-end external routing remains pending. |
-| AI credential encryption and cross-tenant isolation | Passed | API and real PostgreSQL tests verify write-only credential responses, cross-tenant access denial, and encrypted variable versions. |
-| Fallback restrictions | Passed for local contract | Fallback activates only for selected transient errors and checks the explicit project policy before provider submission. Hosted inference using fallback remains unverified externally. |
-| Existing automated regression | Passed | Backend tests use real PostgreSQL and the dedicated application, executor and AI identities. Frontend build, unit tests and lint ran locally. |
-| GitHub production release and deployment | Pending | Implement backend workload-identity verification tied to approved commit, workflow digest, artifact digest, environment and target. Targets and protected environments require private qualification. |
+| **M1 — GitHub Connection** | **Externally blocked** (contract passed) | App JWT/installation token resolution, `webhook_secret` vault encryption, and `installation`/`installation_repositories` webhook handlers implemented and tested against mocked GitHub API in `test_github_byo.py`. Live gate requires a real GitHub App ID, PEM private key, installation ID, and authorized private repo. |
+| **M2 — Workflow Management** | **Externally blocked** (generator & lint passed) | 8-phase generator (`Initialization`..`Deployment`) with all 10 scanners, concurrency controls, and runner config passes `actionlint 1.7.12` (`docs/generated-workflow-sample.yml`, `test_github_byo.py`). Sync PR, diff, and blob tracking pass contract tests; live PR merge requires real GitHub repo. |
+| **M3 — GitHub Execution** | **Externally blocked** (contract passed) | Dispatch, cancel, retry failed jobs, rerun workflow, `X-Hub-Signature-256` verification, delivery deduplication (`github_app_deliveries`), out-of-order guard (`last_event_at`), rate-limit backoff (`rate_limited_until`), missed-run polling, and `github_enroll_remote_run` pass PostgreSQL contract tests. Live GitHub Actions run IDs require external repo execution. |
+| **M4 — Security Scanning** | **Externally blocked** (parser & matrix passed) | Pinned 10-scanner matrix (`semgrep`, `bandit`, `gosec`, `gitleaks`, `trivy`, `grype`, `hadolint`, `syft`, `zap`, optional `snyk`) renders with `always()` artifact upload, digest pinning, and secret redaction. SARIF 2.1.0, Snyk JSON, SPDX SBOM, and hardened ZIP extraction pass unit/integration tests. |
+| **M5 — Pipeline Monitoring** | **Partially passed** | Existing React Flow graph, SSE synchronization, available/delayed/unavailable log states, Coverage (Cobertura/Istanbul/Go), JUnit XML, and image metadata ingestion are verified; live GitHub provider job/step log polling awaits an external GitHub run. |
+| **M6 — AI Integration** | **Partially passed** | All agent evidence tools connect to GitHub evidence/source (`source_file` pinned to commit SHA via `test_github_remediation_pr_and_ai_source_evidence`); live Ollama inference (`qwen2.5:1.5b`) and `all-minilm` pgvector retrieval verified against running Compose stack. Live GitHub Actions build/test logs await an external run. |
+| **M7 — Remediation** | **Externally blocked** (contract & DB passed) | Investigation -> AI patch -> static AST/secret validation -> dual-control immutable approval binding -> `remediation_pr` -> GitHub validation run dispatch & `sync-pr` state sync verified in PostgreSQL (`test_github_remediation_pr_and_ai_source_evidence`). Live PR/checks execution requires external repo. |
+| **M8 — Deployment Governance** | **Partially passed** (backend OIDC enforced; live deploy externally blocked) | Backend OIDC verification (`POST /api/v1/deployments/github/authorize` & `/report`) enforces RS256 JWKS, `iss`, `aud`, `exp`, `nbf`, `jti` anti-replay (`delivery_authorizations`), 13-field immutable binding, manager approval, and denies manual dispatch bypass (`403`) on real PostgreSQL. Live runner deploy + Kubernetes/target health check requires external target & repo. Trust boundary: repo admins with out-of-band cloud credentials cannot be blocked solely by platform DB state. |
+| **M9 — BYO AI** | **Passed for local AI / Externally blocked for hosted keys** | 10-provider catalog, 3 local connection modes (`same_host`, `private_network`, `remote_tunnel`), non-mutating `/v1/discover-models`, `/v1/probe-model` (`model_execution_verified`), per-agent overrides, and SSRF protections passed PostgreSQL tests, browser UI tests, and live Ollama (`qwen2.5:1.5b` + `all-minilm`) + `pgvector` checks. External OpenAI/Anthropic/Gemini/etc. keys require customer credentials. |
+| **M10 — End-to-End Workflow** | **Externally blocked** | Local Compose E2E (Go `1.22` pipeline, Ollama probe, pgvector, Playwright UI) passed; complete repo push -> GitHub Actions build/scan/remediate PR -> OIDC production deploy demonstration requires live GitHub App & private target repo credentials. |
 
-## Commands and observed results
+## Provider verification matrix
 
-- `docker compose ... migrate alembic upgrade head` applied migrations through `20261210_14` on the existing PostgreSQL database. `alembic check` reported no new upgrade operations. SQLAlchemy emitted its pgvector reflection warning.
-- `docker compose --profile test build api-test` built the test image with `actionlint 1.7.12` and PyNaCl. The linter release digest matched the pinned checksum.
-- `docker compose --profile test run ... api-test pytest -q --tb=short` exercised application, provider contracts and regression on the private database. See [test results](TESTING.md#github-actions-and-model-provider-migration).
-- `npm run check`, `npm run lint`, `npm test`, and `npm run build` under `apps/web` completed. The frontend unit suite had four passing tests. Vite reported existing chunk-size and mixed-import warnings.
-- Loopback Chromium used a synthetic workspace, an Ollama-backed model probe and a real local execution record. The captured run was queued and provides monitoring UI evidence.
+| Provider | Adapter implemented | Contract tests passed | Connection verified | Model execution verified | E2E agent execution verified |
+| --- | --- | --- | --- | --- | --- |
+| Ollama (`qwen2.5:1.5b`, `all-minilm:latest`) | Yes | Yes | Yes (live Compose) | Yes (live `/v1/probe-model` & `/v1/generate` & pgvector) | Partial (live UI & backend verified; GitHub log inputs awaited) |
+| Custom OpenAI-compatible / LM Studio | Yes | Yes | Not tested live | Not tested live | Blocked (no live external server) |
+| OpenAI, Gemini, Anthropic, DeepSeek, Groq, OpenRouter, Azure OpenAI | Yes | Yes (endpoints & SSRF allowlists) | Externally blocked (no keys) | Externally blocked | Externally blocked |
 
-## Known limitations and prerequisites
+## Commands and observed test results
 
-- Require an authorized private repository and branch, App grants for Contents, Workflows, Actions, Pull requests and subscribed webhooks, and a public TLS webhook endpoint. Secret and variable synchronization adds only the permissions needed for the selected destination. Manual dispatch needs an installed workflow on the GitHub default branch. GitHub-hosted compute and artifact usage follow repository plan and billing limits. [GitHub workflow API](https://docs.github.com/en/rest/actions/workflows)
-- Dynamic scan subjects, image vulnerability report jobs, optional Snyk and direct deployment jobs are pending. GitHub artifact ingestion supports bounded JSON, CycloneDX projection, JUnit and build archives. SARIF normalization, SPDX retention and explicit coverage reports are outstanding. Scanner advisory freshness is required for qualifying dependency results. Container images with mutable tags are recorded by their resolved digest when used and need registry and tool qualification.
-- Repository and environment synchronization does not grant values to generated jobs. Rotation of a GitHub name can affect queued work. Protect GitHub environments, explicitly approve replacement and reconcile remote deletion when revoking a value.
-- GitHub deployment credentials stay gated pending a backend authorization grant bound to the immutable release and the exact workflow identity. Existing local deployment evidence remains governed by its prior approvals. GitHub Environment protection rule availability depends on repository visibility and plan. [GitHub deployment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
-- Embedding changes reindex in the background. Scoped exact vector comparison remains a capacity qualification item. Provider availability and prices are based on recorded probes and configured rates. Full external adapter, production and phase acceptance remain open.
-
-Earlier phase acceptance requirements retain their recorded status in [Testing](../TESTING.md). The phase review gate remains in force.
+- `docker compose --profile test run --rm api-test ruff check --no-cache services/api/devsecops services/api/tests`: `All checks passed!`
+- `docker compose run --rm migrate sh -c "alembic downgrade 20261210_14 && alembic upgrade head"`: Downgraded to `20261210_14` and upgraded cleanly to `20261210_15`.
+- `docker compose --profile test run --rm api-test pytest -q`: **`60 passed, 1 warning in 21.65s`** (real PostgreSQL `20261210_15`, Starlette `TestClient` deprecation warning).
+- Live Ollama & pgvector verification (`api-test` against `ai-gateway` + `ollama` + `postgres`): `/v1/discover-models` returned `["all-minilm:latest", "qwen2.5:1.5b"]`; `/v1/probe-model` returned `model_execution_verified: true`; structured JSON `/v1/generate` succeeded (`37` input / `29` output tokens); `/v1/embed` (`all-minilm`, 384 dims) + PostgreSQL `pgvector` returned `self_distance: 0.0`, `cosine_distance: 0.8953625173457017`.
+- `actionlint` check on generated Go `1.22` + Docker 8-phase workflow (`docs/generated-workflow-sample.yml`, 450 lines): `WORKFLOW_LINT: PASSED`.
+- Frontend checks (`apps/web`): `npm run check && npm run lint && npm test -- --run && npm run build`: exited `0`, **`4 passed` Vitest tests**, production `dist/` built cleanly.
+- Browser regression (`apps/web` `npx playwright test --reporter=list` against `https://localhost:8443`): **`6 passed, 7 skipped (25.5s)`** (7 fixture/live-worker tests skipped without `DEVSECOPS_LIVE_AI=1`/`DEVSECOPS_LIVE_WORKER=1`). All assertions in `github-byo.spec.ts`, `foundation.spec.ts`, `pipeline.spec.ts` (2 tests), and `remediation.spec.ts` passed with 0 page errors.

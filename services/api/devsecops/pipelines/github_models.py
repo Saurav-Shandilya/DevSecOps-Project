@@ -67,6 +67,8 @@ class GitHubExecution(Base, ProjectScoped):
     provider_attempt: Mapped[int | None]
     next_poll_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     dispatch_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rate_limited_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     failures: Mapped[int] = mapped_column(default=0)
     jobs: Mapped[dict] = mapped_column(JSONB, default=dict)
     evidence: Mapped[dict] = mapped_column(JSONB, default=dict)
@@ -95,3 +97,4 @@ class GitHubVariableSync(Base, Created, ProjectScoped):
     name: Mapped[str] = mapped_column(String(128))
     destination: Mapped[str] = mapped_column(String(16))
     kind: Mapped[str] = mapped_column(String(10))
+    remote_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

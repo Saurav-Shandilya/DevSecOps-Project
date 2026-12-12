@@ -1,34 +1,41 @@
 """Project-scoped deployment targets, approvals and event history."""
 
+import hashlib
 import os
 import time
 from datetime import timedelta
-from typing import Annotated
+from secrets import token_urlsafe
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Query, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import StreamingResponse
-from sqlalchemy import func, select
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, select, text
+from sqlalchemy.exc import IntegrityError
 
+from ..db import context
 from ..errors import Problem
-from ..models import Project
+from ..models import Membership, Project
 from ..pipelines.api import next_session
 from ..pipelines.state import canonical_digest, now
 from ..releases.models import Release
 from ..releases.service import scope_query
 from ..repositories.connections import prefix
-from ..repositories.models import Configuration, Environment
+from ..repositories.models import Configuration, Environment, Repository
 from ..repositories.onboarding import env_row
 from ..repositories.project_scope import ScopedProject, require_active
-from ..security import DB, Principal, principal
+from ..security import DB, Principal, digest, principal
 from ..workspaces import BUILDERS, MANAGERS, Scope, audit, lock_workspace_role, require_role, workspace_scope
 from .contracts import Review, Rollback, Schedule, TargetInput
-from .models import ACTIVE, TERMINAL, Approval, Deployment, Event, Target
-from .state import binding, bound_inputs, lookup, transition
+from .models import ACTIVE, TERMINAL, Approval, Deployment, DeploymentAuthorization, Event, Target
+from .oidc import verify_github_oidc
+from .state import binding, bound_inputs, lookup, record, redeem, transition
 
 project_routes = APIRouter(prefix=prefix + "/projects/{project_id}", tags=["Deployments"])
 workspace_routes = APIRouter(prefix=prefix, tags=["Deployments"])
+github_routes = APIRouter(prefix="/deployments/github", tags=["GitHub Deployments"])
 Cursor = Annotated[int, Query(ge=0, le=2_147_483_647)]
 
 
@@ -138,9 +145,11 @@ def schedule(db, project, scope, actor, body, *, rollback_of=None):
     row.binding_digest = canonical_digest(row.binding)
     try:
         *_, settings = bound_inputs(db, project, row)
-        if not enabled():
+        repo = db.scalar(scope_query(Repository, project))
+        github_managed = bool(repo and repo.provider == "github" and repo.execution_provider == "github-actions")
+        if not github_managed and not enabled():
             raise Problem(409, "deployment_worker_unavailable", "Private deployment execution is disabled.")
-        transition(db, row, "awaiting_approval" if settings.require_approval or rollback_of else "queued")
+        transition(db, row, "awaiting_approval" if settings.require_approval or rollback_of or environment.name == "production" else "queued")
     except Problem as error:
         transition(db, row, "blocked", error.code)
     db.add(row)
@@ -254,3 +263,160 @@ def stream(deployment_id: UUID, request: Request, db: DB, project: ScopedProject
                 time.sleep(1)
 
     return StreamingResponse(produce(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"})
+
+
+class GitHubAuthorizeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    organization_id: UUID
+    project_id: UUID
+    target_id: UUID
+    environment: str = Field(pattern=r"^(development|preview|testing|staging|production)$")
+    commit_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
+    provider_run_id: int = Field(gt=0)
+    provider_attempt: int = Field(ge=1)
+
+
+class GitHubReportCheck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    service: str = Field(min_length=1, max_length=40)
+    outcome: Literal["passed", "failed"]
+    response_status: int | None = Field(default=None, ge=100, le=599)
+
+
+class GitHubReportInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    deployment_id: UUID
+    target_id: UUID
+    environment: str = Field(pattern=r"^(development|preview|testing|staging|production)$")
+    commit_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
+    image_digest: str = Field(default="", max_length=128)
+    outcome: Literal["healthy", "failed"]
+    checks: list[GitHubReportCheck] = Field(default_factory=list, max_length=24)
+
+
+def _bearer_token(request: Request) -> str:
+    header = request.headers.get("Authorization", "")
+    if not header.startswith("Bearer ") or len(header) < 16:
+        raise Problem(401, "authorization_header_required", "A Bearer token is required.")
+    return header[7:].strip()
+
+
+@github_routes.post("/authorize")
+def github_authorize(body: GitHubAuthorizeInput, request: Request, db: DB) -> dict:
+    token = _bearer_token(request)
+    found = db.scalar(text(
+        "SELECT public.github_deployment_lookup(:org, :proj, :targ, :env, :sha, :run_id, :attempt)"
+    ), {
+        "org": body.organization_id, "proj": body.project_id, "targ": body.target_id,
+        "env": body.environment, "sha": body.commit_sha, "run_id": body.provider_run_id,
+        "attempt": body.provider_attempt,
+    })
+    if not found:
+        raise Problem(403, "github_deployment_not_authorized",
+                      "No matching approved deployment authorization exists for this GitHub run.")
+    context(db, actor=UUID(found["actor_id"]), organization=UUID(found["organization_id"]))
+    project = db.scalar(select(Project).where(Project.id == body.project_id,
+                                              Project.organization_id == body.organization_id))
+    if not project or project.archived_at:
+        raise Problem(403, "project_unavailable", "The project is archived or unavailable.")
+    deployment = lookup(db, Deployment, project, UUID(found["deployment_id"]), lock=True)
+    if deployment.state != "queued" or deployment.expires_at <= now():
+        raise Problem(403, "deployment_authorization_unavailable", "The deployment is not in an authorized queued state.")
+    repo = db.scalar(scope_query(Repository, project))
+    if not repo or repo.provider != "github" or repo.execution_provider != "github-actions":
+        raise Problem(403, "repository_unauthorized", "Repository is not authorized for GitHub Actions deployment.")
+    claims = verify_github_oidc(token, expected_claims={
+        "repository": found["repository_name"],
+        "external_repository_id": found["external_repository_id"],
+        "commit_sha": body.commit_sha,
+        "provider_run_id": body.provider_run_id,
+        "provider_attempt": body.provider_attempt,
+        "environment": body.environment,
+        "branch": repo.branch,
+    })
+
+    # Re-verify current actor authority, bound inputs, release integrity, and independent approval
+    req_role = db.scalar(select(Membership.role).where(
+        Membership.organization_id == project.organization_id, Membership.user_id == deployment.requested_by,
+    ))
+    if req_role not in (MANAGERS if deployment.rollback_of or body.environment == "production" else BUILDERS):
+        raise Problem(403, "delivery_actor_revoked", "The requester lost deployment authority.")
+    target, release, configuration, environment, settings = bound_inputs(db, project, deployment)
+    approval = db.get(Approval, deployment.id)
+    if settings.require_approval or deployment.rollback_of or body.environment == "production":
+        if (not approval or approval.reviewer_id == deployment.requested_by or approval.decision != "approve"
+                or approval.binding_digest != deployment.binding_digest):
+            raise Problem(403, "approval_required", "An independent manager approval is required before deployment.")
+        rev_role = db.scalar(select(Membership.role).where(
+            Membership.organization_id == project.organization_id, Membership.user_id == approval.reviewer_id,
+        ))
+        if rev_role not in MANAGERS:
+            raise Problem(403, "reviewer_authority_revoked", "The approving reviewer lost manager authority.")
+
+    artifact_checksum = (
+        deployment.binding.get("image_archive_digest")
+        or deployment.binding.get("application_digest")
+        or release.provenance_digest
+    )
+    lease_token = token_urlsafe(32)
+    lease_hash = digest(lease_token)
+    jti_hash = hashlib.sha256(str(claims["jti"]).encode()).hexdigest()
+    expires_at = min(deployment.expires_at, now() + timedelta(minutes=15))
+    auth_row = DeploymentAuthorization(
+        organization_id=project.organization_id, project_id=project.id, deployment_id=deployment.id,
+        repository_id=UUID(found["repository_id"]), workflow_id=UUID(found["workflow_id"]),
+        release_id=release.id, target_id=target.id, configuration_id=configuration.id,
+        environment=environment.name, commit_sha=body.commit_sha, workflow_blob=found["workflow_blob"],
+        provider_run_id=body.provider_run_id, provider_attempt=body.provider_attempt,
+        artifact_checksum=artifact_checksum, approved_action="rollback" if deployment.rollback_of else "deploy",
+        oidc_jti_digest=jti_hash, lease_digest=lease_hash, binding_digest=deployment.binding_digest,
+        expires_at=expires_at,
+    )
+    try:
+        db.add(auth_row)
+        db.flush()
+    except IntegrityError as exc:
+        raise Problem(409, "oidc_token_replayed", "This GitHub OIDC token has already been used.") from exc
+    values = redeem(db, project, deployment, configuration, settings, environment)
+    deployment.started_at = deployment.started_at or now()
+    record(db, deployment, "deployment.authorized", authorization_id=str(auth_row.id),
+           binding_digest=deployment.binding_digest, oidc_sub=claims.get("sub", ""),
+           workflow_id=found["workflow_id"], provider_run_id=body.provider_run_id,
+           provider_attempt=body.provider_attempt)
+    transition(db, deployment, "rolling_back" if deployment.rollback_of else "deploying")
+    return {
+        "authorization_id": str(auth_row.id),
+        "deployment_id": str(deployment.id),
+        "lease_token": lease_token,
+        "image_digest": deployment.binding.get("image_archive_digest") or "",
+        "application_digest": deployment.binding.get("application_digest") or "",
+        "expires_at": expires_at.isoformat(),
+        "values": values,
+    }
+
+
+@github_routes.post("/report")
+def github_report(body: GitHubReportInput, request: Request, db: DB) -> dict:
+    token = _bearer_token(request)
+    found = db.scalar(text("SELECT public.github_deployment_lease_lookup(:dep, :digest)"), {
+        "dep": body.deployment_id, "digest": digest(token),
+    })
+    if not found:
+        raise Problem(403, "deployment_lease_invalid", "The deployment authorization lease is invalid or expired.")
+    context(db, actor=UUID(found["actor_id"]), organization=UUID(found["organization_id"]))
+    project = db.scalar(select(Project).where(Project.id == UUID(found["project_id"]),
+                                              Project.organization_id == UUID(found["organization_id"])))
+    deployment = lookup(db, Deployment, project, body.deployment_id, lock=True)
+    auth_row = db.get(DeploymentAuthorization, UUID(found["authorization_id"]))
+    if auth_row is None or auth_row.used_at is not None or auth_row.expires_at <= now():
+        raise Problem(409, "deployment_lease_used", "This deployment lease has already been completed or expired.")
+    if deployment.target_id != body.target_id or deployment.binding.get("environment") != body.environment:
+        raise Problem(409, "deployment_binding_mismatch", "Deployment report target or environment mismatch.")
+    auth_row.used_at = now()
+    for check in body.checks:
+        record(db, deployment, "deployment.health", **check.model_dump())
+    if body.outcome == "healthy" and all(check.outcome == "passed" for check in body.checks):
+        transition(db, deployment, "rolled_back" if deployment.rollback_of else "healthy")
+    else:
+        transition(db, deployment, "failed", "health_failed")
+    return {"deployment_id": str(deployment.id), "state": deployment.state}

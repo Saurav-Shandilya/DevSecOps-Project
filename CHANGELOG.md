@@ -37,6 +37,9 @@ Added the private remediation workspace, bounded Ollama patch generation, projec
 
 ## GitHub Actions and BYO model architecture migration
 
-- Added managed GitHub workflow review and synchronization, dispatch and reconciliation with the existing pipeline ledger and SSE, and scoped vault synchronization receipts.
-- Added the model provider catalog, project sharing policy, default and per-agent routing, guarded fallback, configurable embeddings and measured investigation usage.
-- Carried forward prior phase gates. See the [verification report](docs/github-actions-byo-report.md) for open integration requirements.
+- Completed `20261210_15` migration covering full 8-phase / 10-scanner (`semgrep`, `bandit`, `gosec`, `gitleaks`, `trivy`, `grype`, `hadolint`, `syft`, `zap`, optional `snyk`) GitHub Actions workflow generation validated with `actionlint`, plus approved Go runtime series `1.20`–`1.26`.
+- Added signed GitHub App webhooks (`/webhooks/github/app/{connection_id}`), delivery deduplication (`github_app_deliveries`), event ordering & API rate-limit backoff, missed-run reconciliation, and automatic remote execution enrollment (`github_enroll_remote_run`).
+- Added SARIF 2.1.0, Snyk JSON, SPDX SBOM, Cobertura/Istanbul/Go coverage, container image metadata, and deployment verification ingestion with hardened ZIP extraction (traversal/symlink/compression-ratio checks) and delayed vs available log distinction.
+- Implemented GitHub-based remediation (pinned commit file retrieval, isolated PR creation & status sync, GitHub Actions validation run, before/after verification) and backend-enforced GitHub OIDC deployment authorization (`/deployments/github/{authorize,report}`) bound to 13 fields with `jti` anti-replay.
+- Added 3 local AI connection modes (`same_host`, `private_network`, `remote_tunnel`), non-mutating model discovery, live `/v1/probe-model` verification states, explicit per-agent model overrides, and per-variable GitHub secret/variable sync status & deletion.
+- Carried forward external live-GitHub acceptance gates pending an authorized GitHub App installation and private demo repository. See [verification report](docs/github-actions-byo-report.md).

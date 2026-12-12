@@ -106,6 +106,10 @@ export function ProposalPage() {
     mutationFn: () => request(path + '/cancel', { method: 'POST', csrf: user.csrf_token }),
     onSuccess: () => { void client.invalidateQueries({ queryKey: ['remediation', workspace.id] }) },
   })
+  const syncPr = useMutation({
+    mutationFn: () => request(path + '/sync-pr', { method: 'POST', csrf: user.csrf_token }),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: ['remediation', workspace.id] }) },
+  })
   if (result.isPending) return <Skeleton />
   if (result.error) return <Failure error={result.error} />
   const row = result.data
@@ -158,7 +162,15 @@ export function ProposalPage() {
           {row.approval && <><p>Approval <Status value={row.approval.state} /></p>
             <small className="muted">Expires {dateLabel(row.approval.expires_at)}</small><ReviewActions approval={row.approval} /></>}
           {row.attempt?.operation.branch && <p className="remediation-commit"><GitBranch size={15} /><code>{row.attempt.operation.branch}</code></p>}
-          {row.attempt?.operation.remote_request && <p>Remote review · {label(row.attempt.operation.remote_request.state)}</p>}
+          {row.attempt?.operation.remote_request && <div className="remediation-stack">
+            <p>Pull request · {label(row.attempt.operation.remote_request.merged ? 'merged' : row.attempt.operation.remote_request.state)}
+              {row.attempt.operation.remote_request.number ? ` (#${row.attempt.operation.remote_request.number})` : ''}</p>
+            {row.attempt.operation.remote_request.url && <a className="section-link" href={row.attempt.operation.remote_request.url}
+              target="_blank" rel="noreferrer">Open GitHub Pull Request <ArrowUpRight size={14} /></a>}
+            {row.attempt.operation.remote_request.number && <Button size="small" variant="outline" disabled={syncPr.isPending}
+              onClick={() => syncPr.mutate()}>{syncPr.isPending ? 'Syncing PR…' : 'Sync PR status'}</Button>}
+            {syncPr.error && <Failure error={syncPr.error} />}
+          </div>}
           {row.attempt?.validation_run_id && <><Link className="section-link" to={execution(row.attempt.validation_run_id)}>Validation execution <ArrowUpRight size={14} /></Link>
             <Link className="section-link" to={detailUrl(workspace.id, projectId, row.id) + '/comparison'}>Before and after <ArrowUpRight size={14} /></Link></>}
         </div>

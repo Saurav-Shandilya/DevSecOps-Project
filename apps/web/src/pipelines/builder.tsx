@@ -1,67 +1,144 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Check, CircleAlert, Download, GitBranch, Plus, Workflow } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import {
+  AlertTriangle, ArrowLeft, ArrowRight, Check, CircleAlert, Copy, Download, GitBranch,
+  Plus, Redo2, RefreshCw, Sparkles, Undo2, Workflow,
+} from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError, builder, manager, request, workspaceUrl } from '@/api'
+import { ApiError, builder, dateLabel, manager, request, workspaceUrl } from '@/api'
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { environmentNames, projectPath, type Build, type Draft, type Environment, type Items, type Service, type Variables } from '@/repositories/types'
-import { PipelineFlow } from './flow'
+import { PipelineFlow, StatusPill } from './flow'
 import { GitHubWorkflowReview, useGitHubWorkflows } from './github'
-import type { Graph, Policy, Provider, Run, Stage, Version } from './types'
+import type {
+  Graph, Policy, Provider, RecommendationResponse, Run, Stage,
+  StageCatalogItem, ValidationReport, Version,
+} from './types'
 import './styles.css'
 
 const YamlEditor = lazy(() => import('./editor').then(module => ({ default: module.YamlEditor })))
 const VersionDiff = lazy(() => import('./editor').then(module => ({ default: module.VersionDiff })))
 const human = { memory_mb: 'Memory (MiB)', storage_mb: 'Workspace (MiB)', cpus: 'CPU cores', processes: 'Process limit' }
 
-function StageSettings({ stage, graph, editable, update }: {
-  stage: Stage; graph: Graph; editable: boolean; update: (value: Graph) => void
+function StageSettings({ stage, graph, editable, errors, projectUrl, update, onDuplicate }: {
+  stage: Stage; graph: Graph; editable: boolean; errors: { field: string; message: string }[]; projectUrl: string
+  update: (value: Graph) => void; onDuplicate: (stage: Stage) => void
 }) {
   function patch(values: Partial<Stage>) {
     update({ stages: graph.stages.map(item => item.id === stage.id ? { ...item, ...values } : item) })
   }
+  const commandsEditable = editable && stage.optional && stage.adapter !== 'scan' && stage.adapter !== 'checkout'
   return <section className="panel pipeline-node-detail" aria-label="Stage configuration">
-    <div className="pipeline-details-title"><h3>{stage.name}</h3><p className="muted">{stage.service} · {stage.optional ? 'Optional' : 'Mandatory'}</p></div>
-    {stage.selection_reason && <p className="muted">{stage.selection_reason}</p>}
-    {stage.reason ? <p className="pipeline-pending">{stage.reason}</p> : <form onSubmit={event => event.preventDefault()}>
-      {stage.runtime_image && <small>Runtime image <code>{stage.runtime_image}</code></small>}
-      {stage.commands.length > 0 && <pre className="monospace-input">{stage.commands.join('\n')}</pre>}
-      <fieldset disabled={!editable || stage.adapter === 'unavailable'} className="pipeline-stack">
-        <label>Stage name<input value={stage.name} onChange={event => patch({ name: event.target.value })} maxLength={90} /></label>
-        <div className="form-grid">
-          <label>Timeout (seconds)<input type="number" min={5} max={3600} value={stage.timeout_seconds}
-            onChange={event => patch({ timeout_seconds: Number(event.target.value) })} /></label>
-          <label>Retries<input type="number" min={0} max={3} value={stage.retries}
-            onChange={event => patch({ retries: Number(event.target.value) })} /></label>
-        </div>
-        <label>Execution condition<select value={stage.condition} onChange={event => patch({ condition: event.target.value as Stage['condition'] })}>
-          <option value="on_success">Dependencies succeeded</option><option value="always">Dependencies completed</option>
-        </select></label>
-        <label>Dependencies<select multiple value={stage.dependencies} onChange={event => patch({
-          dependencies: Array.from(event.target.selectedOptions, option => option.value),
-        })}>{graph.stages.filter(item => item.id !== stage.id).map(item => <option key={item.id} value={item.id}>
-          {item.name} · {item.service}</option>)}</select></label>
-        {(stage.adapter === 'build' || stage.adapter === 'test') && <label>Variable names
-          <input placeholder="NAME, ANOTHER_NAME" defaultValue={stage.variables.join(', ')}
-            key={stage.id + stage.variables.join(':')} onBlur={event => patch({
-              variables: event.target.value.split(/[\s,]+/).filter(Boolean),
-            })} /><small>Build jobs use build scope. Tests use runtime scope.</small></label>}
-        <label className="checkbox-field"><input type="checkbox" checked={stage.approval}
-          onChange={event => patch({ approval: event.target.checked })} /> Require approval</label>
-        <div className="form-grid">{(Object.keys(human) as (keyof typeof human)[]).map(key =>
-          <label key={key}>{human[key]}<input type="number" min={1} step={key === 'cpus' ? .25 : 1}
-            value={stage.resources[key]} onChange={event => patch({
-              resources: { ...stage.resources, [key]: Number(event.target.value) },
-            })} /></label>)}</div>
-        {stage.optional && <Button type="button" variant="outline" onClick={() => update({
-          stages: graph.stages.filter(item => item.id !== stage.id).map(item => ({
-            ...item, dependencies: item.dependencies.filter(key => key !== stage.id),
-          })),
-        })}>Remove optional stage</Button>}
-      </fieldset>
-    </form>}
+    <div className="pipeline-details-title">
+      <div><h3>{stage.name}</h3><p className="muted">{stage.service} · {stage.optional ? 'Optional' : 'Mandatory'} · Phase {stage.phase}</p></div>
+      {editable && stage.adapter !== 'checkout' && stage.adapter !== 'unavailable' && (
+        <Button type="button" size="small" variant="outline" onClick={() => onDuplicate(stage)} title="Duplicate stage">
+          <Copy size={13} /> Duplicate
+        </Button>
+      )}
+    </div>
+    {errors.length > 0 && (
+      <div className="error-block" role="alert" style={{ marginBottom: 10 }}>
+        <CircleAlert size={15} />
+        <div>{errors.map((err, i) => <div key={i}>{err.message}</div>)}</div>
+      </div>
+    )}
+    {stage.selection_reason && <p className="muted" style={{ marginBottom: 8 }}>{stage.selection_reason}</p>}
+    {stage.reason && stage.adapter === 'unavailable' ? <p className="pipeline-pending">{stage.reason}</p> : (
+      <form onSubmit={event => event.preventDefault()}>
+        {stage.runtime_image && <small>Runtime image <code>{stage.runtime_image}</code></small>}
+        {stage.scanner && <small>Scanner <code>{stage.scanner}</code> (pinned version &amp; ruleset)</small>}
+        <fieldset disabled={!editable || stage.adapter === 'unavailable'} className="pipeline-stack">
+          <label>Stage name<input value={stage.name} onChange={event => patch({ name: event.target.value })} maxLength={90} /></label>
+          <label>Description<input placeholder="Stage purpose or notes" value={stage.description ?? ''}
+            onChange={event => patch({ description: event.target.value })} maxLength={240} /></label>
+          <div className="form-grid">
+            <label>Stage group<input placeholder="e.g. Core CI, Security" value={stage.stage_group ?? ''}
+              onChange={event => patch({ stage_group: event.target.value })} maxLength={60} /></label>
+            <label>Working directory<input value={stage.root} disabled={!commandsEditable}
+              onChange={event => patch({ root: event.target.value })} maxLength={250} /></label>
+          </div>
+          {stage.adapter !== 'checkout' && stage.adapter !== 'scan' && (
+            <label>Commands {commandsEditable ? '' : <small className="muted">(locked to approved project build settings)</small>}
+              {commandsEditable ? (
+                <textarea rows={3} className="monospace-input" value={stage.commands.join('\n')}
+                  onChange={event => patch({ commands: event.target.value.split('\n').map(s => s.trim()).filter(Boolean) })} />
+              ) : (
+                <pre className="monospace-input">{stage.commands.join('\n') || 'Managed by platform'}</pre>
+              )}
+              {!commandsEditable && editable && (
+                <small><Link className="section-link" to={projectUrl}>Edit commands in Project settings</Link></small>
+              )}
+            </label>
+          )}
+          <div className="form-grid">
+            <label>Runner override<select value={stage.runner?.kind ?? ''} onChange={event => {
+              const kind = event.target.value as '' | 'github-hosted' | 'self-hosted'
+              patch({ runner: kind ? { kind, group: kind === 'self-hosted' ? (stage.runner?.group ?? 'default') : null } : null })
+            }}>
+              <option value="">Workflow default</option>
+              <option value="github-hosted">GitHub-hosted Linux</option>
+              <option value="self-hosted">Self-hosted Linux</option>
+            </select></label>
+            {stage.runner?.kind === 'self-hosted' && (
+              <label>Runner group<input value={stage.runner.group ?? ''} maxLength={80}
+                onChange={event => patch({ runner: { kind: 'self-hosted', group: event.target.value } })} /></label>
+            )}
+          </div>
+          <div className="form-grid">
+            <label>Timeout (seconds)<input type="number" min={5} max={3600} value={stage.timeout_seconds}
+              onChange={event => patch({ timeout_seconds: Number(event.target.value) })} /></label>
+            <label>Retries<input type="number" min={0} max={3} value={stage.retries}
+              onChange={event => patch({ retries: Number(event.target.value) })} /></label>
+          </div>
+          <label>Execution condition<select value={stage.condition} onChange={event => patch({ condition: event.target.value as Stage['condition'] })}>
+            <option value="on_success">Dependencies succeeded</option><option value="always">Dependencies completed</option>
+          </select></label>
+          <label>Dependencies<select multiple value={stage.dependencies} onChange={event => patch({
+            dependencies: Array.from(event.target.selectedOptions, option => option.value),
+          })}>{graph.stages.filter(item => item.id !== stage.id).map(item => <option key={item.id} value={item.id}>
+            {item.name} · {item.service}</option>)}</select></label>
+          {(stage.adapter === 'build' || stage.adapter === 'test') && <>
+            <label>Environment variable references
+              <input placeholder="PORT, NODE_ENV" defaultValue={stage.variables.join(', ')}
+                key={stage.id + ':v:' + stage.variables.join(':')} onBlur={event => patch({
+                  variables: event.target.value.split(/[\s,]+/).filter(Boolean),
+                })} /><small>References only — stored plaintext secrets are never exposed.</small></label>
+            <label>Secret references (GitHub Secrets)
+              <input placeholder="API_TOKEN, REGISTRY_PASSWORD" defaultValue={(stage.secret_variables ?? []).join(', ')}
+                key={stage.id + ':s:' + (stage.secret_variables ?? []).join(':')} onBlur={event => patch({
+                  secret_variables: event.target.value.split(/[\s,]+/).filter(Boolean),
+                })} /></label>
+          </>}
+          {stage.adapter === 'build' && (
+            <label>Artifact output directory<input placeholder="dist" value={stage.output} disabled={!commandsEditable}
+              onChange={event => patch({ output: event.target.value })} maxLength={250} /></label>
+          )}
+          <div className="form-grid">
+            <label className="checkbox-field"><input type="checkbox" checked={stage.approval}
+              onChange={event => patch({ approval: event.target.checked })} /> Require approval</label>
+            {stage.optional && (
+              <label className="checkbox-field"><input type="checkbox" checked={Boolean(stage.continue_on_error)}
+                onChange={event => patch({ continue_on_error: event.target.checked })} /> Continue on error</label>
+            )}
+          </div>
+          <details><summary className="muted" style={{ cursor: 'pointer', fontSize: 12 }}>Resource bounds</summary>
+            <div className="form-grid" style={{ marginTop: 8 }}>{(Object.keys(human) as (keyof typeof human)[]).map(key =>
+              <label key={key}>{human[key]}<input type="number" min={1} step={key === 'cpus' ? .25 : 1}
+                value={stage.resources[key]} onChange={event => patch({
+                  resources: { ...stage.resources, [key]: Number(event.target.value) },
+                })} /></label>)}</div>
+          </details>
+          {stage.optional && <Button type="button" variant="outline" onClick={() => update({
+            stages: graph.stages.filter(item => item.id !== stage.id).map(item => ({
+              ...item, dependencies: item.dependencies.filter(key => key !== stage.id),
+            })),
+          })}>Remove optional stage</Button>}
+        </fieldset>
+      </form>
+    )}
   </section>
 }
 
@@ -83,52 +160,132 @@ function ServiceEditor({ service, approved, change }: { service: Service; approv
   </div>
 }
 
-function GraphWorkspace({ draft, initialServices, start, preview, refresh }: {
+function GraphWorkspace({ draft, initialServices, start, preview, refresh, showExecutions = false }: {
   draft: Draft; initialServices: Build[]; start: Graph; preview: { services: Service[]; primary_root: string }
-  refresh: (value: Build[]) => void
+  refresh: (value: Build[]) => void; showExecutions?: boolean
 }) {
   const { workspace, user } = useWorkspace()
   const client = useQueryClient()
   const base = projectPath(workspace.id, draft.project_id)
+  const onboardingConfigureUrl = workspaceUrl(workspace.id, `/projects/${draft.project_id}/onboarding?step=2`)
   const editable = builder(workspace.role) && !draft.archived_at
-  const [graph, setGraph] = useState(start)
+
+  const [history, setHistory] = useState<Graph[]>([start])
+  const [cursor, setCursor] = useState(0)
+  const graph = history[cursor] ?? start
+
   const [services, setServices] = useState(initialServices)
   const [selected, setSelected] = useState(graph.stages[0]?.id)
+  const [centerTab, setCenterTab] = useState<'visual' | 'yaml' | 'versions' | 'executions'>('visual')
+  const [catalogSearch, setCatalogSearch] = useState('')
   const [provider, setProvider] = useState<Provider>('github')
-  const [yaml, setYaml] = useState<{ path: string; text: string }>()
+  const [yaml, setYaml] = useState<{ path: string; text: string; unsupported?: string[] }>()
   const [copy, updateCopy] = useState('')
   const [message, setMessage] = useState('')
   const [compare, setCompare] = useState<Version>()
-  const [optionalSequence, setOptionalSequence] = useState(1)
-  const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
+  const [seq, setSeq] = useState(1)
+  const [validation, setValidation] = useState<ValidationReport>()
+  const [aiRec, setAiRec] = useState<RecommendationResponse>()
+
+  function commitGraph(next: Graph) {
+    const trimmed = history.slice(0, cursor + 1)
+    setHistory([...trimmed, next])
+    setCursor(trimmed.length)
+    setMessage('')
+    setValidation(undefined)
+  }
+
+  const catalog = useQuery({
+    queryKey: ['pipeline-catalog', base],
+    queryFn: () => request<{ items: StageCatalogItem[] }>(base + '/pipeline/catalog'),
+  })
+  const versions = useQuery({
+    queryKey: ['pipeline-versions', base],
+    queryFn: () => request<Items<Version>>(base + '/pipeline/versions'),
+  })
+  const projectRuns = useQuery({
+    queryKey: ['project-executions', base], enabled: showExecutions || centerTab === 'executions',
+    queryFn: () => request<Items<Run>>(base + '/executions'),
+  })
+
+  const validateMut = useMutation({
+    mutationFn: (g: Graph) => request<ValidationReport>(base + '/pipeline/validate', {
+      method: 'POST', csrf: user.csrf_token, body: { graph: g, services },
+    }),
+    onSuccess: data => setValidation(data),
+  })
+  const recommendMut = useMutation({
+    mutationFn: (useAi: boolean) => request<RecommendationResponse>(base + '/pipeline/recommend', {
+      method: 'POST', csrf: user.csrf_token, body: { services, use_ai: useAi },
+    }),
+    onSuccess: data => setAiRec(data),
+  })
   const save = useMutation({
     mutationFn: () => request<Version>(base + '/pipeline/versions', { method: 'POST', csrf: user.csrf_token,
       body: { revision: draft.revision, graph, services } }),
     onSuccess: value => {
       setMessage(`Pipeline version ${value.number} saved.`)
       void client.invalidateQueries({ queryKey: ['pipeline-versions', base] })
+      void validateMut.mutateAsync(graph)
     },
   })
   const render = useMutation({
-    mutationFn: (validation: boolean) => request<{ path: string; text: string }>(base + '/pipeline/export', {
-      method: 'POST', csrf: user.csrf_token, body: { graph, provider, services, ...(validation ? { text: yaml?.text } : {}) },
+    mutationFn: (validationMode: boolean) => request<{ path: string; text: string; unsupported_yaml?: string[] }>(base + '/pipeline/export', {
+      method: 'POST', csrf: user.csrf_token, body: { graph, provider, services, ...(validationMode ? { text: yaml?.text } : {}) },
     }),
     onSuccess: (response, validated) => {
-      if (!validated) setYaml(response)
-      updateCopy(validated ? 'YAML validated against the pipeline.' : '')
+      if (!validated) setYaml({ path: response.path, text: response.text, unsupported: response.unsupported_yaml })
+      updateCopy(validated ? 'YAML validated cleanly against canonical pipeline and actionlint.' : '')
     },
   })
-  const active = graph.stages.find(stage => stage.id === selected) ?? graph.stages[0]
-  const other = preview.services.filter(item => item.root !== preview.primary_root)
-  function add() {
-    const id = `package-${crypto.randomUUID().slice(0, 6)}-${optionalSequence}`
-    const release = graph.stages.find(stage => stage.id === 'release')
-    if (!release) return
-    setOptionalSequence(optionalSequence + 1)
-    setGraph({ stages: [...graph.stages, { ...release, id, name: 'Additional artifact gate', optional: true,
-      dependencies: ['release'], condition: 'on_success', position: null }] })
+
+  function addCatalogStage(item: StageCatalogItem, position?: { x: number; y: number }) {
+    if (!editable) return
+    const nextNum = seq
+    setSeq(s => s + 1)
+    const id = `${item.id}-${nextNum}`.replace(/[^a-z0-9_-]/g, '-').slice(0, 62)
+    const nextStage: Stage = {
+      ...item.template,
+      id,
+      optional: true,
+      position: position ?? null,
+    }
+    commitGraph({ stages: [...graph.stages, nextStage] })
     setSelected(id)
   }
+
+  function duplicateStage(stage: Stage) {
+    if (!editable) return
+    const nextNum = seq
+    setSeq(s => s + 1)
+    const id = `${stage.id}-copy-${nextNum}`.slice(0, 62)
+    const pos = stage.position ? { x: stage.position.x + 36, y: stage.position.y + 42 } : null
+    const copyStage: Stage = { ...stage, id, name: `${stage.name} (Copy)`, optional: true, position: pos }
+    commitGraph({ stages: [...graph.stages, copyStage] })
+    setSelected(id)
+  }
+
+  const active = graph.stages.find(stage => stage.id === selected) ?? graph.stages[0]
+  const other = preview.services.filter(item => item.root !== preview.primary_root)
+  const latestVersion = versions.data?.items[0]
+  const isDirty = latestVersion ? JSON.stringify(latestVersion.graph) !== JSON.stringify(graph) : true
+
+  const groupedCatalog = useMemo(() => {
+    const map = new Map<string, StageCatalogItem[]>()
+    const q = catalogSearch.trim().toLowerCase()
+    for (const item of catalog.data?.items ?? []) {
+      if (q && !item.name.toLowerCase().includes(q) && !item.category.toLowerCase().includes(q)) continue
+      map.set(item.category, [...(map.get(item.category) ?? []), item])
+    }
+    return Array.from(map.entries())
+  }, [catalog.data, catalogSearch])
+
+  useEffect(() => {
+    if (centerTab === 'yaml' && !yaml && !render.isPending) {
+      render.mutate(false)
+    }
+  }, [centerTab, yaml, render])
+
   return <div className="pipeline-stack">
     {other.length > 0 && <details className="panel pipeline-fixtures"><summary>Additional detected services</summary>
       {other.map(service => <ServiceEditor key={service.root} service={service}
@@ -136,71 +293,222 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh }: {
         change={value => setServices([...services.filter(item => item.root !== service.root), ...(value ? [value] : [])])} />)}
       <Button variant="outline" onClick={() => refresh(services)}>Apply service configuration</Button>
     </details>}
-    <div className="pipeline-grid pipeline-builder-layout">
-      <section className="panel">
-        <header className="panel-header"><div><h2>Pipeline configuration</h2>
-          <p>Build and test can run in parallel after initialization.</p></div>{editable && <Button variant="outline" size="small" onClick={add}><Plus size={14} /> Add stage</Button>}</header>
-        <PipelineFlow graph={graph} editable={editable} select={setSelected} opened={active.id}
-          change={value => { setGraph(value); setMessage('') }} />
-        <div className="pipeline-toolbar">
-          <div className="pipeline-filters">{graph.stages.map(stage => <button type="button" className="tag" key={stage.id}
-            aria-pressed={active.id === stage.id} onClick={() => setSelected(stage.id)}>{stage.name}{stage.service !== 'Workspace' ? ` · ${stage.service}` : ''}</button>)}</div>
-          {editable && <Button size="small" onClick={() => save.mutate()} disabled={save.isPending}>
-            <Check size={15} />{save.isPending ? 'Validating…' : 'Validate and save'}</Button>}
-        </div>
-        {message && <p className="pipeline-tab-content" role="status">{message}</p>}
-        {save.error && <Failure error={save.error} />}
-      </section>
-      <StageSettings key={active.id} graph={graph} stage={active} editable={editable}
-        update={value => { setGraph(value); setMessage('') }} />
-    </div>
-    {draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected' &&
-      <GitHubWorkflowReview base={base} versionId={versions.data?.items[0]?.id} />}
+
     <section className="panel">
-      <header className="panel-header"><div><h2>Workflow YAML</h2><p>Export the executable jobs for an isolated provider runner.</p></div></header>
-      <div className="pipeline-toolbar"><div className="pipeline-filters">
-        <select aria-label="Workflow provider" value={provider} onChange={event => {
-          setProvider(event.target.value as Provider); setYaml(undefined); render.reset()
-        }}><option value="github">GitHub Actions</option><option value="gitlab">GitLab CI</option></select>
-        <Button size="small" variant="outline" onClick={() => render.mutate(false)} disabled={render.isPending}>Generate YAML</Button>
-      </div>{yaml && <code>{yaml.path}</code>}</div>
-      {render.error && <Failure error={render.error} />}
-      {yaml && <>
-        <Suspense fallback={<Skeleton />}><YamlEditor value={yaml.text}
-          onChange={text => { setYaml({ ...yaml, text }); updateCopy('') }} dark={user.theme === 'dark'} /></Suspense>
-        <div className="pipeline-toolbar"><div className="pipeline-filters">
-          <Button size="small" variant="outline" onClick={() => render.mutate(true)} disabled={render.isPending}>Validate YAML</Button>
-          <Button size="small" variant="outline" onClick={() => { void navigator.clipboard.writeText(yaml.text)
-            .then(() => updateCopy('Copied to clipboard.'), () => updateCopy('Clipboard access unavailable.')) }}>Copy</Button>
-          <Button size="small" variant="outline" onClick={() => {
-            const url = URL.createObjectURL(new Blob([yaml.text], { type: 'text/yaml' }))
-            const link = Object.assign(document.createElement('a'), { href: url, download: yaml.path.split('/').at(-1) ?? 'pipeline.yml' })
-            link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
-          }}><Download size={15} /> Download</Button>
-        </div><small role="status">{copy}</small></div>
-      </>}
-    </section>
-    <section className="panel"><header className="panel-header"><div><h2>Pipeline versions</h2><p>Compare saved graphs and restore a version as a new draft.</p></div></header>
-      <div className="pipeline-tab-content pipeline-stack">
-        {versions.isPending && <Skeleton />}
-        {versions.error && <Failure error={versions.error} />}
-        {versions.data?.items.length === 0 && <p className="muted">Save a valid graph to create the first version.</p>}
-        {versions.data?.items.map(item => <div key={item.id} className="pipeline-toolbar">
-          <div><strong>Version {item.number}</strong> <code>{item.digest.slice(0, 12)}</code></div><div className="pipeline-filters">
-            <Button size="small" variant="outline" onClick={() => setCompare(compare?.id === item.id ? undefined : item)}>
-              {compare?.id === item.id ? 'Close comparison' : 'Compare'}</Button>
-            {editable && <Button size="small" variant="outline" onClick={() => {
-              setGraph(item.graph); setServices(item.service_configurations.slice(1))
-              setMessage(`Version ${item.number} loaded. Validate and save to apply it.`)
-            }}>Restore to editor</Button>}</div></div>)}
-        {compare && <Suspense fallback={<Skeleton />}><VersionDiff original={JSON.stringify(compare.graph, null, 2)}
-          modified={JSON.stringify(graph, null, 2)} dark={user.theme === 'dark'} /></Suspense>}
+      <div className="pipeline-toolbar">
+        <div className="pipeline-tabs" role="tablist" aria-label="Pipeline workspace views" style={{ borderBottom: 0, padding: 0 }}>
+          <button type="button" role="tab" aria-selected={centerTab === 'visual'} onClick={() => setCenterTab('visual')}>Visual Builder</button>
+          <button type="button" role="tab" aria-selected={centerTab === 'yaml'} onClick={() => setCenterTab('yaml')}>YAML Editor</button>
+          <button type="button" role="tab" aria-selected={centerTab === 'versions'} onClick={() => setCenterTab('versions')}>
+            Versions {versions.data?.items.length ? `(${versions.data.items.length})` : ''}</button>
+          {(showExecutions || (projectRuns.data?.items.length ?? 0) > 0) && (
+            <button type="button" role="tab" aria-selected={centerTab === 'executions'} onClick={() => setCenterTab('executions')}>Executions</button>
+          )}
+        </div>
+        <div className="pipeline-filters">
+          {latestVersion && <span className={isDirty ? 'tag' : 'tag state-good'}>
+            {isDirty ? `Draft · based on v${latestVersion.number}` : `Published v${latestVersion.number}`}
+          </span>}
+          {editable && <>
+            <Button size="small" variant="outline" disabled={cursor <= 0} onClick={() => setCursor(c => Math.max(0, c - 1))} title="Undo">
+              <Undo2 size={14} /></Button>
+            <Button size="small" variant="outline" disabled={cursor >= history.length - 1} onClick={() => setCursor(c => Math.min(history.length - 1, c + 1))} title="Redo">
+              <Redo2 size={14} /></Button>
+            <Button size="small" variant="outline" onClick={() => refresh(services)} title="Regenerate pipeline from project detection">
+              <RefreshCw size={14} /> Regenerate</Button>
+            <Button size="small" variant="outline" disabled={recommendMut.isPending} onClick={() => recommendMut.mutate(true)} title="Analyze recommended stages">
+              <Sparkles size={14} /> {recommendMut.isPending ? 'Analyzing…' : 'Recommend'}</Button>
+            <Button size="small" variant="outline" disabled={validateMut.isPending} onClick={() => validateMut.mutate(graph)}>
+              {validateMut.isPending ? 'Checking…' : 'Validate graph'}</Button>
+            <Button size="small" onClick={() => save.mutate()} disabled={save.isPending}>
+              <Check size={15} />{save.isPending ? 'Validating…' : 'Validate and save'}</Button>
+          </>}
+        </div>
       </div>
+
+      {validation && (
+        <div className="pipeline-tab-content" style={{ paddingBottom: 0 }}>
+          {validation.valid ? (
+            <div className="tag state-good">{validation.summary}</div>
+          ) : (
+            <div className="error-block" role="alert">
+              <AlertTriangle size={16} />
+              <div><strong>{validation.summary}</strong>
+                <ul style={{ margin: '4px 0 0 16px' }}>{validation.blocking_errors.map((e, i) => <li key={i}>{e.message}</li>)}</ul>
+              </div>
+            </div>
+          )}
+          {validation.warnings.length > 0 && (
+            <p className="pipeline-pending" style={{ marginTop: 8 }}>
+              {validation.warnings.map(w => w.message).join(' · ')}
+            </p>
+          )}
+        </div>
+      )}
+
+      {aiRec && (
+        <div className="pipeline-tab-content" style={{ paddingBottom: 0 }}>
+          <div className="pipeline-pending" style={{ borderLeftColor: 'var(--primary)', background: '#2563eb0c' }}>
+            <strong>{aiRec.ai_used ? 'AI-assisted recommendation' : 'Deterministic technology recommendations'}</strong>
+            <p className="muted">{aiRec.ai_summary ?? `${aiRec.recommendations.length} stages matched your repository manifest and policy.`}</p>
+          </div>
+        </div>
+      )}
+
+      {centerTab === 'visual' && (
+        <div className="pipeline-three-panel">
+          <aside className="pipeline-library panel-form" aria-label="Stage library">
+            <div className="pipeline-details-title" style={{ marginBottom: 4 }}>
+              <h3>Stage Library</h3>
+              <small className="muted">Drag or add</small>
+            </div>
+            <input aria-label="Search stage library" placeholder="Search stages & scanners…" value={catalogSearch}
+              onChange={e => setCatalogSearch(e.target.value)} />
+            {catalog.isPending && <Skeleton />}
+            <div className="pipeline-library-list">
+              {groupedCatalog.map(([category, items]) => (
+                <details key={category} open>
+                  <summary>{category} ({items.length})</summary>
+                  <ul>
+                    {items.map(item => (
+                      <li key={item.id} className="library-item" draggable={editable && item.available}
+                        data-disabled={!item.available || undefined}
+                        onDragStart={e => e.dataTransfer.setData('application/x-devsecops-stage', item.id)}>
+                        <div className="min-w-0 flex-1">
+                          <strong>{item.name}</strong>
+                          <small className="muted">{item.available ? item.description : item.reason}</small>
+                        </div>
+                        {editable && (
+                          <Button type="button" size="small" variant="outline" disabled={!item.available}
+                            onClick={() => addCatalogStage(item)} title={item.available ? `Add ${item.name}` : item.reason}>
+                            <Plus size={13} />
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
+          </aside>
+
+          <div className="pipeline-center-canvas">
+            <PipelineFlow graph={graph} editable={editable} select={setSelected} opened={active?.id}
+              validationErrors={validation?.blocking_errors}
+              onDropComponent={(id, pos) => {
+                const found = catalog.data?.items.find(c => c.id === id)
+                if (found && found.available) addCatalogStage(found, pos)
+              }}
+              change={value => commitGraph(value)} />
+            <div className="pipeline-toolbar">
+              <div className="pipeline-filters">{graph.stages.map(stage => <button type="button" className="tag" key={stage.id}
+                aria-pressed={active?.id === stage.id} onClick={() => setSelected(stage.id)}>{stage.name}{stage.service !== 'Workspace' ? ` · ${stage.service}` : ''}</button>)}</div>
+            </div>
+            {message && <p className="pipeline-tab-content" role="status">{message}</p>}
+            {save.error && <Failure error={save.error} />}
+          </div>
+
+          {active && (
+            <StageSettings key={active.id} graph={graph} stage={active} editable={editable}
+              projectUrl={onboardingConfigureUrl}
+              errors={(validation?.blocking_errors ?? []).filter(e => e.stage_id === active.id)}
+              onDuplicate={duplicateStage}
+              update={value => commitGraph(value)} />
+          )}
+        </div>
+      )}
+
+      {centerTab === 'yaml' && (
+        <div className="pipeline-tab-content pipeline-stack">
+          <div className="pipeline-toolbar" style={{ padding: '0 0 12px', borderBottom: '1px solid var(--border)' }}>
+            <div className="pipeline-filters">
+              <select aria-label="Workflow provider" value={provider} onChange={event => {
+                setProvider(event.target.value as Provider); setYaml(undefined); render.reset()
+              }}><option value="github">GitHub Actions</option><option value="gitlab">GitLab CI</option></select>
+              <Button size="small" variant="outline" onClick={() => render.mutate(false)} disabled={render.isPending}>
+                {render.isPending ? 'Generating…' : 'Sync YAML from graph'}</Button>
+            </div>
+            {yaml && <code>{yaml.path}</code>}
+          </div>
+          {render.error && <Failure error={render.error} />}
+          {yaml && <>
+            <Suspense fallback={<Skeleton />}><YamlEditor value={yaml.text}
+              onChange={text => { setYaml({ ...yaml, text }); updateCopy('') }} dark={user.theme === 'dark'} /></Suspense>
+            <div className="pipeline-toolbar" style={{ borderBottom: 0, padding: 0 }}>
+              <div className="pipeline-filters">
+                <Button size="small" variant="outline" onClick={() => render.mutate(true)} disabled={render.isPending}>Validate YAML (actionlint)</Button>
+                <Button size="small" variant="outline" onClick={() => {
+                  void navigator.clipboard.writeText(yaml.text)
+                    .then(() => updateCopy('Copied to clipboard.'), () => updateCopy('Clipboard access unavailable.'))
+                }}>Copy</Button>
+                <Button size="small" variant="outline" onClick={() => {
+                  const url = URL.createObjectURL(new Blob([yaml.text], { type: 'text/yaml' }))
+                  const link = Object.assign(document.createElement('a'), { href: url, download: yaml.path.split('/').at(-1) ?? 'pipeline.yml' })
+                  link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000)
+                }}><Download size={15} /> Download</Button>
+              </div>
+              <small role="status">{copy}</small>
+            </div>
+          </>}
+        </div>
+      )}
+
+      {centerTab === 'versions' && (
+        <div className="pipeline-tab-content pipeline-stack">
+          <header className="panel-header" style={{ padding: 0, border: 0 }}>
+            <div><h3>Pipeline versions</h3><p className="muted">Versions are immutable. Restoring loads a draft; editing never alters historical runs.</p></div>
+          </header>
+          {versions.isPending && <Skeleton />}
+          {versions.error && <Failure error={versions.error} />}
+          {versions.data?.items.length === 0 && <p className="muted">Save a valid graph to create the first version.</p>}
+          {versions.data?.items.map(item => <div key={item.id} className="pipeline-toolbar">
+            <div><strong>Version {item.number}</strong> <code>{item.digest.slice(0, 12)}</code>{' '}
+              <small className="muted">{dateLabel(item.created_at)}</small></div>
+            <div className="pipeline-filters">
+              <Button size="small" variant="outline" onClick={() => setCompare(compare?.id === item.id ? undefined : item)}>
+                {compare?.id === item.id ? 'Close comparison' : 'Compare'}</Button>
+              {editable && <Button size="small" variant="outline" onClick={() => {
+                commitGraph(item.graph)
+                setServices(item.service_configurations.slice(1))
+                setCenterTab('visual')
+                setMessage(`Version ${item.number} restored to draft. Validate and save to publish a new version.`)
+              }}>Restore to editor</Button>}
+            </div>
+          </div>)}
+          {compare && <Suspense fallback={<Skeleton />}><VersionDiff original={JSON.stringify(compare.graph, null, 2)}
+            modified={JSON.stringify(graph, null, 2)} dark={user.theme === 'dark'} /></Suspense>}
+        </div>
+      )}
+
+      {centerTab === 'executions' && (
+        <div className="pipeline-tab-content pipeline-stack">
+          {projectRuns.isPending && <Skeleton />}
+          {projectRuns.error && <Failure error={projectRuns.error} />}
+          {!projectRuns.isPending && !projectRuns.data?.items.length && (
+            <Empty icon={Workflow} title="No executions yet" detail="Launch this pipeline from Review & Launch to track live GitHub Actions or local runs." />
+          )}
+          {projectRuns.data?.items.map(r => (
+            <div className="pipeline-list-row" key={r.id}>
+              <div>
+                <Link className="section-link" to={workspaceUrl(workspace.id, `/projects/${draft.project_id}/executions/${r.id}`)}>
+                  Run {r.id.slice(0, 8)}</Link>
+                <small>{r.trigger} · {r.source.environment} · {dateLabel(r.created_at)}</small>
+              </div>
+              <div><code>{r.source.commit_sha.slice(0, 12)}</code></div>
+              <div><StatusPill status={r.status} /></div>
+              <small>Version {versions.data?.items.find(v => v.id === r.pipeline_version_id)?.number ?? r.pipeline_version_id.slice(0, 6)}</small>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
+
+    {draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected' &&
+      <GitHubWorkflowReview base={base} versionId={latestVersion?.id} />}
   </div>
 }
 
-export function PipelineBuilder({ draft }: { draft: Draft }) {
+export function PipelineBuilder({ draft, showExecutions = false }: { draft: Draft; showExecutions?: boolean }) {
   const { workspace, user } = useWorkspace()
   const base = projectPath(workspace.id, draft.project_id)
   const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
@@ -238,7 +546,7 @@ export function PipelineBuilder({ draft }: { draft: Draft }) {
       </section>
     </div>
     return <Failure error={preview.error} action={editable &&
-      <Button asChild variant="outline" size="small"><Link to={workspaceUrl(workspace.id, `/projects/${draft.project_id}/onboarding?step=3`)}>
+      <Button asChild variant="outline" size="small"><Link to={workspaceUrl(workspace.id, `/projects/${draft.project_id}/onboarding?step=2`)}>
         Edit build settings</Link></Button>} />
   }
   if (preview.error) return <Failure error={preview.error} retry={() => void preview.refetch()} />
@@ -247,7 +555,7 @@ export function PipelineBuilder({ draft }: { draft: Draft }) {
     item.runtime_image === stage.runtime_image && item.commands.join('\0') === stage.commands.join('\0')))
   return <GraphWorkspace key={JSON.stringify(override)} draft={draft} initialServices={extra}
     start={override ? preview.data.graph : matches ? first.graph : preview.data.graph} preview={preview.data}
-    refresh={value => setOverride([...value])} />
+    refresh={value => setOverride([...value])} showExecutions={showExecutions} />
 }
 
 const policyChecks = [
@@ -301,7 +609,7 @@ export function PipelinePolicy({ draft }: { draft: Draft }) {
   </section>
 }
 
-export function PipelineReview({ draft }: { draft: Draft }) {
+export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEditPipeline?: () => void }) {
   const { workspace, user } = useWorkspace()
   const navigate = useNavigate()
   const client = useQueryClient()
@@ -316,14 +624,28 @@ export function PipelineReview({ draft }: { draft: Draft }) {
   const [requestId] = useState(() => crypto.randomUUID())
   const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
   const chosen = versions.data?.items.find(item => item.id === versionId) ?? versions.data?.items[0]
-  const synchronized = workflows.data?.items.filter(item => item.pipeline_version_id === chosen?.id && item.sync.status !== 'review') ?? []
+  const allWorkflowsForVersion = workflows.data?.items.filter(item => item.pipeline_version_id === chosen?.id) ?? []
+  const synchronized = allWorkflowsForVersion.filter(item => item.sync.status !== 'review')
   const workflow = synchronized.find(item => item.id === workflowId) ?? synchronized[0]
+  const latestRevision = allWorkflowsForVersion[0]
   const managed = executionProvider === 'github-actions'
   const rules = useQuery({ queryKey: ['pipeline-policy', base], queryFn: () => request<{ number: number; policy: Policy }>(base + '/pipeline/policy') })
   const variables = useQuery({ queryKey: ['pipeline-review-variables', base, environment],
     queryFn: () => request<Variables>(base + '/environments/' + environment + '/variables') })
   const delivery = useQuery({ queryKey: ['delivery-targets', base], queryFn: () =>
     request<{ items: { id: string; name: string; environment: string; require_approval: boolean }[] }>(base + '/deployment-targets') })
+  const validate = useQuery({
+    queryKey: ['pipeline-review-validate', base, chosen?.id, environment],
+    enabled: Boolean(chosen),
+    queryFn: () => request<ValidationReport>(base + '/pipeline/validate', {
+      method: 'POST', csrf: user.csrf_token,
+      body: { graph: chosen?.graph, services: chosen?.service_configurations.slice(1) ?? [], environment },
+    }),
+  })
+  const checkSync = useMutation({
+    mutationFn: (revId: string) => request(base + `/pipeline/github/workflows/${revId}/check`, { method: 'POST', csrf: user.csrf_token }),
+    onSuccess: () => void workflows.refetch(),
+  })
   const start = useMutation({
     mutationFn: () => request<Run>(base + '/executions', {
       method: 'POST', csrf: user.csrf_token, body: { pipeline_version_id: chosen?.id, request_id: requestId,
@@ -342,10 +664,14 @@ export function PipelineReview({ draft }: { draft: Draft }) {
   const required = state.missing_required
   const envNames = state.items.filter(item => item.configured && !item.deleted && !item.revoked)
   const allowSkip = !state.items.some(item => !item.deleted && (item.configured || item.required))
+  const hasProdTarget = delivery.data?.items.some(t => t.environment === 'production')
   return <section className="panel">
-    <header className="panel-header"><div><h2>Review and start</h2><p>Review the configuration for the pinned commit before starting execution.</p></div></header>
+    <header className="panel-header"><div><h2>4. Review &amp; Launch</h2>
+      <p>Verify detected technologies, validation checks, workflow synchronization, and policies before starting execution.</p></div>
+      {onEditPipeline && <Button size="small" variant="outline" onClick={onEditPipeline}><ArrowLeft size={14} /> Edit Pipeline</Button>}
+    </header>
     <div className="panel-form pipeline-stack">
-      {!chosen && <p className="pipeline-pending">Save a validated pipeline version before starting execution.</p>}
+      {!chosen && <p className="pipeline-pending">Save a validated pipeline version in Step 3 before launching.</p>}
       <div className="form-grid">
         <label>Execution environment<select value={environment} onChange={event => {
           setEnvironment(event.target.value as Environment); setSkip(false); start.reset()
@@ -353,40 +679,69 @@ export function PipelineReview({ draft }: { draft: Draft }) {
           .map(([name, label]) => <option key={name} value={name}>{label}</option>)}</select></label>
         <label>Pipeline version<select value={chosen?.id ?? ''} onChange={event => setVersion(event.target.value)}>
           {!chosen && <option value="">No saved pipeline</option>}
-          {versions.data?.items.map(item => <option key={item.id} value={item.id}>Version {item.number}</option>)}</select></label>
+          {versions.data?.items.map(item => <option key={item.id} value={item.id}>Version {item.number} ({item.digest.slice(0, 8)})</option>)}</select></label>
       </div>
       {githubConnected && <div className="form-grid"><label>Execution provider<select value={executionProvider}
         onChange={event => setExecutionProvider(event.target.value as typeof executionProvider)}>
         <option value="github-actions">GitHub Actions</option><option value="local">Local isolated runner</option>
       </select></label>{managed && <label>Reviewed workflow<select value={workflow?.id ?? ''} onChange={event => setWorkflow(event.target.value)}>
         {!workflow && <option value="">No synchronized workflow</option>}
-        {synchronized.map(item => <option value={item.id} key={item.id}>{item.digest.slice(0, 12)} · {item.branch}</option>)}
+        {synchronized.map(item => <option value={item.id} key={item.id}>{item.digest.slice(0, 12)} · {item.branch} · {item.sync.status}</option>)}
       </select></label>}</div>}
-      {managed && !workflow && <p className="pipeline-pending">Generate, approve, and synchronize a workflow from the pipeline builder.</p>}
+
+      {managed && latestRevision && latestRevision.sync.status === 'merge_required' && (
+        <div className="pipeline-pending pipeline-toolbar" style={{ padding: '10px 14px', borderBottom: 0 }}>
+          <span>Pull request awaiting merge on <code>{latestRevision.branch}</code>.</span>
+          <div className="pipeline-filters">
+            {latestRevision.sync.url && <a className="section-link" href={latestRevision.sync.url} target="_blank" rel="noreferrer">Open PR</a>}
+            <Button size="small" variant="outline" disabled={checkSync.isPending} onClick={() => checkSync.mutate(latestRevision.id)}>
+              {checkSync.isPending ? 'Checking…' : 'Refresh PR status'}</Button>
+          </div>
+        </div>
+      )}
+      {managed && !workflow && <p className="pipeline-pending">Generate, approve, and synchronize a workflow from Generate Pipeline (Step 3).</p>}
+
       <div className="pipeline-review-grid">
-        <div><small>Repository and branch</small><strong>{draft.repository?.full_name}</strong><br />{draft.repository?.branch}</div>
-        <div><small>Pinned commit</small><code>{draft.repository?.commit_sha}</code></div>
-        <div><small>Build configuration</small><strong>{draft.build?.framework || 'Custom'}</strong><br />
+        <div><small>Repository and branch</small><strong>{draft.repository?.full_name}</strong><br />{draft.repository?.branch} · <code>{draft.repository?.commit_sha.slice(0, 12)}</code></div>
+        <div><small>Detected technologies</small><strong>{draft.detection?.languages.join(', ') || draft.build?.framework || 'Custom'}</strong><br />
           <code>{draft.build?.build || 'No build command'}</code></div>
-        <div><small>Variable readiness</small><strong>{envNames.length} configured</strong><br />{envNames.map(item => item.name).join(', ')}</div>
-        <div><small>Deployment targets</small>{delivery.error ? 'Targets unavailable' :
+        <div><small>Environment &amp; variables</small><strong>{envNames.length} configured in {environmentNames[environment]}</strong><br />{envNames.map(item => item.name).join(', ') || 'None required'}</div>
+        <div><small>Deployment readiness</small>{delivery.error ? 'Targets unavailable' :
           delivery.data?.items.filter(target => target.environment === environment).map(target =>
-            <p key={target.id}>{target.name}{target.require_approval ? ' · Independent approval required' : ''}</p>)
-          ?? 'Loading targets'}</div>
-        <div><small>Approval policy</small>{rules.data?.policy.require_approval || chosen?.graph.stages.some(item => item.approval)
-          ? 'Administrator approval required' : 'Standard execution'}</div>
-        <div><small>Worker profile</small>{managed ? workflow?.runner.kind ?? 'GitHub Actions' : draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
+            <p key={target.id}>{target.name}{target.require_approval ? ' · Approval required' : ''}</p>)
+          ?? 'Checking targets'}{delivery.data && !delivery.data.items.some(t => t.environment === environment) && 'No target enrolled'}</div>
+        <div><small>Security policy</small>{rules.data?.policy.require_approval || chosen?.graph.stages.some(item => item.approval)
+          ? 'Administrator approval required' : 'Standard policy'} · {rules.data?.policy.severity_threshold ? `Block >= ${rules.data.policy.severity_threshold}` : 'Record findings'}</div>
+        <div><small>Runner configuration</small>{managed ? (workflow ? `${workflow.runner.kind}${workflow.runner.group ? ` (${workflow.runner.group})` : ''}` : 'GitHub Actions') : draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
       </div>
+
+      {validate.data && (
+        <div className={validate.data.valid ? 'tag state-good' : 'error-block'}>
+          {validate.data.valid ? <Check size={14} /> : <CircleAlert size={14} />} {validate.data.summary}
+          {!validate.data.valid && validate.data.blocking_errors.map((e, i) => <span key={i}> · {e.message}</span>)}
+        </div>
+      )}
+
+      {chosen && <details><summary className="muted" style={{ cursor: 'pointer' }}>Preview generated pipeline graph ({chosen.graph.stages.length} stages)</summary>
+        <div style={{ marginTop: 10 }}><PipelineFlow graph={chosen.graph} select={() => {}} /></div>
+      </details>}
+
       {required.length > 0 && <p className="pipeline-pending"><CircleAlert size={15} /> Configure required variables: {required.join(', ')}</p>}
       {allowSkip && <label className="flex items-center gap-2"><input type="checkbox" checked={skip}
         onChange={event => setSkip(event.target.checked)} /> This environment does not require variables</label>}
-      {chosen && <ul className="pipeline-review-grid">{chosen.graph.stages.map(stage => <li key={stage.id}>
-        <strong>{stage.name} · {stage.service}</strong><br /><small>{stage.adapter === 'unavailable' ? stage.reason : stage.selection_reason ?? stage.tools.join(', ')}</small></li>)}</ul>}
-      {managed && environment === 'production' && <p className="pipeline-pending">GitHub production runs require an enrolled deployment authorization boundary.</p>}
+      {managed && environment === 'production' && !hasProdTarget && (
+        <p className="pipeline-pending">Deployment blocked: GitHub production runs require an enrolled production deployment target and authorization boundary.</p>
+      )}
+      {managed && environment === 'production' && hasProdTarget && (
+        <p className="pipeline-pending">Approval required: GitHub production deployment enforces OIDC identity verification and independent human approval before credentials are issued.</p>
+      )}
       {start.error && <Failure error={start.error} />}
-      <div className="form-actions"><Button onClick={() => start.mutate()} disabled={
-        !chosen || managed && (!workflow || environment === 'production') || !!required.length || !state.items.some(item => !item.deleted) && !skip || start.isPending || !builder(workspace.role)
-      }>{start.isPending ? 'Queuing execution…' : 'Start DevSecOps Pipeline'}<ArrowRight size={16} /></Button></div>
+      <div className="form-actions">
+        {onEditPipeline && <Button type="button" variant="outline" onClick={onEditPipeline}><ArrowLeft size={15} /> Back to Pipeline Builder</Button>}
+        <Button onClick={() => start.mutate()} disabled={
+          !chosen || (validate.data && !validate.data.valid) || managed && (!workflow || (environment === 'production' && !hasProdTarget)) || !!required.length || !state.items.some(item => !item.deleted) && !skip || start.isPending || !builder(workspace.role)
+        }>{start.isPending ? 'Queuing execution…' : 'Start DevSecOps Pipeline'}<ArrowRight size={16} /></Button>
+      </div>
     </div>
   </section>
 }
@@ -399,7 +754,7 @@ export function ProjectPipelinePage() {
   if (draft.error) return <Failure error={draft.error} />
   if (!draft.data) return <Skeleton />
   return <><PageHeading title="Pipeline builder" description={draft.data.project_name}
-    actions={<Button asChild variant="outline"><Link to={workspaceUrl(workspace.id, `/projects/${projectId}/onboarding?step=5`)}>
+    actions={<Button asChild variant="outline"><Link to={workspaceUrl(workspace.id, `/projects/${projectId}/onboarding?step=3`)}>
       <GitBranch size={15} /> Project onboarding</Link></Button>} />
-    <PipelineBuilder draft={draft.data} /></>
+    <PipelineBuilder draft={draft.data} showExecutions /></>
 }

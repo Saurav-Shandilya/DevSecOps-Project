@@ -57,17 +57,20 @@ def validate_release(db, project, release):
     current = release_provenance(db, project, run, release.application_version)
     if canonical_digest(current) != release.provenance_digest:
         raise Problem(409, "release_evidence_changed", "Release evidence or policy changed after packaging.")
-    if run.source["provider"] != "fixture":
-        raise Problem(409, "release_profile_unavailable", "The private deployment profile requires an enrolled fixture.")
+    if run.source["provider"] != "fixture" and run.source.get("execution_provider") != "github-actions":
+        raise Problem(409, "release_profile_unavailable", "The private deployment profile requires an enrolled fixture or GitHub Actions release.")
     return run
 
 
-def validate_target(target, environment):
+def validate_target(target, environment, *, github_managed: bool = False):
     settings = TargetInput.model_validate(target.configuration)
-    if target.provider not in {"docker", "compose"}:
-        raise Problem(409, "provider_unavailable", "This deployment provider has no enrolled execution adapter.")
-    if environment.name == "production":
-        raise Problem(409, "production_profile_unavailable", "Production requires an independently qualified execution profile.")
+    if not github_managed:
+        if target.provider not in {"docker", "compose"}:
+            raise Problem(409, "provider_unavailable", "This deployment provider has no enrolled execution adapter.")
+        if environment.name == "production":
+            raise Problem(409, "production_profile_unavailable", "Production requires an independently qualified execution profile.")
+    elif environment.name == "production" and not settings.require_approval:
+        raise Problem(409, "production_approval_required", "Production targets must require independent human approval.")
     return settings
 
 
@@ -122,8 +125,9 @@ def bound_inputs(db, project, row):
         row.binding_digest != canonical_digest(row.binding)
     ):
         raise Problem(409, "deployment_binding_changed", "The deployment expired or its bound inputs changed.")
-    settings = validate_target(target, environment)
     run = validate_release(db, project, release)
+    github_managed = run.source.get("execution_provider") == "github-actions"
+    settings = validate_target(target, environment, github_managed=github_managed)
     if configuration.environment_id != environment.id or configuration.snapshot["repository_id"] != run.source["repository_id"]:
         raise Problem(409, "deployment_configuration_mismatch", "Select a configuration for this project and environment.")
     runtime_versions(db, project, configuration, settings, environment, rollback=bool(row.rollback_of))

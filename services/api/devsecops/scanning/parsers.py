@@ -139,7 +139,97 @@ def dependency_records(scanner, raw) -> Iterable:
                           aliases=related)
 
 
+def sarif_records(scanner, raw) -> Iterable:
+    runs = rows(raw.get("runs"))
+    if not runs:
+        return
+    level_map = {"error": "high", "warning": "medium", "note": "low", "none": "info"}
+    for run in runs[:10]:
+        node = item(run)
+        driver = item(item(node.get("tool")).get("driver"))
+        rules_meta = {}
+        for r in rows(driver.get("rules")):
+            rd = item(r)
+            if isinstance(rd.get("id"), str):
+                rules_meta[rd["id"]] = rd
+        for entry in rows(node.get("results")):
+            res = item(entry)
+            rule_id = res.get("ruleId") or ""
+            meta = rules_meta.get(rule_id, {})
+            props = {**item(meta.get("properties")), **item(res.get("properties"))}
+            level = res.get("level") or item(meta.get("defaultConfiguration")).get("level") or "warning"
+            reported = props.get("severity") or level_map.get(str(level).lower(), "medium")
+            loc = item((rows(res.get("locations")) or [{}])[0])
+            phys = item(loc.get("physicalLocation"))
+            file_uri = item(phys.get("artifactLocation")).get("uri") or ""
+            line = item(phys.get("region")).get("startLine")
+            tags = rows(props.get("tags")) + rows(props.get("cwe"))
+            category = "secret" if scanner == "gitleaks" else "configuration" if scanner == "hadolint" else (
+                "dependency" if scanner.startswith(("trivy", "grype", "snyk")) else "source"
+            )
+            yield finding(scanner, category, rule_id, reported, file=file_uri, line=line, weaknesses=tags,
+                          aliases=tags)
+
+
+def parse_spdx(raw: dict) -> list[dict]:
+    if not isinstance(raw, dict) or not str(raw.get("spdxVersion", "")).startswith("SPDX-") or "packages" not in raw:
+        raise InvalidReport("An SPDX component report is required.")
+    components = []
+    for entry in rows(raw.get("packages")):
+        node = item(entry)
+        name = token(node.get("name"))
+        if not name:
+            continue
+        purl = ""
+        for ref in rows(node.get("externalRefs")):
+            r = item(ref)
+            if r.get("referenceType") == "purl" and isinstance(r.get("referenceLocator"), str):
+                purl = token(r["referenceLocator"])
+                break
+        components.append({
+            "name": name,
+            "version": token(node.get("versionInfo")),
+            "purl": purl,
+            "type": token(node.get("primaryPackagePurpose") or "library"),
+        })
+    return components[:LIMIT]
+
+
+def snyk_records(raw) -> Iterable:
+    projects = raw if isinstance(raw, list) else [raw]
+    for proj in projects[:20]:
+        node = item(proj)
+        target = node.get("displayTargetFile") or node.get("packageManager") or ""
+        for vuln in rows(node.get("vulnerabilities")):
+            v = item(vuln)
+            idents = item(v.get("identifiers"))
+            aliases = rows(idents.get("CVE")) + rows(idents.get("GHSA"))
+            weaknesses = rows(idents.get("CWE"))
+            fixed = rows(v.get("fixedIn"))
+            yield finding(
+                "snyk", "dependency", v.get("id"), v.get("severity"),
+                file=target, package=v.get("packageName") or v.get("name"),
+                installed=v.get("version"), fixed=fixed[0] if fixed else "",
+                aliases=aliases, weaknesses=weaknesses,
+            )
+
+
 def parse(scanner: str, raw) -> tuple[list[dict], list[dict], bool]:
+    if isinstance(raw, dict) and str(raw.get("version", "")).startswith("2.1.") and "runs" in raw:
+        result = list(sarif_records(scanner, raw))
+        if any(value is None for value in result):
+            raise InvalidReport("A SARIF result has no admissible rule identifier.")
+        total = sum(len(item(r).get("results") or []) for r in rows(raw.get("runs")))
+        return result[:LIMIT], [], total > LIMIT or len(result) > LIMIT
+    if scanner == "snyk":
+        if not isinstance(raw, (dict, list)):
+            raise InvalidReport("Expected a Snyk JSON report.")
+        if isinstance(raw, dict) and raw.get("error"):
+            raise InvalidReport("Snyk reported an execution error.")
+        result = list(snyk_records(raw))
+        if any(value is None for value in result):
+            raise InvalidReport("A Snyk finding has no admissible identifier.")
+        return result[:LIMIT], [], len(result) > LIMIT
     shapes = {"semgrep": "results", "bandit": "results", "gosec": "Issues", "trivy": "Results", "trivy-image": "Results",
               "grype": "matches", "grype-image": "matches", "syft": "components", "zap": "site"}
     if scanner in {"gitleaks", "hadolint"}:

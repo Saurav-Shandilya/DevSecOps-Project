@@ -39,6 +39,8 @@ def local_origins():
 
 
 def endpoint(profile: Profile) -> str:
+    if profile.provider in LOCAL_PROVIDERS and profile.connection_mode in {"private_network", "remote_tunnel"} and not profile.endpoint:
+        raise ProviderError("provider_endpoint_denied")
     value = (profile.endpoint or (os.getenv("AI_OLLAMA_ORIGIN", DEFAULT_ENDPOINT["ollama"])
              if profile.provider == "ollama" else DEFAULT_ENDPOINT[profile.provider])).rstrip("/")
     try:

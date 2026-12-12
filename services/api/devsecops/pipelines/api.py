@@ -32,7 +32,7 @@ from .github_models import GitHubExecution
 from .github_workflow import Runner
 from .github_workflow import lint as lint_github_workflow
 from .github_workflow import render as render_github_workflow
-from .graph import Contract, Graph, Policy, enforce_graph, generate, topological
+from .graph import Contract, Graph, Policy, enforce_graph, generate, stage_catalog, topological, validate_graph
 from .models import Artifact, Attempt, Event, ExecutionPolicy, Log, Result, Run, StageRun, Version
 from .service import (
     assert_concurrency,
@@ -41,6 +41,7 @@ from .service import (
     duplicate,
     latest_policy,
     lookup_run,
+    project_deployment_spec,
     project_inputs,
     publish_version,
     run_view,
@@ -79,6 +80,20 @@ class Export(Preview):
     graph: Graph
     provider: Provider
     text: str | None = Field(default=None, max_length=96_000)
+    runner: Runner = Runner()
+    environment: Literal["development", "preview", "testing", "staging", "production"] = "testing"
+    target_id: UUID | None = None
+    snyk_enabled: bool = False
+
+
+class ValidateBody(Preview):
+    graph: Graph
+    environment: Literal["development", "preview", "testing", "staging", "production"] = "testing"
+    runner: Runner = Runner()
+
+
+class RecommendBody(Preview):
+    use_ai: bool = False
 
 
 class Start(Publish):
@@ -100,7 +115,8 @@ def effective_policy(db: DB, project) -> tuple[ExecutionPolicy | None, Policy]:
 @router.post("/pipeline/preview")
 def preview(body: Preview, db: DB, project: ScopedProject):
     draft, report, builds, _ = project_inputs(db, project, body.services)
-    return {"graph": generate(builds[0], report.payload, builds), "revision": draft.revision,
+    deployment = project_deployment_spec(db, project)
+    return {"graph": generate(builds[0], report.payload, builds, deployment=deployment), "revision": draft.revision,
             "services": report.payload["services"], "primary_root": builds[0]["root"]}
 
 
@@ -119,22 +135,147 @@ def versions(db: DB, project: ScopedProject, before: Annotated[int | None, Query
             "next_cursor": found[19].number if len(found) > 20 else None}
 
 
-@router.post("/pipeline/export")
-def yaml_export(body: Export, db: DB, project: ScopedProject):
+@router.get("/pipeline/catalog")
+def pipeline_catalog(db: DB, project: ScopedProject, snyk_enabled: bool = False):
+    from ..deployments.models import Target
+
+    _, detection, approved, _ = project_inputs(db, project)
+    has_target = db.scalar(select(Target.id).where(
+        Target.organization_id == project.organization_id, Target.project_id == project.id,
+    ).limit(1)) is not None
+    return {"items": stage_catalog(detection.payload, approved[0], snyk_enabled=snyk_enabled, has_target=has_target)}
+
+
+@router.post("/pipeline/validate")
+def pipeline_validate(body: ValidateBody, db: DB, project: ScopedProject):
+    from ..deployments.models import Target
+    from ..scanning.catalog import LABELS
+
     _, policy = effective_policy(db, project)
     _, detection, approved, _ = project_inputs(db, project, body.services)
-    enforce_graph(body.graph, generate(approved[0], detection.payload, approved), policy)
+    deployment = project_deployment_spec(db, project)
+    baseline = generate(approved[0], detection.payload, approved, deployment=deployment)
+    env_row = onboarding.env_row(db, project, body.environment)
+    vars_list = onboarding.variable_rows(db, env_row)
+    configured = {var.name: {"required": ver.required, "sensitive": ver.sensitive}
+                  for var, ver in vars_list if not ver.deleted and not ver.revoked_at and ver.value_id}
+    missing = [var.name for var, ver in vars_list if not ver.deleted and ver.required and (not ver.value_id or ver.revoked_at)]
+    has_target = db.scalar(select(Target.id).join(Environment, Environment.id == Target.environment_id).where(
+        Target.organization_id == project.organization_id, Target.project_id == project.id,
+        Environment.name == body.environment,
+    ).limit(1)) is not None
+    return validate_graph(
+        body.graph, baseline, policy, environment=body.environment,
+        missing_required_vars=missing, configured_vars=configured,
+        has_target=has_target, runner=body.runner.model_dump(), supported_scanners=set(LABELS),
+    )
+
+
+@router.post("/pipeline/recommend")
+async def pipeline_recommend(body: RecommendBody, db: DB, project: ScopedProject):
+    from ..agents.models import ModelProvider, ProjectSharing, Settings
+    from ..agents.queue import call_gateway
+
+    _, detection, approved, _ = project_inputs(db, project, body.services)
+    deployment = project_deployment_spec(db, project)
+    graph = generate(approved[0], detection.payload, approved, deployment=deployment)
+    recs = [
+        {"stage_id": s.id, "title": s.name, "category": "scanner" if s.adapter == "scan" else "stage",
+         "reason": s.selection_reason or f"Detected {s.runtime} / {s.service} configuration."}
+        for s in graph.stages if s.adapter in {"build", "test", "scan", "deploy"}
+    ]
+    ai_summary = None
+    ai_used = False
+    if body.use_ai:
+        settings_row = db.get(Settings, project.organization_id)
+        routing = (settings_row.routing or {}) if settings_row else {}
+        default_id = routing.get("default")
+        provider_row = db.get(ModelProvider, UUID(default_id)) if default_id else None
+        verified = provider_row and provider_row.profile.get("enabled") and (
+            provider_row.health.get("verification", {}).get("model_execution_verified")
+        )
+        local_provider = provider_row and provider_row.profile.get("provider") in {"ollama", "lm-studio"}
+        sharing = db.get(ProjectSharing, project.id)
+        if verified and (local_provider or (sharing and sharing.allow_external)):
+            try:
+                import json as _json
+                res = await call_gateway("/v1/generate", {
+                    "organization_id": str(project.organization_id),
+                    "profile": provider_row.profile,
+                    "credential": ({"subject_id": str(provider_row.id), "envelope": provider_row.credential}
+                                   if provider_row.credential else None),
+                    "schema_version": "1",
+                    "instruction": "Summarize why these CI/CD stages and security scanners fit the repository in one concise sentence.",
+                    "data": _json.dumps({"languages": detection.payload.get("languages", []),
+                                         "services": [s.get("framework") for s in detection.payload.get("services", [])],
+                                         "stages": [r["title"] for r in recs[:12]]}),
+                    "output_schema": {"type": "object", "required": ["summary"],
+                                      "properties": {"summary": {"type": "string", "maxLength": 260}},
+                                      "additionalProperties": False},
+                }, timeout=20)
+                ai_summary = _json.loads(res["content"]).get("summary")
+                ai_used = bool(ai_summary)
+            except Exception:
+                ai_summary = None
+    return {"graph": graph, "recommendations": recs, "ai_used": ai_used, "ai_summary": ai_summary}
+
+
+@router.post("/pipeline/export")
+def yaml_export(body: Export, db: DB, project: ScopedProject):
+    from ..deployments.models import Target
+
+    _, policy = effective_policy(db, project)
+    _, detection, approved, _ = project_inputs(db, project, body.services)
+    deployment = project_deployment_spec(db, project)
+    enforce_graph(body.graph, generate(approved[0], detection.payload, approved, deployment=deployment), policy)
     repo = onboarding.required_repository(db, project)
+    deploy_spec = None
+    if body.target_id:
+        target = db.scalar(select(Target).where(
+            Target.id == body.target_id, Target.project_id == project.id,
+            Target.organization_id == project.organization_id,
+        ))
+        if target:
+            deploy_spec = {
+                "organization_id": project.organization_id, "project_id": project.id,
+                "target_id": target.id, "environment": target.configuration["environment"],
+                "provider": target.provider, "services": target.configuration.get("services", []),
+                "platform_origin": __import__("os").getenv("PUBLIC_ORIGIN", "https://localhost:8443"),
+            }
     if body.provider == "github" and repo.provider == "github" and repo.connection_id:
-        raw, _ = render_github_workflow(body.graph, policy, repo.branch, Runner())
+        env_row = onboarding.env_row(db, project, body.environment)
+        var_kinds = {var.name: ("secret" if ver.sensitive else "variable")
+                     for var, ver in onboarding.variable_rows(db, env_row)}
+        raw, unavailable = render_github_workflow(
+            body.graph, policy, repo.branch, body.runner,
+            variable_kinds=var_kinds, environment=body.environment,
+            dockerfile=(approved[0].get("dockerfile") or "Dockerfile"),
+            snyk_enabled=body.snyk_enabled, deployment=deploy_spec or deployment,
+        )
         lint_github_workflow(raw)
     else:
+        unavailable = {}
         raw = workflow(body.graph, policy, body.provider)
     parsed = validate_workflow(raw, body.provider)
-    if body.text is not None and validate_workflow(body.text, body.provider) != parsed:
-        raise Problem(422, "workflow_differs", "Make executable changes in the pipeline editor and regenerate YAML.")
+    unsupported: list[str] = []
+    if body.text is not None:
+        edited = validate_workflow(body.text, body.provider)
+        if edited != parsed:
+            canon_jobs = set((parsed.get("jobs") or {}).keys()) if body.provider == "github" else set()
+            edit_jobs = set((edited.get("jobs") or {}).keys()) if body.provider == "github" else set()
+            for extra_job in sorted(edit_jobs - canon_jobs):
+                unsupported.append(f"Unsupported custom job '{extra_job}' is not represented in the canonical pipeline graph.")
+            if isinstance(edited.get("jobs"), dict):
+                for jname, jbody in edited["jobs"].items():
+                    if isinstance(jbody, dict) and "strategy" in jbody:
+                        unsupported.append(f"Matrix strategy on job '{jname}' must be configured through graph stages.")
+            if not unsupported:
+                unsupported.append("Manual YAML edits differ from the canonical pipeline model.")
+            raise Problem(422, "workflow_differs",
+                          "Make executable changes in the visual pipeline builder or resolve unsupported YAML blocks.",
+                          issues=[{"field": "yaml", "code": "unsupported_yaml", "message": m} for m in unsupported])
     return {"text": raw, "path": ".github/workflows/devsecops.yml" if body.provider == "github" else ".gitlab-ci.yml",
-            "valid": True}
+            "valid": True, "unavailable": unavailable, "unsupported_yaml": unsupported}
 
 
 @router.get("/pipeline/policy")
@@ -174,8 +315,10 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, project: ScopedPr
         raise Problem(409, "pipeline_version_outdated", "Regenerate the pipeline after changing the source or build configuration.")
     chosen, policy = effective_policy(db, project)
     graph = Graph.model_validate(version.graph)
+    deployment = project_deployment_spec(db, project)
     enforce_graph(graph, generate(approved[0], report.payload, approved,
-                                  legacy=not any("scanner" in stage for stage in version.graph["stages"])), policy)
+                                  legacy=not any("scanner" in stage for stage in version.graph["stages"]),
+                                  deployment=deployment), policy)
     assert_concurrency(db, project, policy)
     validate_variables(db, project, body.environment, graph)
     repository = onboarding.required_repository(db, project)
@@ -183,7 +326,14 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, project: ScopedPr
     if managed and (not body.github_workflow_id or repository.provider != "github" or not repository.connection_id):
         raise Problem(409, "github_workflow_review_required", "Select a synchronized GitHub workflow before execution.")
     if managed and body.environment == "production":
-        raise Problem(409, "github_deployment_authorization_required", "GitHub production execution needs an enrolled approval boundary.")
+        from ..deployments.models import Target
+        has_target = db.scalar(select(Target.id).join(Environment, Environment.id == Target.environment_id).where(
+            Target.organization_id == project.organization_id, Target.project_id == project.id,
+            Environment.name == "production",
+        ).limit(1))
+        if not has_target:
+            raise Problem(409, "github_deployment_authorization_required",
+                          "GitHub production execution needs an enrolled approval boundary.")
     fields = {"pipeline_version_id", "request_id", "execution_provider", "github_workflow_id"}
     output = onboarding.publish(Publish.model_validate(body.model_dump(exclude=fields)), db, actor, scope, project)
     run = create_run(db, project, actor, scope, version, db.get(Configuration, output["id"]), chosen, policy,
@@ -192,6 +342,43 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, project: ScopedPr
     github = enroll(db, scope, project, repository, run, body.github_workflow_id, policy) if managed else None
     wake()
     return {**run_view(run), "github": execution_view(run, github)}
+
+
+@router.get("/executions/compare")
+def compare_runs(base_id: UUID, target_id: UUID, db: DB, project: ScopedProject):
+    from ..scanning.models import ScanReport
+
+    base = lookup_run(db, project, base_id)
+    target = lookup_run(db, project, target_id)
+    base_stages = {row.key: row for row in stages_for(db, base).values()}
+    target_stages = {row.key: row for row in stages_for(db, target).values()}
+    stage_keys = list(dict.fromkeys([*base_stages.keys(), *target_stages.keys()]))
+    stage_diffs = []
+    for k in stage_keys:
+        bs, ts = base_stages.get(k), target_stages.get(k)
+        b_dur = (bs.completed_at - bs.started_at).total_seconds() if bs and bs.started_at and bs.completed_at else None
+        t_dur = (ts.completed_at - ts.started_at).total_seconds() if ts and ts.started_at and ts.completed_at else None
+        stage_diffs.append({
+            "key": k,
+            "base_status": bs.status if bs else None,
+            "target_status": ts.status if ts else None,
+            "base_seconds": b_dur,
+            "target_seconds": t_dur,
+            "delta_seconds": (t_dur - b_dur) if b_dur is not None and t_dur is not None else None,
+        })
+    def _counts(run_row):
+        tests = list(db.scalars(select(Result).where(Result.run_id == run_row.id)))
+        scans = list(db.scalars(select(ScanReport).where(ScanReport.run_id == run_row.id)))
+        return {
+            "passed": sum(int(t.summary.get("passed", 0)) for t in tests),
+            "failed": sum(int(t.summary.get("failed", 0)) for t in tests),
+            "findings": sum(sum(int(v) for v in (s.counts or {}).values() if isinstance(v, int)) for s in scans),
+        }
+    return {
+        "base": {**run_view(base), **_counts(base)},
+        "target": {**run_view(target), **_counts(target)},
+        "stages": stage_diffs,
+    }
 
 
 @router.get("/executions/{run_id}")

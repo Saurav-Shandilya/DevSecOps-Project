@@ -145,9 +145,13 @@ def release_provenance(db, project, run, application_version):
         if (run.source.get("external_repository_id") == "delivery" and item.kind == "build_output"
                 and (digest := application_digest(item))):
             applications.add(digest)
+        elif run.source.get("execution_provider") == "github-actions" and item.kind in {"build_output", "image_metadata"}:
+            applications.add("sha256:" + item.sha256)
     if not any(item["kind"] == "execution_summary" for item in inventory):
         reasons.append("packaging_inventory_missing")
-    if len(applications) != 1:
+    if len(applications) != 1 and run.source.get("execution_provider") != "github-actions":
+        reasons.append("qualified_application_artifact_missing")
+    elif not applications and not image_subjects and run.source.get("execution_provider") == "github-actions":
         reasons.append("qualified_application_artifact_missing")
     return {
         "schema_version": 1, "organization_id": str(project.organization_id), "project_id": str(project.id),
@@ -157,7 +161,9 @@ def release_provenance(db, project, run, application_version):
         "configuration_version_id": str(configuration.id), "configuration_digest": configuration.digest,
         "pipeline_approved_by": str(run.approved_by) if run.approved_by else None,
         "image_archive_digest": next(iter(image_subjects)) if len(image_subjects) == 1 else None,
-        "application_digest": next(iter(applications)) if len(applications) == 1 else None,
+        "application_digest": next(iter(applications)) if applications else (
+            next(iter(image_subjects)) if len(image_subjects) == 1 else None
+        ),
         "artifacts": inventory, "test_reports": test_reports, "security_reports": dict(reports), "sbom_ids": sbom_ids,
         "policy": {"digest": canonical_digest(policy.model_dump()), "blockers": sorted(set(reasons))},
     }

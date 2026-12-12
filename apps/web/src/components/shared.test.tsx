@@ -28,9 +28,10 @@ describe('foundation UI', () => {
     expect(action).not.toHaveBeenCalled()
   })
 
-  it('keeps the eight-step onboarding preview and role capabilities', () => {
-    expect(onboarding).toHaveLength(8)
-    expect(onboarding[3]).toMatchObject({ title: 'Configure variables', phase: 2 })
+  it('keeps the four-step onboarding preview and role capabilities', () => {
+    expect(onboarding).toHaveLength(4)
+    expect(onboarding[1]).toMatchObject({ title: 'Configure Project', phase: 2 })
+    expect(onboarding[2]).toMatchObject({ title: 'Generate Pipeline', phase: 3 })
     expect(manager('administrator')).toBe(true)
     expect(manager('developer')).toBe(false)
     expect(builder('viewer')).toBe(false)

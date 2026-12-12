@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -100,3 +101,33 @@ class Event(Base, Created, ProjectScoped):
     sequence: Mapped[int] = mapped_column(primary_key=True)
     kind: Mapped[str] = mapped_column(String(30))
     data: Mapped[dict] = mapped_column(JSONB)
+
+
+class DeploymentAuthorization(Base, Created, ProjectScoped):
+    __tablename__ = "delivery_authorizations"
+    __table_args__ = (
+        reference("delivery_deployments", "deployment_id"),
+        reference("github_workflow_revisions", "workflow_id"),
+        UniqueConstraint("oidc_jti_digest", name="delivery_authorization_jti"),
+        UniqueConstraint("lease_digest", name="delivery_authorization_lease"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    deployment_id: Mapped[UUID]
+    repository_id: Mapped[UUID]
+    workflow_id: Mapped[UUID]
+    release_id: Mapped[UUID]
+    target_id: Mapped[UUID]
+    configuration_id: Mapped[UUID]
+    environment: Mapped[str] = mapped_column(String(16))
+    commit_sha: Mapped[str] = mapped_column(String(64))
+    workflow_blob: Mapped[str] = mapped_column(String(40))
+    provider_run_id: Mapped[int] = mapped_column(BigInteger)
+    provider_attempt: Mapped[int]
+    artifact_checksum: Mapped[str] = mapped_column(String(128))
+    approved_action: Mapped[str] = mapped_column(String(24))
+    oidc_jti_digest: Mapped[str] = mapped_column(String(64))
+    lease_digest: Mapped[str] = mapped_column(String(64))
+    binding_digest: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

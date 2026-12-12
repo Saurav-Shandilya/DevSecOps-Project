@@ -63,7 +63,7 @@ def actor_scope(job):
         if not project or membership not in BUILDERS:
             raise Problem(403, "ai_authorization_revoked", "Investigation access was revoked.")
         require_active(project)
-        value = job.input.get("deployment_id")
+        value = (getattr(job, "input", None) or {}).get("deployment_id")
         yield evidence_scope(db, project, job.run_id, job.finding_id, UUID(value) if value else None)
 
 

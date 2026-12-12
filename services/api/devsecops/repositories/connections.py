@@ -4,6 +4,7 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Query
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import select, update
 
 from ..errors import Problem
@@ -21,7 +22,9 @@ router = APIRouter(prefix=prefix, tags=["Repository providers"])
 def _view(row: Connection) -> dict:
     return {"id": row.id, "provider": row.provider, "label": row.label,
             "status": "revoked" if row.revoked_at else "connected", "verified_at": row.verified_at,
-            "revoked_at": row.revoked_at}
+            "revoked_at": row.revoked_at,
+            "has_webhook_secret": bool(row.webhook_secret),
+            "installation": row.installation_meta or {}}
 
 
 def sealed_item(purpose: str, organization_id: UUID, subject_id: UUID, **scope) -> dict:
@@ -82,8 +85,13 @@ def connect(body: Enrollment, db: DB, actor: Principal, scope: Scope) -> dict:
         values["installation_id"] = verified["installation_id"]
         values.pop("installation_repository", None)
         envelope = seal([{"binding": binding, "value": json.dumps(values)}])[0]
+    webhook_envelope = None
+    if body.provider == "github" and body.webhook_secret:
+        webhook_binding = sealed_item("webhook", scope.id, identity)
+        webhook_envelope = seal([{"binding": webhook_binding, "value": body.webhook_secret.get_secret_value()}])[0]
     connection = Connection(id=identity, organization_id=scope.id, provider=body.provider,
-                            label=body.label, credential=envelope, verified_at=datetime.now(UTC))
+                            label=body.label, credential=envelope, webhook_secret=webhook_envelope,
+                            verified_at=datetime.now(UTC))
     db.add(connection)
     audit(db, scope.id, actor, "integration.connected", body.label)
     return _view(connection)
@@ -112,10 +120,31 @@ def disconnect(connection_id: UUID, db: DB, actor: Principal, scope: Scope) -> N
         now = datetime.now(UTC)
         row.revoked_at = now
         row.credential = None
+        row.webhook_secret = None
         db.execute(update(Receiver).where(Receiver.organization_id == scope.id,
                    Receiver.connection_id == row.id, Receiver.revoked_at.is_(None))
                    .values(revoked_at=now, encrypted_secret=None))
         audit(db, scope.id, actor, "integration.revoked", row.label)
+
+
+class WebhookSecretUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    webhook_secret: SecretStr = Field(min_length=12, max_length=256)
+
+
+@router.put("/connections/{connection_id}/webhook-secret")
+def set_webhook_secret(connection_id: UUID, body: WebhookSecretUpdate, db: DB, actor: Principal, scope: Scope) -> dict:
+    require_role(scope, MANAGERS)
+    row = db.scalar(select(Connection).where(Connection.id == connection_id,
+                    Connection.organization_id == scope.id).with_for_update())
+    if row is None or row.provider != "github":
+        raise Problem(404, "integration_not_found", "The GitHub App connection is unavailable.")
+    if row.revoked_at:
+        raise Problem(409, "integration_revoked", "Reconnect the GitHub App first.")
+    binding = sealed_item("webhook", scope.id, row.id)
+    row.webhook_secret = seal([{"binding": binding, "value": body.webhook_secret.get_secret_value()}])[0]
+    audit(db, scope.id, actor, "integration.webhook_secret_updated", row.label)
+    return _view(row)
 
 
 @router.get("/repository-search")

@@ -56,7 +56,7 @@ class Binding(Contract):
     pipeline_version_id: UUID
     policy_digest: Digest
     reviewer_policy_revision: int = Field(ge=0)
-    fixture: Fixture
+    fixture: str = Field(min_length=1, max_length=120, pattern=r"^[A-Za-z0-9._:/-]+$")
     base_sha: Sha
     checksum: Digest
 

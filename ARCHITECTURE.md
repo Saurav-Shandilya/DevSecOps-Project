@@ -150,7 +150,8 @@ flowchart LR
   Source --> Vault[Encrypted vault]
   Source --> GitHub[GitHub App and Actions API]
   GitHub --> Runners[GitHub-hosted or enrolled self-hosted runners]
-  GitHub -->|Signed lifecycle events| API
+  GitHub -->|Signed App and repo webhooks| API
+  Runners -->|Job state, SARIF/SBOM/JUnit and OIDC JWT| API
   Runners -->|Job state and artifacts| GitHub
   Ledger -->|Scoped SSE| Browser
   Broker --> Local[Isolated local worker]
@@ -158,11 +159,11 @@ flowchart LR
   Ledger --> Agent[Agent worker and bounded MCP tools]
   Agent --> Gateway[Private model gateway]
   Gateway --> Vault
-  Gateway --> LocalAI[Approved private model endpoints]
+  Gateway --> LocalAI[Ollama / LM Studio: same host, private net, tunnel]
   Gateway --> HostedAI[Hosted model endpoints with project permission]
   Agent --> RAG[(Versioned pgvector memory)]
 ```
 
-A GitHub workflow revision links the repository ID, App connection, target branch, reviewed base commit, prior blob, generated digest, runner selection and effective policy. The source service requests short-lived installation tokens scoped to the exact repository and operation. A workflow write creates an isolated Git ref and opens a pull request after verifying that the approved workflow is the only change. A later dispatch requires the installed blob and pinned branch HEAD to match. The execution broker persists the submission claim before contacting GitHub and reconciles ambiguous dispatches by the platform request ID. It reads GitHub state and evidence into the execution ledger. Deployment remains gated pending a backend workload-identity and artifact-approval binding. [GitHub workflow API](https://docs.github.com/en/rest/actions/workflows)
+A GitHub workflow revision links the repository ID, App connection, target branch, reviewed base commit, prior blob, generated digest, runner selection and effective policy. The source service requests short-lived installation tokens scoped to the exact repository and operation. A workflow write creates an isolated Git ref and opens a pull request after verifying that the approved workflow is the only change. A later dispatch requires the installed blob and pinned branch HEAD to match. Signed GitHub App webhooks (`/webhooks/github/app/{connection_id}`) auto-enroll externally pushed/PR runs cleanly via `github_enroll_remote_run` with delivery deduplication and out-of-order protection. The execution broker persists the submission claim before contacting GitHub, reconciles missed events and ambiguous dispatches, and normalizes SARIF/JSON/JUnit/SBOM/coverage artifacts with symlink/traversal ZIP guards. Production deployment jobs exchange GitHub Actions OIDC JWTs at `POST /deployments/github/authorize` against backend-bound approval, workflow blob, commit SHA, release/artifact digest and single-use `jti` anti-replay before receiving a short-lived deployment lease. Repository administrators with independent out-of-band cloud credentials remain an external trust boundary. [GitHub workflow API](https://docs.github.com/en/rest/actions/workflows)
 
 The AI catalog adds encrypted per-provider credentials, agent-specific routing and separately selected embedding models. The gateway binds the socket to a checked address, preserves TLS server identity, denies redirects and rejects cloud metadata destinations. Hosted inference and indexing require recorded project sharing permission. Vector queries compare only matching model spaces with compatible dimensions. The migration preserves prior profile and memory data. [Migration plan and rollout](docs/github-actions-byo-migration.md)

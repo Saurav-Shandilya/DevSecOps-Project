@@ -44,14 +44,10 @@ export function Skeleton() {
 }
 
 export const onboarding = [
-  { title: 'Import repository', detail: 'Authorize GitHub or GitLab and choose a repository, branch, and root.', phase: 2 },
-  { title: 'Detect project', detail: 'Review the framework, manifests, commands, and environment requirements.', phase: 2 },
-  { title: 'Configure build', detail: 'Set runtime, build and test commands, and the application port.', phase: 2 },
-  { title: 'Configure variables', detail: 'Set scoped configuration and secrets by entry, paste, or upload.', phase: 2 },
-  { title: 'Configure pipeline', detail: 'Review generated jobs, dependencies, required checks, and approval gates.', phase: 3 },
-  { title: 'Configure policies', detail: 'Review inherited thresholds, test coverage, retries, and permissions.', phase: 3 },
-  { title: 'Configure deployment', detail: 'Select an authorized environment and validate its deployment target.', phase: 7 },
-  { title: 'Review and start', detail: 'Review the pinned configuration and run the pipeline.', phase: 3 },
+  { title: 'Select Repository', detail: 'Authorize GitHub or GitLab and choose a repository, branch, and root.', phase: 2 },
+  { title: 'Configure Project', detail: 'Review detected technologies, build/test settings, and environment variables.', phase: 2 },
+  { title: 'Generate Pipeline', detail: 'Edit the visual CI/CD graph, security scanners, policies, and GitHub Actions YAML.', phase: 3 },
+  { title: 'Review & Launch', detail: 'Verify validation checks, workflow synchronization, and start execution.', phase: 3 },
 ]
 
 export const futureModules = {

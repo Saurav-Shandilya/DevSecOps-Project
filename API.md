@@ -119,7 +119,7 @@ All public routes below use `/api/v1/organizations/{organization_id}`. Project r
 | GET `/execution-metrics?days=30` | Scoped counts, durations, failure breakdown, recent runs, and project health |
 | GET `/execution-fixtures` | Available synthetic demo catalog |
 | POST `/execution-fixtures/{key}/import` | Import a bundled Git commit into ordinary project onboarding |
-| POST `/projects/{id}/pipeline/preview` | Generate a validated graph from the approved build and additional service configurations. Go patch versions select the approved minor-series image. An unsupported version returns `422 runtime_version_unavailable` with an issue for `build.runtime_version` or `services.<zero-based index>.runtime_version`. |
+| POST `/projects/{id}/pipeline/preview` | Generate a validated graph from the approved build and additional service configurations. Go patch versions select the approved minor-series image (`1.20`–`1.26`). An unsupported version returns `422 runtime_version_unavailable` with an issue for `build.runtime_version` or `services.<zero-based index>.runtime_version`. |
 | GET, POST `/projects/{id}/pipeline/versions` | List immutable versions and publish a validated version |
 | POST `/projects/{id}/pipeline/export` | Generate GitHub Actions or GitLab CI YAML and validate optional editor content against the canonical workflow |
 | GET, PUT `/projects/{id}/pipeline/policy` | Read the current policy or publish a manager-approved version |
@@ -193,16 +193,23 @@ Project endpoints use `/api/v1/organizations/{organization_id}/projects/{project
 | `GET /pipeline/github/workflows/{revision_id}` | Return an authorized workflow revision and downloadable YAML text. |
 | `POST /pipeline/github/workflows/{revision_id}/synchronize` | Accept `digest` and `replace_existing`. Open or reconcile an isolated PR, or record that identical bytes are installed. `merge_required` includes the PR link. |
 | `PUT /pipeline/github/provider` | Set the preferred provider to `github-actions` or `local`. Existing imported repositories start with their prior local default. |
-| `GET /pipeline/github/variables/{environment}` | Return synchronization receipts scoped to the repository, connection and environment. |
+| `GET /pipeline/github/variables/{environment}` | Return synchronization receipts scoped to the repository, connection and environment, including `status_by_variable` (up-to-date, stale, remote_deleted, never_synced). |
 | `POST /pipeline/github/variables/{environment}` | Accept `version_id`, `destination` and `replace_existing`. Synchronize the current eligible version as a GitHub secret or variable according to its vault classification. Production requests require an enrolled authorization boundary. |
+| `DELETE /pipeline/github/variables/{environment}/{name}` | Delete an environment/repository secret or variable on GitHub and record `remote_deleted_at`. |
+| `GET /pipeline/github/environments/{environment}` | Return GitHub environment existence and protection-rule status for the target repository. |
 | `POST /executions` | Accept optional `execution_provider` and `github_workflow_id`. A managed request requires an approved revision matching the installed workflow, current policy and exact branch SHA. |
-| `GET /executions/{run_id}` | Include GitHub run ID, attempt, revision, URL, synchronized jobs and step/evidence state when applicable. |
-| `POST /executions/{run_id}/{cancel,retry,rerun}` | Queue a provider operation on an identified GitHub run. The broker rechecks scope, attempts and policy before submission. |
+| `GET /executions/{run_id}` | Include GitHub run ID, attempt, revision, URL, synchronized jobs, log availability state and step/evidence state when applicable. |
+| `POST /executions/{run_id}/{cancel,retry,rerun}` | Queue a provider operation (`cancel`, `retry` failed jobs, `rerun` workflow) on an identified GitHub run. The broker rechecks scope, attempts and policy before submission. |
+| `POST /remediation/proposals/{id}/sync-pr` | Synchronize GitHub PR state, review status and linked validation run outcome for a GitHub-backed remediation proposal. |
+| `POST /webhooks/github/app/{connection_id}` | Verify `X-Hub-Signature-256`, deduplicate by `X-GitHub-Delivery`, reject stale/out-of-order events, and auto-enroll push, pull request, workflow run, and job events via `github_enroll_remote_run`. |
+| `PUT /organizations/{id}/connections/{connection_id}/webhook-secret` | Store or rotate an encrypted GitHub App webhook secret in Vault. |
+| `POST /deployments/github/authorize` | Exchange a GitHub Actions OIDC RS256 JWT (`aud` matching platform origin) verified against 13 bound deployment fields and `jti` anti-replay for a short-lived deployment lease and redacted runtime values. |
+| `POST /deployments/github/report` | Verify deployment lease Bearer token and persist health check results and terminal deployment state (`healthy`, `rolled_back`, `failed`). |
 
 Repository enrollment accepts `installation_repository` in place of the optional GitHub `installation_id`. The source broker resolves the installation from the App JWT, verifies access and stores the ID with the sealed credential. Webhook ingress verifies signed bytes and repository identity before persisting a deduplicated event. Lifecycle events wake reconciliation for mapped runs.
 
 ## Bring your own AI model
 
-Workspace routes under `/api/v1/organizations/{organization_id}/ai` are restricted to owners and administrators. `/providers` lists configuration metadata and accepts new profiles. `PUT /providers/{id}` updates a revision and rotates a write-only credential when supplied. `DELETE /providers/{id}` removes an unreferenced provider. `POST /providers/{id}/probe` checks the configured model with a bounded structured response and returns available models when the provider supports discovery.
+Workspace routes under `/api/v1/organizations/{organization_id}/ai` are restricted to owners and administrators. `/providers` lists configuration metadata and accepts new profiles, including local `connection_mode` (`same_host`, `private_network`, `remote_tunnel`) and manual model identifiers. `PUT /providers/{id}` updates a revision and rotates a write-only credential when supplied. `DELETE /providers/{id}` removes an unreferenced provider. `POST /providers/{id}/discover` fetches available models where supported without mutating active state. `POST /providers/{id}/probe` executes a real structured JSON prompt check via `/v1/probe-model` and records capabilities and explicit verification flags (`adapter_implemented`, `connection_verified`, `model_execution_verified`).
 
 `PUT /routing` accepts `revision`, optional catalog `default` and `fallback` IDs, and agent `overrides`. An override can select a profiled model and set temperature, output tokens, context characters, request time, retries and investigation token limits. Hosted requests require organization opt-in and a project sharing decision at `GET|PUT /projects/{project_id}/ai/sharing`. `PUT /embedding` tests the selected provider and model before allocating its embedding space. `GET /usage` aggregates recorded requests by provider, model, agent and outcome. Cost fields are estimates based on configured rates. The existing `/settings` contract remains available for legacy profiles.

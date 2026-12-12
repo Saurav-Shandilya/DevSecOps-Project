@@ -7,9 +7,11 @@ import io
 import json
 import logging
 import re
+import stat
 import zipfile
 from contextlib import suppress
 from datetime import datetime, timedelta
+from pathlib import PurePosixPath
 from xml.etree import ElementTree
 
 from sqlalchemy import select, text
@@ -18,10 +20,12 @@ from sqlalchemy.orm import Session
 from ..agents.contracts import identifier, redact
 from ..db import engine
 from ..errors import Problem
+from ..remediation.verification import finish_verification
 from ..repositories.connections import sealed_item
 from ..repositories.internal import call
 from ..scanning.catalog import SEVERITIES
 from ..scanning.ingest import ScanOutput, record
+from ..scanning.parsers import InvalidReport, parse_spdx
 from ..scanning.policy import inherited
 from .github_models import GitHubExecution, WorkflowRevision
 from .github_workflow import SCANNER_IMAGES
@@ -38,7 +42,11 @@ CONCLUSIONS = {"success": "succeeded", "cancelled": "canceled", "timed_out": "ti
 
 
 def timestamp(value):
-    return datetime.fromisoformat(value) if value else None
+    if not value:
+        return None
+    if isinstance(value, str) and value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    return datetime.fromisoformat(value)
 
 
 def status_for(data):
@@ -85,11 +93,17 @@ def mark_failure(db, run, tracking, reason):
 
 def claim():
     with Session(engine()) as db, db.begin():
-        row = db.scalar(select(GitHubExecution).where(GitHubExecution.next_poll_at <= now())
-                        .order_by(GitHubExecution.next_poll_at).with_for_update(skip_locked=True).limit(1))
+        row = db.scalar(select(GitHubExecution).where(
+            GitHubExecution.next_poll_at <= now(),
+            (GitHubExecution.rate_limited_until.is_(None) | (GitHubExecution.rate_limited_until <= now())),
+        ).order_by(GitHubExecution.next_poll_at).with_for_update(skip_locked=True).limit(1))
         if row is None:
             return None
-        dispatch = row.dispatch_started_at is None and row.provider_run_id is None
+        run = db.get(Run, row.run_id)
+        dispatch = (
+            row.dispatch_started_at is None and row.provider_run_id is None
+            and (run is None or run.trigger not in {"push", "pull_request"})
+        )
         if dispatch:
             row.dispatch_started_at = now()
         action = None
@@ -107,20 +121,52 @@ def bound(detail, run, revision):
         raise Problem(409, "github_provenance_mismatch", "GitHub returned a different commit, branch or workflow revision.")
 
 
-def archive_member(raw, expected):
+def _safe_zip_entry(entry: zipfile.ZipInfo) -> None:
+    if entry.is_dir():
+        return
+    if stat.S_ISLNK(entry.external_attr >> 16):
+        raise ValueError("symlinks disallowed in artifacts")
+    parts = PurePosixPath(entry.filename).parts
+    if entry.filename.startswith("/") or "\\" in entry.filename or ".." in parts:
+        raise ValueError("path traversal in archive")
+    if entry.file_size > MAX_EVIDENCE:
+        raise ValueError("archive entry limit")
+    if entry.compress_size > 0 and entry.file_size / entry.compress_size > 200:
+        raise ValueError("archive compression ratio limit")
+
+
+def archive_member(raw: bytes, expected: str) -> bytes:
     if len(raw) > MAX_EVIDENCE:
         raise ValueError("archive limit")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         entries = archive.infolist()
         if len(entries) > 100 or sum(item.file_size for item in entries) > MAX_EVIDENCE:
             raise ValueError("archive expansion limit")
-        candidates = [item for item in entries if item.filename == expected]
-        if len(candidates) != 1 or candidates[0].is_dir():
+        for item in entries:
+            _safe_zip_entry(item)
+        candidates = [item for item in entries if item.filename == expected and not item.is_dir()]
+        if len(candidates) != 1:
             raise ValueError("report path not unique")
         return archive.read(candidates[0])
 
 
-def junit_summary(raw):
+def archive_optional_member(raw: bytes, candidates: tuple[str, ...]) -> tuple[str, bytes] | None:
+    if len(raw) > MAX_EVIDENCE:
+        raise ValueError("archive limit")
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        entries = archive.infolist()
+        if len(entries) > 100 or sum(item.file_size for item in entries) > MAX_EVIDENCE:
+            raise ValueError("archive expansion limit")
+        for item in entries:
+            _safe_zip_entry(item)
+        for expected in candidates:
+            found = [item for item in entries if item.filename == expected and not item.is_dir()]
+            if len(found) == 1:
+                return expected, archive.read(found[0])
+    return None
+
+
+def junit_summary(raw: bytes) -> dict:
     if len(raw) > 512_000 or b"<!" in raw or b"\x00" in raw:
         raise ValueError("unsupported test report")
     doc = ElementTree.fromstring(raw)
@@ -136,8 +182,61 @@ def junit_summary(raw):
             "skipped": skipped, "details": []}
 
 
-def artifact_data(db, run, workflow, detail, stage, artifacts):
-    expected = f"devsecops-{detail['run_attempt']}-{stage.id}"
+def coverage_summary(raw: bytes, filename: str) -> dict | None:
+    if len(raw) > 1_024_000 or b"\x00" in raw:
+        return None
+    if filename.endswith(".xml"):
+        if b"<!" in raw:
+            return None
+        doc = ElementTree.fromstring(raw)
+        if doc.tag != "coverage":
+            return None
+        line_rate = doc.attrib.get("line-rate")
+        branch_rate = doc.attrib.get("branch-rate")
+        lines_covered = doc.attrib.get("lines-covered")
+        lines_valid = doc.attrib.get("lines-valid")
+        return {
+            "format": "cobertura",
+            "line_percent": round(float(line_rate) * 100, 2) if line_rate else None,
+            "branch_percent": round(float(branch_rate) * 100, 2) if branch_rate else None,
+            "lines_covered": int(lines_covered) if lines_covered and lines_covered.isdigit() else None,
+            "lines_total": int(lines_valid) if lines_valid and lines_valid.isdigit() else None,
+        }
+    if filename.endswith(".json"):
+        data = json.loads(raw)
+        total = data.get("total") if isinstance(data, dict) else None
+        if isinstance(total, dict) and "lines" in total:
+            lines = total["lines"]
+            return {
+                "format": "istanbul",
+                "line_percent": float(lines.get("pct", 0)),
+                "lines_covered": int(lines.get("covered", 0)),
+                "lines_total": int(lines.get("total", 0)),
+            }
+    if filename.endswith(".out"):
+        lines = raw.decode(errors="replace").splitlines()
+        if not lines or not lines[0].startswith("mode:"):
+            return None
+        total_stmts = covered_stmts = 0
+        for row in lines[1:]:
+            parts = row.split()
+            if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+                stmts, count = int(parts[1]), int(parts[2])
+                total_stmts += stmts
+                if count > 0:
+                    covered_stmts += stmts
+        if total_stmts > 0:
+            return {
+                "format": "go_cover",
+                "line_percent": round(100.0 * covered_stmts / total_stmts, 2),
+                "lines_covered": covered_stmts,
+                "lines_total": total_stmts,
+            }
+    return None
+
+
+def artifact_data(db, run, workflow, detail, key_suffix, artifacts):
+    expected = f"devsecops-{detail['run_attempt']}-{key_suffix}"
     matches = [item for item in artifacts if item["name"] == expected]
     if len(matches) != 1 or not 0 < matches[0]["size_in_bytes"] <= MAX_EVIDENCE:
         raise ValueError("report artifact missing or too large")
@@ -150,9 +249,21 @@ def artifact_data(db, run, workflow, detail, stage, artifacts):
     return metadata, raw, digest
 
 
+def _store_artifact(db, run, row, attempt, metadata, kind: str, filename: str, raw: bytes) -> Artifact:
+    digest = hashlib.sha256(raw).hexdigest()
+    expires = timestamp(metadata.get("expires_at")) or (now() + timedelta(days=7))
+    artifact = Artifact(**scope_for(run), stage_id=row.id, attempt_id=attempt.id,
+                        filename=filename, kind=kind, size=len(raw), sha256=digest,
+                        expires_at=expires, storage_key=digest, local_bytes=raw)
+    db.add(artifact)
+    db.flush()
+    emit(db, run, "stage.artifact", stage=row.key, artifact_id=str(artifact.id), artifact_kind=artifact.kind)
+    return artifact
+
+
 def collect(db, run, workflow, detail, row, spec, attempt, job, artifacts):
     result = {}
-    if spec.adapter in {"build", "test", "checkout"}:
+    if spec.adapter in {"build", "test", "checkout", "deploy"}:
         try:
             payload = remote(db, run, workflow, "job_log", run_id=detail["id"], object_id=job["id"])
             raw = base64.b64decode(payload["content"], validate=True).decode(errors="replace")
@@ -162,28 +273,47 @@ def collect(db, run, workflow, detail, row, spec, attempt, job, artifacts):
                 db.add(Log(**scope_for(run), stage_id=row.id, attempt_id=attempt.id,
                            sequence=sequence, level="info", text=safe))
             result["logs"] = "available"
-        except Problem:
-            result["logs"] = "unavailable"
+        except Problem as err:
+            result["logs"] = "delayed" if err.code == "github_logs_delayed" else "unavailable"
     if spec.adapter == "scan":
         scan = ScanOutput(scanner=spec.scanner, status="failed", reason="protocol")
         try:
-            _, raw, _ = artifact_data(db, run, workflow, detail, spec, artifacts)
-            filename = "sbom.cdx.json" if spec.scanner == "syft" else "report.json"
-            report = archive_member(raw, filename).decode()
-            if job["conclusion"] != "success":
-                raise ValueError("scanner did not complete successfully")
+            metadata, raw, _ = artifact_data(db, run, workflow, detail, spec.id, artifacts)
             manifest = json.loads(archive_member(raw, "manifest.json"))
             _, version = SCANNER_IMAGES[spec.scanner]
             if manifest["scanner"] != spec.scanner or manifest["version"] != version:
                 raise ValueError("unexpected scanner provenance")
+            subject_digest = manifest.get("subject_digest") or ""
+            if spec.scanner == "syft":
+                report = archive_member(raw, "sbom.cdx.json").decode()
+                spdx_raw = archive_member(raw, "sbom.spdx.json")
+                parse_spdx(json.loads(spdx_raw.decode()))
+                _store_artifact(db, run, row, attempt, metadata, "sbom_spdx", f"{row.key}.spdx.json", spdx_raw)
+            else:
+                found = archive_optional_member(raw, ("report.json", "report.sarif"))
+                if not found:
+                    raise ValueError("missing scanner report")
+                report = found[1].decode()
+                if spec.scanner in {"trivy-image", "grype-image"}:
+                    img_meta_pair = archive_optional_member(raw, ("image-metadata.json",))
+                    if img_meta_pair:
+                        img_meta = json.loads(img_meta_pair[1].decode())
+                        if subject_digest and img_meta.get("image_digest") != subject_digest:
+                            raise ValueError("image metadata digest mismatch")
+                        _store_artifact(db, run, row, attempt, metadata, "image_metadata",
+                                        f"{row.key}-image-metadata.json", img_meta_pair[1])
             database = None
-            if spec.scanner in {"trivy", "grype"}:
+            if spec.scanner in {"trivy", "trivy-image", "grype", "grype-image"}:
                 advisory = json.loads(archive_member(raw, "db-version.json"))
-                database = advisory.get("VulnerabilityDB", {}).get("UpdatedAt") if spec.scanner == "trivy" else advisory.get("built")
-            scan = ScanOutput(scanner=spec.scanner, status="completed", report=report, version=version,
-                              image_digest=manifest["image_digest"], ruleset="managed-github-v1" if spec.scanner != "semgrep" else "registry-default",
-                              database_updated_at=database)
-        except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+                database = (advisory.get("VulnerabilityDB", {}).get("UpdatedAt")
+                            if spec.scanner.startswith("trivy") else advisory.get("built"))
+            scan = ScanOutput(
+                scanner=spec.scanner, status="completed", report=report, version=version,
+                image_digest=manifest["image_digest"], subject_digest=subject_digest,
+                ruleset="managed-github-v1" if spec.scanner != "semgrep" else "registry-default",
+                database_updated_at=database,
+            )
+        except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError, InvalidReport):
             pass
         recorded = record(db, run, row, attempt, scan)
         result["report"] = recorded.status
@@ -195,34 +325,61 @@ def collect(db, run, workflow, detail, row, spec, attempt, job, artifacts):
         elif policy.severity_threshold and any(count and SEVERITIES.get(key, 0) >= SEVERITIES[policy.severity_threshold]
                                                for key, count in recorded.counts.items()):
             set_stage(db, run, row, "blocked", "A scanner finding met the configured severity threshold.")
-    elif (spec.adapter == "build" and spec.output and spec.output != "."
-          or spec.adapter == "test" and spec.report_format == "junit" or spec.adapter == "package"):
-        try:
-            metadata, raw, digest = artifact_data(db, run, workflow, detail, spec, artifacts)
-            if spec.adapter == "test":
+    elif spec.adapter == "test":
+        summary = None
+        if spec.report_format == "junit":
+            try:
+                _, raw, _ = artifact_data(db, run, workflow, detail, spec.id, artifacts)
                 summary = junit_summary(archive_member(raw, ".devsecops-junit.xml"))
-                db.add(Result(**scope_for(run), stage_id=row.id, attempt_id=attempt.id, summary=summary))
-                emit(db, run, "stage.tests", stage=row.key, passed=summary["passed"], failed=summary["failed"])
-                result["report"] = "available"
-            elif spec.adapter == "package":
-                manifest = json.loads(archive_member(raw, "inventory.json"))
-                allowed = {item["id"]: item for item in artifacts}
-                items = manifest["artifacts"]
-                if not isinstance(items, list) or not all(isinstance(item, dict) and item.get("id") in allowed
-                     and all(item.get(field) == allowed[item["id"]].get(field) for field in ("name", "digest", "size_in_bytes"))
-                     for item in items):
-                    raise ValueError("invalid package inventory")
-                result["artifact"] = "inventory-verified"
-            else:
-                artifact = Artifact(**scope_for(run), stage_id=row.id, attempt_id=attempt.id,
-                                    filename=f"{row.key}.zip", kind="build_output", size=len(raw), sha256=digest,
-                                    expires_at=timestamp(metadata["expires_at"]), storage_key=digest, local_bytes=raw)
-                db.add(artifact)
-                db.flush()
-                emit(db, run, "stage.artifact", stage=row.key, artifact_id=str(artifact.id), artifact_kind=artifact.kind)
-                result["artifact"] = "available"
+            except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError, ElementTree.ParseError):
+                result["report"] = "unavailable"
+        cov_data = None
+        try:
+            _, cov_raw, _ = artifact_data(db, run, workflow, detail, f"{spec.id}-coverage", artifacts)
+            found = archive_optional_member(cov_raw, ("coverage.xml", "coverage/coverage-summary.json", "cover.out"))
+            if found:
+                cov_data = coverage_summary(found[1], found[0])
         except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError, ElementTree.ParseError):
-            result["report" if spec.adapter == "test" else "artifact"] = "unavailable"
+            pass
+        if summary:
+            if cov_data:
+                summary["coverage"] = cov_data
+            db.add(Result(**scope_for(run), stage_id=row.id, attempt_id=attempt.id, summary=summary))
+            emit(db, run, "stage.tests", stage=row.key, passed=summary["passed"], failed=summary["failed"])
+            result["report"] = "available"
+    elif spec.adapter == "package":
+        try:
+            metadata, raw, _ = artifact_data(db, run, workflow, detail, spec.id, artifacts)
+            manifest = json.loads(archive_member(raw, "inventory.json"))
+            allowed = {item["id"]: item for item in artifacts}
+            items = manifest["artifacts"]
+            if not isinstance(items, list) or not all(isinstance(item, dict) and item.get("id") in allowed
+                 and all(item.get(field) == allowed[item["id"]].get(field) for field in ("name", "digest", "size_in_bytes"))
+                 for item in items):
+                raise ValueError("invalid package inventory")
+            _store_artifact(db, run, row, attempt, metadata, "execution_summary", f"{row.key}-inventory.json", raw)
+            result["artifact"] = "inventory-verified"
+        except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+            result["artifact"] = "unavailable"
+    elif spec.adapter == "deploy":
+        try:
+            metadata, raw, _ = artifact_data(db, run, workflow, detail, spec.id, artifacts)
+            report_bytes = archive_member(raw, "deployment-report.json")
+            report_json = json.loads(report_bytes.decode())
+            if report_json.get("commit_sha") != run.source["commit_sha"]:
+                raise ValueError("deployment report commit mismatch")
+            _store_artifact(db, run, row, attempt, metadata, "deployment_report",
+                            f"{row.key}-report.json", report_bytes)
+            result["deployment_report"] = "available"
+        except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+            result["deployment_report"] = "unavailable"
+    elif spec.adapter == "build" and spec.output and spec.output != ".":
+        try:
+            metadata, raw, digest = artifact_data(db, run, workflow, detail, spec.id, artifacts)
+            _store_artifact(db, run, row, attempt, metadata, "build_output", f"{row.key}.zip", raw)
+            result["artifact"] = "available"
+        except (Problem, ValueError, KeyError, TypeError, zipfile.BadZipFile, RuntimeError):
+            result["artifact"] = "unavailable"
     return result
 
 
@@ -250,6 +407,13 @@ def projection(db, run, tracking, workflow, detail):
                       if phase in {"failed", "timed_out", "canceled"} else None)
             row.completed_at = timestamp(job["completed_at"]) if phase in TERMINAL else None
     if detail["status"] != "completed":
+        delayed_info = {
+            key: {"logs": "delayed"}
+            for key in jobs
+            if specs[key].adapter in {"build", "test", "checkout", "deploy"} and not tracking.evidence.get(key)
+        }
+        if delayed_info:
+            tracking.evidence = {**tracking.evidence, **delayed_info}
         set_run(db, run, status_for(detail))
         run.started_at = timestamp(detail["run_started_at"])
         return
@@ -258,14 +422,13 @@ def projection(db, run, tracking, workflow, detail):
         tracking.evidence = {**tracking.evidence, "artifacts": {"items": artifacts}}
     else:
         artifacts = tracking.evidence["artifacts"]["items"]
-    remaining = [key for key in jobs if key not in tracking.evidence]
+    remaining = [key for key in jobs if not (tracking.evidence.get(key) or {}).get("collected")]
     if remaining:
         key = remaining[0]
         job, row, spec = jobs[key], stages[key], specs[key]
         scoped = scope_for(run)
         worker = db.scalar(select(Worker).where(Worker.profile == "github-actions").limit(1))
         if worker is None:
-            # This identity is an evidence writer. No runner enrollment or lease token is issued for it.
             lock = db.execute(text("SELECT pg_advisory_xact_lock(2071327551)"))
             lock.close()
             worker = db.scalar(select(Worker).where(Worker.profile == "github-actions").limit(1))
@@ -301,8 +464,16 @@ def projection(db, run, tracking, workflow, detail):
     set_run(db, run, status if status != "skipped" else "blocked", reason)
     run.started_at = timestamp(detail["run_started_at"])
     run.completed_at = timestamp(detail["updated_at"]) or now()
+    finish_verification(db, run)
     if tracking.action is None:
         tracking.next_poll_at = None
+
+
+def _rate_limit_wait(error: Problem) -> int:
+    for issue in error.issues or []:
+        if issue.get("code") == "retry_after" and str(issue.get("message", "")).isdigit():
+            return min(3600, max(15, int(issue["message"])))
+    return 120
 
 
 def tick():
@@ -315,6 +486,7 @@ def tick():
         tracking = db.scalar(select(GitHubExecution).where(GitHubExecution.run_id == run_id).with_for_update())
         workflow = db.get(WorkflowRevision, tracking.workflow_id)
         tracking.next_poll_at = now() + POLL_INTERVAL
+        tracking.rate_limited_until = None
         try:
             if (dispatch or action in {"retry", "rerun"}) and current_policy(db, run).model_dump() != run.policy:
                 raise Problem(409, "github_policy_changed", "Execution policy changed before the GitHub request.")
@@ -324,7 +496,15 @@ def tick():
                 set_run(db, run, "preparing")
                 emit(db, run, "github.dispatch_submitted", run_id=tracking.provider_run_id)
             elif not tracking.provider_run_id:
-                candidates = remote(db, run, workflow, "discover", request_id=str(run.id))["items"]
+                req = str(run.id) if run.trigger in {"manual", "rerun", "remediation"} else None
+                candidates = remote(db, run, workflow, "discover", request_id=req)["items"]
+                if not req:
+                    candidates = [
+                        item for item in candidates
+                        if item.get("head_sha") == run.source["commit_sha"]
+                        and item.get("head_branch") == run.source["branch"]
+                        and item.get("event") == run.trigger
+                    ]
                 if len(candidates) == 1:
                     tracking.provider_run_id = candidates[0]["id"]
                 elif len(candidates) > 1 or now() - tracking.dispatch_started_at > SUBMITTED:
@@ -348,6 +528,12 @@ def tick():
                 projection(db, run, tracking, workflow, detail)
             tracking.failures = 0
         except Problem as error:
+            if error.status == 429:
+                wait = _rate_limit_wait(error)
+                tracking.rate_limited_until = now() + timedelta(seconds=wait)
+                tracking.next_poll_at = tracking.rate_limited_until
+                emit(db, run, "github.rate_limited", retry_after_seconds=wait)
+                return True
             tracking.failures += 1
             if error.status in {403, 409, 422} or tracking.failures >= 8:
                 mark_failure(db, run, tracking, error.title if error.status in {403, 409, 422} else
@@ -358,10 +544,51 @@ def tick():
     return True
 
 
+def reconcile_missed_runs() -> int:
+    enrolled = 0
+    with Session(engine()) as db, db.begin():
+        targets = [dict(row) for row in db.scalars(text("SELECT public.github_active_projects_for_poll()")).all()]
+        for target in targets:
+            try:
+                discovered = call("source", "/v1/github-actions", {
+                    "operation": "discover",
+                    "path": target["full_name"],
+                    "repository_id": int(target["external_id"]),
+                    "branch": target["branch"],
+                    "credential": {
+                        "binding": sealed_item("integration", target["organization_id"], target["connection_id"]),
+                        "envelope": target["credential"],
+                    },
+                }, identity="EXECUTION_SOURCE_TOKEN")["items"]
+            except Problem as err:
+                if err.status == 429:
+                    break
+                continue
+            for item in discovered[:10]:
+                trig = item.get("event") if item.get("event") in {"push", "pull_request"} else "github"
+                res = db.scalar(text(
+                    "SELECT public.github_enroll_remote_run(:conn, :repo, :branch, :sha, :trig, :run_id, :attempt, NULL, :title, :ts)"
+                ), {
+                    "conn": target["connection_id"], "repo": target["external_id"],
+                    "branch": item.get("head_branch"), "sha": item.get("head_sha"), "trig": trig,
+                    "run_id": item.get("id"), "attempt": item.get("run_attempt", 1),
+                    "title": item.get("display_title"),
+                    "ts": timestamp(item.get("updated_at") or item.get("created_at")),
+                })
+                if res and res.get("status") == "enrolled":
+                    enrolled += 1
+    return enrolled
+
+
 async def reconcile_loop():
+    ticks = 0
     while True:
         try:
             busy = await asyncio.to_thread(tick)
+            ticks += 1
+            if ticks >= 15:
+                ticks = 0
+                await asyncio.to_thread(reconcile_missed_runs)
         except Exception as error:
             logger.error("GitHub reconciliation error type=%s", type(error).__name__)
             busy = False

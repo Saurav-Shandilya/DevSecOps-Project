@@ -366,7 +366,6 @@ input:read-only { background: var(--background); }
 .wizard-progress .onboarding-list button { text-align: left; font-weight: 620; font-size: 13px; }
 .wizard-progress .onboarding-list button:hover { text-decoration: underline; }
 .wizard-progress .onboarding-list small { display: block; color: var(--muted); font-size: 11px; }
-.wizard-progress .onboarding-list li:nth-child(n + 5) .step-number { border-style: dashed; }
 .wizard-main { min-width: 0; }
 .wizard-repo-context { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .wizard-repo-context strong, .wizard-repo-context code { overflow-wrap: anywhere; }

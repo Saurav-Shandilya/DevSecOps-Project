@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Check, FileCode2, FolderTree, GitBranch, ScanLine } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, FileCode2, FolderTree, GitBranch, KeyRound, ScanLine, ShieldCheck, Wrench } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { builder, request, scope, workspaceUrl } from '@/api'
@@ -16,6 +16,24 @@ const PipelinePolicy = lazy(() => import('@/pipelines/builder').then(module => (
 const PipelineReview = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelineReview })))
 const TargetSetup = lazy(() => import('@/delivery/workspace').then(module => ({ default: module.TargetSetup })))
 
+function mapBackendStep(backendStep?: number, hasBuild?: boolean): number {
+  if (!backendStep || backendStep <= 1) return 1
+  if (hasBuild || backendStep >= 4) return backendStep >= 5 ? 3 : 3
+  return 2
+}
+
+function scannerHints(report: Detection): string[] {
+  const langs = new Set([
+    ...report.languages.map(l => l.toLowerCase()),
+    ...report.services.map(s => s.language.toLowerCase()),
+  ])
+  const recommended = ['Semgrep (SAST)', 'Gitleaks (Secrets)', 'Trivy (Dependencies & Config)', 'Syft (SBOM)']
+  if (langs.has('python')) recommended.push('Bandit (Python Security)')
+  if (langs.has('go')) recommended.push('Gosec (Go Security)')
+  if (report.dockerfiles.length > 0) recommended.push('Hadolint (Dockerfile)', 'Grype & Trivy Container', 'OWASP ZAP (Preview DAST)')
+  return recommended
+}
+
 export function RepositoryWizard() {
   const { projectId } = useParams()
   const { workspace, user } = useWorkspace()
@@ -23,6 +41,10 @@ export function RepositoryWizard() {
   const [parameters, setParameters] = useSearchParams()
   const [createRecord, setCreateRecord] = useState(false)
   const [fixture, setFixture] = useState('')
+  const [configSection, setConfigSection] = useState<'build' | 'variables'>(
+    parameters.get('section') === 'variables' ? 'variables' : 'build',
+  )
+  const detectAttempted = useRef<string>('')
   const client = useQueryClient()
   const base = projectId ? projectPath(workspace.id, projectId) : ''
   const org = scope(workspace.id)
@@ -37,24 +59,52 @@ export function RepositoryWizard() {
     queryFn: () => request<{ items: { key: string; name: string }[] }>(org + '/execution-fixtures'),
   })
   const draft = query.data
-  const max = draft?.step === 5 ? 8 : draft?.step ?? 1
-  const requested = Number(parameters.get('step') || max)
-  const step = requested >= 1 && requested <= max && Number.isInteger(requested) && parameters.has('step')
-    ? requested : draft?.step ?? 1
+  const max = draft?.build || (draft?.step ?? 1) >= 4 ? 4 : draft && draft.step >= 2 ? 2 : 1
+  const rawStep = Number(parameters.get('step') || 0)
+  const normalizedParam = rawStep >= 8 ? 4 : rawStep >= 5 ? 3 : rawStep >= 2 && rawStep <= 4 ? 2 : rawStep
+  const defaultUiStep = draft ? mapBackendStep(draft.step, Boolean(draft.build)) : 1
+  const step = parameters.has('step') && normalizedParam >= 1 && normalizedParam <= max ? normalizedParam : defaultUiStep
   const editable = builder(workspace.role)
   const save = useMutation({
-    mutationFn: ({ path, method, body }: { path: string; method: string; body: object }) =>
+    mutationFn: ({ path, method, body }: { path: string; method: string; body: object; after?: 'variables' | 'pipeline' | 'stay' }) =>
       request<Draft>(path, { method, csrf: user.csrf_token, body }),
     onSuccess: (result, action) => {
       client.setQueryData(['onboarding', workspace.id, result.project_id], result)
       for (const domain of ['projects', 'workspace-repositories', 'overview', 'project', 'audit']) {
         void client.invalidateQueries({ queryKey: [domain, workspace.id] })
       }
-      if (!projectId) navigate(projectUrl + '/' + result.project_id + '/onboarding')
-      else setParameters({ step: action.path.endsWith('/detect') ? '2' : String(result.step) })
+      if (!projectId) {
+        navigate(projectUrl + '/' + result.project_id + '/onboarding?step=2')
+      } else if (action.after === 'variables') {
+        setConfigSection('variables')
+        setParameters({ step: '2', section: 'variables' })
+      } else if (action.after === 'pipeline') {
+        setParameters({ step: '3' })
+      } else if (action.after === 'stay') {
+        setParameters({ step: '2' })
+      } else if (action.path.endsWith('/detect')) {
+        setParameters({ step: '2' })
+      } else {
+        setParameters({ step: String(mapBackendStep(result.step, Boolean(result.build))) })
+      }
     },
   })
-  function go(number: number) { save.reset(); setParameters({ step: String(number) }) }
+
+  useEffect(() => {
+    if (projectId && draft && step === 2 && draft.repository && !draft.detection && !save.isPending) {
+      const marker = `${draft.project_id}:${draft.repository.commit_sha}:${draft.revision}`
+      if (detectAttempted.current !== marker) {
+        detectAttempted.current = marker
+        save.mutate({ path: base + '/onboarding/detect', method: 'POST', body: { revision: draft.revision }, after: 'stay' })
+      }
+    }
+  }, [projectId, draft, step, base, save])
+
+  function go(number: number, section?: 'build' | 'variables') {
+    save.reset()
+    if (section) setConfigSection(section)
+    setParameters(section ? { step: String(number), section } : { step: String(number) })
+  }
   if (projectId && query.isPending) return <Skeleton />
   if (query.isError) return <Failure error={query.error} retry={() => void query.refetch()} />
   if (!editable) return <Empty icon={GitBranch} title="Project onboarding requires write access"
@@ -64,7 +114,7 @@ export function RepositoryWizard() {
     action={<Button asChild variant="outline"><Link to={projectUrl + '/' + draft.project_id}>Project details</Link></Button>} />
   const metadata = draft?.repository
   return <>
-    <PageHeading title="Import & deploy" description="Connect a repository, approve its configuration, and run build and test jobs."
+    <PageHeading title="Import & deploy" description="Select repository, configure project, customize pipeline graph, and launch."
       actions={projectId ? <Button asChild variant="outline"><Link to={projectUrl + '/' + projectId}><ArrowLeft size={15} /> Project details</Link></Button>
         : <Button variant="outline" onClick={() => setCreateRecord(true)}>Create project record</Button>} />
     <div className="wizard-layout">
@@ -73,12 +123,13 @@ export function RepositoryWizard() {
         <ol className="onboarding-list">
           {onboarding.map((item, index) => {
             const number = index + 1
-            const available = number <= max && number !== 7
+            const available = number <= max
+            const done = number < max || (number === 1 && Boolean(draft?.repository)) || (number === 2 && Boolean(draft?.build))
             return <li key={item.title} data-current={number === step || undefined}>
-              <span className="step-number">{number < (draft?.step ?? 1) ? <Check size={16} /> : String(number).padStart(2, '0')}</span>
+              <span className="step-number">{done && number !== step ? <Check size={16} /> : String(number).padStart(2, '0')}</span>
               <div>{available ? <button type="button" aria-current={number === step ? 'step' : undefined}
                 disabled={save.isPending} onClick={() => go(number)}>{item.title}</button> : <strong>{item.title}</strong>}
-              <small>{number === 7 ? `Phase ${item.phase} · Planned` : number < (draft?.step ?? 1) ? 'Saved' : number === step ? 'In progress' : 'Upcoming'}</small></div>
+              <small>{number === step ? 'In progress' : done ? 'Ready' : 'Upcoming'}</small></div>
             </li>
           })}
         </ol>
@@ -88,9 +139,9 @@ export function RepositoryWizard() {
           <strong>{metadata.full_name}</strong><span className="tag">{metadata.branch}</span><code title={metadata.commit_sha}>{metadata.commit_sha.slice(0, 12)}</code>
         </div>}
         {step === 1 && <section className="panel">
-          <header className="panel-header"><div><h2>Choose a repository</h2><p>Find a public repository or choose one from an authorized connection.</p></div></header>
+          <header className="panel-header"><div><h2>1. Select Repository</h2><p>Connect GitHub or GitLab or pick an authorized repository. AI provider setup is optional and never blocks onboarding.</p></div></header>
           {metadata?.provider === 'fixture' ? <Empty title="Synthetic repository" detail="This demonstration uses a pinned, bundled Git commit."
-            action={<Button onClick={() => go(2)}>Project detection</Button>} /> : <div className="panel-form"><RepositoryChoice initial={
+            action={<Button onClick={() => go(2)}>Configure Project<ArrowRight size={16} /></Button>} /> : <div className="panel-form"><RepositoryChoice initial={
               metadata ? { ...metadata, provider: metadata.provider } : undefined} saving={save.isPending} error={save.error}
             onSave={selection => {
               const projectName = selection.full_name.split('/').at(-1) ?? selection.full_name
@@ -107,44 +158,65 @@ export function RepositoryWizard() {
               })}>Import example</Button></div>
           </details> : null}
         </section>}
-        {step === 2 && draft && <section className="panel">
-          <header className="panel-header"><div><h2>Project detection</h2><p>Inspect manifests and source references at the pinned commit.</p></div></header>
-          {draft.detection ? <div className="panel-form">
-            <DetectionPanel report={draft.detection} />
-            <div className="form-actions"><Button variant="outline" onClick={() => go(1)}><ArrowLeft size={15} /> Back</Button>
-              <Button onClick={() => go(3)}>Review build settings<ArrowRight size={16} /></Button></div>
-          </div> : <Empty icon={ScanLine} title="Analyze this repository"
-            detail="Detection reads source and configuration files without installing dependencies or starting the application."
-            action={<Button disabled={save.isPending} onClick={() => save.mutate({
-              path: base + '/onboarding/detect', method: 'POST', body: { revision: draft.revision },
-            })}>{save.isPending ? 'Analyzing commit…' : 'Analyze repository'}</Button>} />}
-          {save.isError && <Failure error={save.error} retry={() => void query.refetch()} />}
-        </section>}
-        {step === 3 && draft && <section className="panel">
-          <header className="panel-header"><div><h2>Build configuration</h2><p>Review suggestions and adapt them to the application you want to deploy.</p></div></header>
-          <div className="panel-form"><BuildForm key={draft.revision} draft={draft} onBack={() => go(2)}
-            busy={save.isPending} error={save.error} onSave={configuration => save.mutate({
-              path: base + '/onboarding/build', method: 'PUT', body: { configuration, revision: draft.revision },
-            })} /></div>
-        </section>}
-        {step === 4 && draft && <EnvironmentsPanel draft={draft} onPublished={() => go(5)} />}
-        {step === 5 && draft && <div className="pipeline-stack">
-          <section className="panel pipeline-toolbar"><h2>Configuration saved</h2><div className="pipeline-filters">
-            <Button size="small" variant="outline" onClick={() => go(4)}>Configure another environment</Button>
-            <Button asChild size="small" variant="outline"><Link to={projectUrl + '/' + draft.project_id + '?tab=history'}>
-              View configuration history</Link></Button></div></section>
-          <Suspense fallback={<Skeleton />}><PipelineBuilder draft={draft} /></Suspense>
-          <div className="form-actions"><Button onClick={() => go(6)}>Review execution policy<ArrowRight size={16} /></Button></div>
+        {step === 2 && draft && <div className="pipeline-stack">
+          <section className="panel">
+            <header className="panel-header"><div><h2>2. Configure Project</h2><p>Automatic detection identifies languages, build/test commands, Dockerfiles, and recommended security scanners.</p></div>
+              <div className="pipeline-filters">
+                <Button size="small" variant={configSection === 'build' ? 'default' : 'outline'} onClick={() => setConfigSection('build')}>
+                  <Wrench size={14} /> Detection & Build</Button>
+                <Button size="small" variant={configSection === 'variables' ? 'default' : 'outline'} onClick={() => setConfigSection('variables')}>
+                  <KeyRound size={14} /> Variables & Secrets</Button>
+                <Button size="small" variant="outline" disabled={save.isPending} onClick={() => save.mutate({
+                  path: base + '/onboarding/detect', method: 'POST', body: { revision: draft.revision }, after: 'stay',
+                })}><ScanLine size={14} /> Re-detect</Button>
+              </div>
+            </header>
+            {save.isPending && !draft.detection ? <div className="panel-form"><Skeleton /><p className="muted">Analyzing repository manifests and recommending scanners at {draft.repository?.commit_sha.slice(0, 12)}…</p></div> : null}
+            {save.isError && <div className="panel-form"><Failure error={save.error} retry={() => save.mutate({
+              path: base + '/onboarding/detect', method: 'POST', body: { revision: draft.revision }, after: 'stay',
+            })} /></div>}
+            {configSection === 'build' && draft.detection && <div className="panel-form pipeline-stack">
+              <DetectionPanel report={draft.detection} />
+              <div className="pipeline-review-grid">
+                <div><small>Recommended scanners</small><div className="technology-tags" style={{ marginTop: 6 }}>
+                  {scannerHints(draft.detection).map(item => <span className="tag" key={item}><ShieldCheck size={12} /> {item}</span>)}
+                </div></div>
+              </div>
+              <BuildForm key={draft.revision} draft={draft} onBack={() => go(1)}
+                busy={save.isPending} error={save.error} onSave={configuration => save.mutate({
+                  path: base + '/onboarding/build', method: 'PUT', body: { configuration, revision: draft.revision }, after: 'variables',
+                })} />
+            </div>}
+            {configSection === 'variables' && <div className="panel-form pipeline-stack">
+              <EnvironmentsPanel draft={draft} onPublished={() => go(3)} />
+              <div className="form-actions">
+                <Button type="button" variant="outline" onClick={() => setConfigSection('build')}><ArrowLeft size={15} /> Build settings</Button>
+                {draft.build && <Button type="button" onClick={() => go(3)}>Continue to Generate Pipeline<ArrowRight size={16} /></Button>}
+              </div>
+            </div>}
+          </section>
         </div>}
-        {step === 6 && draft && <div className="pipeline-stack"><Suspense fallback={<Skeleton />}><PipelinePolicy draft={draft} /></Suspense>
-          <div className="form-actions"><Button variant="outline" onClick={() => go(5)}>Back to pipeline</Button>
-            <Button variant="outline" onClick={() => go(7)}>Configure deployment</Button>
-            <Button onClick={() => go(8)}>Review and start<ArrowRight size={16} /></Button></div></div>}
-        {step === 7 && draft && <div className="pipeline-stack"><Suspense fallback={<Skeleton />}>
-          <TargetSetup project={draft.project_id} /></Suspense><div className="form-actions">
-          <Button variant="outline" onClick={() => go(6)}>Back to policy</Button>
-          <Button onClick={() => go(8)}>Continue to review<ArrowRight size={16} /></Button></div></div>}
-        {step === 8 && draft && <Suspense fallback={<Skeleton />}><PipelineReview draft={draft} /></Suspense>}
+        {step === 3 && draft && <div className="pipeline-stack">
+          <section className="panel pipeline-toolbar"><div><h2>3. Generate Pipeline</h2>
+            <small className="muted">Drag components from the Stage Library, connect dependencies, inspect GitHub Actions YAML, and save a validated version.</small></div>
+            <div className="pipeline-filters">
+              <Button size="small" variant="outline" onClick={() => go(2)}><ArrowLeft size={14} /> Project settings</Button>
+              <Button size="small" onClick={() => go(4)}>Review & Launch<ArrowRight size={15} /></Button>
+            </div>
+          </section>
+          <Suspense fallback={<Skeleton />}><PipelineBuilder draft={draft} /></Suspense>
+          <details className="panel pipeline-fixtures"><summary>Execution policy & security thresholds</summary>
+            <div style={{ marginTop: 12 }}><Suspense fallback={<Skeleton />}><PipelinePolicy draft={draft} /></Suspense></div>
+          </details>
+          <details className="panel pipeline-fixtures"><summary>Deployment targets & protection boundaries</summary>
+            <div style={{ marginTop: 12 }}><Suspense fallback={<Skeleton />}><TargetSetup project={draft.project_id} /></Suspense></div>
+          </details>
+          <div className="form-actions">
+            <Button variant="outline" onClick={() => go(2)}><ArrowLeft size={15} /> Back to Configure Project</Button>
+            <Button onClick={() => go(4)}>Review & Launch<ArrowRight size={16} /></Button>
+          </div>
+        </div>}
+        {step === 4 && draft && <Suspense fallback={<Skeleton />}><PipelineReview draft={draft} onEditPipeline={() => go(3)} /></Suspense>}
       </div>
     </div>
     <CreateProject open={createRecord} close={() => setCreateRecord(false)} workspace={workspace} user={user} />

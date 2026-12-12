@@ -254,9 +254,12 @@ Production and external prerequisites from earlier phases remain open. See [Phas
 
 ## GitHub Actions and model-provider migration
 
-The [migration report](docs/github-actions-byo-report.md) records each acceptance check separately. Local provider contract tests and the genuine private Ollama checks carry distinct evidence. GitHub integration tests use synthetic provider responses, and the recorded browser monitoring run uses the local fixture provider.
+The [migration report](docs/github-actions-byo-report.md) records M1–M10 acceptance gates separately. Local provider contract tests and genuine private Ollama checks carry distinct evidence from external GitHub Actions qualification (which requires an authorized private GitHub repository and GitHub App installation credentials).
 
-- Backend regression reported 51 passing tests using real PostgreSQL with contract fixtures for GitHub and hosted APIs. The existing Starlette TestClient deprecation warning remained.
-- `alembic check` reported no new upgrade operations at `20261210_14`. SQLAlchemy reported its pgvector reflection warning.
-- Four frontend unit tests and two foundation Playwright tests passed. The browser verified real authentication, responsive theme persistence, invitations and tenant scope.
-- `actionlint 1.7.12` passed for generated GitHub-hosted and self-hosted workflows.
+- Backend regression (`docker compose --profile test run --rm api-test pytest -q`): **60 passed** in `21.65s` (1 existing Starlette `TestClient` deprecation warning) on real PostgreSQL at schema `20261210_15`, covering Phases 1–6 plus all GitHub App webhook deduplication/auto-enrollment, 8-phase/10-scanner YAML generation & `actionlint`, SARIF/Snyk/SPDX/coverage & ZIP traversal hardening, Go `1.22` runtime approval, OIDC deployment authorization binding & anti-replay, GitHub PR remediation flow, and 3-mode local AI validation.
+- Backend linter (`ruff check --no-cache services/api/devsecops services/api/tests`): **All checks passed**.
+- Schema migration (`docker compose run --rm migrate sh -c "alembic downgrade 20261210_14 && alembic upgrade head"`): downgraded cleanly to `20261210_14` and upgraded cleanly to `20261210_15`.
+- Live local AI & pgvector check against running Compose `ai-gateway`, `ollama`, and `postgres`: verified `/v1/discover-models` (`qwen2.5:1.5b`, `all-minilm:latest`), `/v1/probe-model` (`model_execution_verified: true`), structured JSON `/v1/generate`, 384-dim `/v1/embed`, and `pgvector` cosine distance (`self_distance=0.0`, `cosine_distance=0.8953625173457017`).
+- Native 8-phase / 10-scanner workflow sample (`docs/generated-workflow-sample.yml`, 450 lines): validated cleanly with `actionlint 1.7.12`.
+- Frontend (`apps/web`): `npm run check`, `npm run lint`, `npm test -- --run` (**4 passed** Vitest tests), and `npm run build` all exited `0`.
+- Browser regression (`apps/web` `npx playwright test --reporter=list` against `https://localhost:8443`): **6 passed, 7 skipped** (the 7 skipped tests require optional `DEVSECOPS_LIVE_AI=1` / `DEVSECOPS_LIVE_WORKER=1` / public GitLab live env flags), including live Chromium verification of Go `1.22` (`golang:1.22-bookworm`) in Pipeline Builder, live Ollama connection/probe & 3 local AI connection modes in AI Providers, Agent routing, and Environments governance, with PNG captures in `docs/screenshots/github-byo/`.

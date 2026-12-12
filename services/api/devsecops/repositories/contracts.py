@@ -22,6 +22,7 @@ class Enrollment(Input):
     installation_id: DecimalID | None = None
     installation_repository: Text | None = None
     private_key: SecretStr | None = Field(default=None, max_length=12_000)
+    webhook_secret: SecretStr | None = Field(default=None, min_length=12, max_length=256)
     token: SecretStr | None = Field(default=None, max_length=1024)
 
     @model_validator(mode="after")

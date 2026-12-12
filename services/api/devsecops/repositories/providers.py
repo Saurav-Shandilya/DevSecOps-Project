@@ -47,7 +47,16 @@ def _provider_error(response: httpx.Response) -> None:
     if response.status_code == 429 or response.status_code == 403 and (
         response.headers.get("x-ratelimit-remaining") == "0" or response.headers.get("retry-after")
     ):
-        raise Problem(429, "provider_rate_limited", "The provider rate limit has been reached. Try again later.")
+        retry_after = response.headers.get("retry-after")
+        reset = response.headers.get("x-ratelimit-reset")
+        wait = None
+        if retry_after and retry_after.isdigit():
+            wait = min(3600, max(5, int(retry_after)))
+        elif reset and reset.isdigit():
+            wait = min(3600, max(5, int(reset) - int(time.time())))
+        issues = [{"field": "rate_limit", "code": "retry_after", "message": str(wait)}] if wait else []
+        raise Problem(429, "provider_rate_limited", "The provider rate limit has been reached. Try again later.",
+                      issues=issues)
     if response.status_code in {401, 403}:
         raise Problem(403, "provider_access_denied", "The provider refused this credential or operation.")
     if response.status_code == 404:

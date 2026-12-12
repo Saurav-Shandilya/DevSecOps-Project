@@ -214,8 +214,12 @@ export function WorkspaceRepositories() {
       {connections.data?.items.length ? <ul className="member-list">
         {connections.data.items.map(connection => <li key={connection.id}>
           <span className="project-icon"><ProviderIcon provider={connection.provider} /></span>
-          <div className="member-name"><strong>{connection.label}</strong><small>{providers[connection.provider]} · Verified {dateLabel(connection.verified_at)}</small></div>
-          <span className="tag">{connection.status}</span>
+          <div className="member-name"><strong>{connection.label}</strong>
+            <small>{providers[connection.provider]} · Verified {dateLabel(connection.verified_at)}
+              {connection.provider === 'github' && connection.has_webhook_secret ? ` · App hook /api/v1/webhooks/github/app/${connection.id}` : ''}
+              {connection.installation?.last_event ? ` · Last event: ${String(connection.installation.last_event)}` : ''}</small></div>
+          <span className={connection.status === 'connected' ? 'tag state-good' : 'tag'}>
+            {connection.provider === 'github' && connection.status === 'connected' ? 'GitHub connected' : connection.status}</span>
           {connection.status === 'connected' && manager(workspace.role) && <>
             <Button variant="outline" size="small" disabled={busy === connection.id} onClick={() => void operation(connection, 'verify')}>Verify</Button>
             <Button variant="ghost" size="small" disabled={busy === connection.id}
@@ -278,6 +282,7 @@ function ConnectDialog({ close, onSuccess }: { close: () => void; onSuccess: () 
         provider, label: inputs.get('label'), app_id: inputs.get('app_id'),
         installation_id: inputs.get('installation_id') || undefined,
         installation_repository: inputs.get('installation_repository') || undefined, private_key: privateKey,
+        webhook_secret: inputs.get('webhook_secret') || undefined,
       } : { provider, label: inputs.get('label'), token: inputs.get('token') }
       form.reset()
       await request(scope(workspace.id) + '/connections', { method: 'POST', csrf: user.csrf_token, body })
@@ -295,6 +300,8 @@ function ConnectDialog({ close, onSuccess }: { close: () => void; onSuccess: () 
           <label>Installation ID<input name="installation_id" inputMode="numeric" pattern="[0-9]{1,20}" /></label>
           <label>Detect installation from repository<input name="installation_repository" placeholder="owner/repository" maxLength={250} /></label></div>
         <label>App private key<input type="file" name="private_key" accept=".pem" required /></label>
+        <label>App webhook secret (optional)<input type="password" name="webhook_secret" autoComplete="off" minLength={12} maxLength={256}
+          placeholder="Used to verify GitHub App installation, push, PR and workflow_run events" /></label>
         <p className="muted field-hint">Install the app on authorized repositories with Metadata and Contents read access.</p>
       </> : <>
         <label>Scoped access token<input name="token" type="password" autoComplete="off" maxLength={1024} minLength={10} required /></label>

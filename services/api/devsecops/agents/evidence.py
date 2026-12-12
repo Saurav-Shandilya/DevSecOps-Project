@@ -242,19 +242,45 @@ def execution_events(scope: Scope, _):
 def source_file(scope: Scope, args: SourceInput):
     run = scope.run
     repo = scope.db.scalar(scope.query(Repository))
-    if run is None or repo is None or run.source["provider"] != "fixture":
+    if run is None or repo is None or run.source["provider"] not in {"fixture", "github"}:
         return
     path = args.path or (scope.finding.evidence.get("file", "") if scope.finding else "")
-    if not path:
+    if not path and run.source["provider"] == "fixture":
         path = {"build-failure": "build.js", "test-failure": "app.test.js"}.get(
             run.source["external_repository_id"], "",
         )
     parts = PurePosixPath(path)
+    allowed_suffixes = {".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".java", ".json", ".toml", ".yaml", ".yml", ".md"}
     if not path or parts.is_absolute() or ".." in parts.parts or not identifier(path) or any(
         part.startswith(".") or re.search(r"credential|secret|passwd|private", part, re.I) for part in parts.parts
-    ) or parts.suffix not in {".py", ".js", ".ts", ".go", ".java", ".json", ".toml", ".md"}:
+    ) or (parts.suffix not in allowed_suffixes and parts.name != "Dockerfile"):
         return
     sha = run.source["commit_sha"]
+    if run.source["provider"] == "github":
+        from ..repositories.connections import sealed_item
+        from ..repositories.internal import call
+        from ..repositories.models import Connection
+
+        if not repo.connection_id:
+            return
+        conn = scope.db.get(Connection, repo.connection_id)
+        if not conn or conn.revoked_at or not conn.credential:
+            return
+        try:
+            res = call("source", "/v1/github-actions", {
+                "operation": "source_file", "path": repo.full_name, "repository_id": int(repo.external_id),
+                "commit": sha, "file_path": path,
+                "credential": {"binding": sealed_item("integration", scope.project.organization_id, conn.id),
+                               "envelope": conn.credential},
+            })
+            raw = res["content"]
+        except Problem:
+            return
+        excerpt = redact(raw[:480])
+        evidence = item("file", path, path=path, commit=sha, lines=len(raw.splitlines()), code_excerpt=excerpt)
+        evidence.source["run_id"] = str(run.id)
+        yield evidence
+        return
     data = fixtures.archive(run.source["external_repository_id"], sha)
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
         member = next((row for row in archive if row.name.removeprefix("./") == path and row.isfile()), None)
@@ -346,9 +372,14 @@ def release_readiness(scope: Scope, _):
 
 
 def deployment_evidence(scope: Scope, _):
-    if not scope.deployment_id:
-        return
-    row = scope.db.scalar(scope.query(Deployment).where(Deployment.id == scope.deployment_id))
+    row = None
+    if scope.deployment_id:
+        row = scope.db.scalar(scope.query(Deployment).where(Deployment.id == scope.deployment_id))
+    elif scope.run:
+        row = scope.db.scalar(
+            scope.query(Deployment).join(Release, Release.id == Deployment.release_id)
+            .where(Release.run_id == scope.run.id).order_by(Deployment.created_at.desc()).limit(1)
+        )
     if row is None:
         return
     checks = list(scope.db.scalars(scope.query(DeliveryEvent).where(DeliveryEvent.deployment_id == row.id,

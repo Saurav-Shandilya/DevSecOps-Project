@@ -168,7 +168,7 @@ export function TargetSetup({ project }: { project: string }) {
         <label>Provider<select value={provider} onChange={event => setProvider(event.target.value)}><option value="docker">Local Docker</option>
           <option value="compose">Docker Compose</option></select></label>
         <label>Environment<select name="environment" defaultValue="testing">
-          {environments.map(value => <option key={value} value={value} disabled={value === 'production'}>{words(value)}</option>)}
+          {environments.map(value => <option key={value} value={value}>{words(value)}</option>)}
         </select></label>
         <label>Health timeout (seconds)<input name="timeout" type="number" min={5} max={60} defaultValue={25} required /></label>
         <label>Probe interval (seconds)<input name="interval" type="number" min={1} max={10} defaultValue={2} required /></label>
@@ -206,7 +206,7 @@ export function EnvironmentsPage() {
     {projects.data?.length ? <section className="panel delivery-filters"><label>Project<select value={project}
       onChange={event => setSelected(event.target.value)}>{projects.data.map(value => <option value={value.id} key={value.id}>{value.name}</option>)}
     </select></label><Button asChild variant="outline" size="small"><Link to={workspaceUrl(workspace.id,
-      `/projects/${project}/onboarding?step=4`)}>Runtime variables</Link></Button></section> : null}
+      `/projects/${project}/onboarding?step=2&section=variables`)}>Runtime variables</Link></Button></section> : null}
     {history.error && <Failure error={history.error} />}
     <section className="delivery-environments" aria-label="Project environments">{environments.map(env => {
       const latest = history.data?.items.find(item => item.environment === env)

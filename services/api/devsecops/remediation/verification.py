@@ -67,7 +67,8 @@ def compare(db, proposal, patch, attempt, before_run, after_run):
     after, stages, scans, findings = snapshot(db, after_run)
     new_findings = sorted(str(item) for item in findings.keys() - original_findings.keys())
     failed, incomplete = [], []
-    if (after["commit"] != attempt.operation.get("commit") or after["commit"] != patch.validation["commit"]
+    expected_commit = attempt.operation.get("commit") or patch.validation["commit"]
+    if (after["commit"] != expected_commit
             or before_run.pipeline_version_id != after_run.pipeline_version_id
             or before_run.configuration_id != after_run.configuration_id or before_run.policy != after_run.policy):
         incomplete.append("execution_binding_mismatch")

@@ -30,6 +30,8 @@ class Connection(Base, Created):
     provider: Mapped[str] = mapped_column(String(8))
     label: Mapped[str] = mapped_column(String(100))
     credential: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    webhook_secret: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    installation_meta: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
     verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -247,3 +249,24 @@ class Delivery(Base, Created, ProjectScoped):
     ref: Mapped[str | None] = mapped_column(String(250))
     commit_sha: Mapped[str | None] = mapped_column(String(64))
     trigger_state: Mapped[str] = mapped_column(String(24))
+
+
+class GitHubAppDelivery(Base, Created):
+    __tablename__ = "github_app_deliveries"
+    __table_args__ = (
+        ForeignKeyConstraint(["organization_id", "connection_id"],
+                             ["provider_connections.organization_id", "provider_connections.id"],
+                             name="app_delivery_connection"),
+        UniqueConstraint("connection_id", "delivery_id", name="github_app_delivery_unique"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID]
+    connection_id: Mapped[UUID]
+    delivery_id: Mapped[str] = mapped_column(String(128))
+    body_digest: Mapped[str] = mapped_column(String(64))
+    event: Mapped[str] = mapped_column(String(32))
+    external_repository_id: Mapped[str | None] = mapped_column(String(70))
+    ref: Mapped[str | None] = mapped_column(String(250))
+    commit_sha: Mapped[str | None] = mapped_column(String(64))
+    action: Mapped[str | None] = mapped_column(String(40))

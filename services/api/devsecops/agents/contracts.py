@@ -45,6 +45,7 @@ class Profile(Contract):
     provider: Provider = "ollama"
     model: str = Field(default="qwen2.5:1.5b", pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,119}$")
     endpoint: str = Field(default="", max_length=250)
+    connection_mode: Literal["same_host", "private_network", "remote_tunnel"] = "same_host"
     temperature: float = Field(default=0, ge=0, le=2)
     output_tokens: int = Field(default=512, ge=192, le=2048)
     context_chars: int = Field(default=6000, ge=2000, le=16000)

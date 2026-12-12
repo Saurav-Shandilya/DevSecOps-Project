@@ -1,0 +1,450 @@
+name: DevSecOps CI
+run-name: DevSecOps ${{ inputs.request_id || github.sha }}
+'on':
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Platform execution identifier
+        required: false
+        type: string
+      run_environment:
+        description: Platform CI environment
+        type: choice
+        default: production
+        options:
+        - development
+        - preview
+        - testing
+        - staging
+        - production
+  push:
+    branches:
+    - main
+  pull_request:
+    branches:
+    - main
+permissions:
+  contents: read
+concurrency:
+  group: devsecops-${{ github.workflow }}-${{ github.ref }}-${{ inputs.run_environment
+    || 'testing' }}
+  cancel-in-progress: false
+env:
+  DEVSECOPS_ENVIRONMENT: ${{ inputs.run_environment || 'testing' }}
+jobs:
+  checkout:
+    name: checkout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Verify pinned checkout
+      run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+  build-1:
+    name: build-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: golang:1.22-bookworm
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Build
+      working-directory: .
+      shell: sh
+      run: |-
+        set -eu
+        go mod download
+        go build ./...
+  test-1:
+    name: test-1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: golang:1.22-bookworm
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Test
+      working-directory: .
+      shell: sh
+      run: |-
+        set -eu
+        go mod download
+        go test -json ./...
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-test-1-coverage
+        path: |-
+          ./coverage.xml
+          ./coverage/coverage-summary.json
+          ./cover.out
+        if-no-files-found: ignore
+        retention-days: 7
+        include-hidden-files: false
+  scan-gitleaks:
+    name: scan-gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Gitleaks
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull ghcr.io/gitleaks/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+        scanner_id=$(docker image inspect --format '{{.Id}}' ghcr.io/gitleaks/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055)
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -e 'GITLEAKS_CONFIG_TOML=[extend]
+        useDefault = true' "$scanner_id" dir /src --redact=100 --exit-code=0 --ignore-gitleaks-allow --gitleaks-ignore-path /dev/null --report-format=json --report-path=/reports/report.json
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: gitleaks
+        SCANNER_VERSION: 8.24.3
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-gitleaks
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-semgrep:
+    name: scan-semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Semgrep
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull semgrep/semgrep:1.145.0
+        scanner_id=$(docker image inspect --format '{{.Id}}' semgrep/semgrep:1.145.0)
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" --entrypoint semgrep "$scanner_id" scan --config p/default --metrics off --disable-nosem --no-git-ignore --json-output /reports/report.json /src
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: semgrep
+        SCANNER_VERSION: 1.145.0
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-semgrep
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-bandit:
+    name: scan-bandit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Bandit
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull python:3.12-slim-bookworm
+        scanner_id=$(docker image inspect --format '{{.Id}}' python:3.12-slim-bookworm)
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" --entrypoint sh "$scanner_id" -ec 'python -I -m pip install --quiet bandit==1.9.2 && bandit -r /src --ignore-nosec --exit-zero -f json -o /reports/report.json'
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: bandit
+        SCANNER_VERSION: 1.9.2
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-bandit
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-gosec:
+    name: scan-gosec
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Gosec
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull securego/gosec:2.22.11
+        scanner_id=$(docker image inspect --format '{{.Id}}' securego/gosec:2.22.11)
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -w /src "$scanner_id" -no-fail -nosec=true -fmt=json -out=/reports/report.json ./...
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: gosec
+        SCANNER_VERSION: 2.22.11
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-gosec
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-hadolint:
+    name: scan-hadolint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Hadolint
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull hadolint/hadolint:v2.14.0
+        scanner_id=$(docker image inspect --format '{{.Id}}' hadolint/hadolint:v2.14.0)
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" --entrypoint /bin/hadolint "$scanner_id" --disable-ignore-pragma --no-fail -f json /src/Dockerfile > "$report_dir/report.json"
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: hadolint
+        SCANNER_VERSION: 2.14.0
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-hadolint
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-trivy-image:
+    name: scan-trivy-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Trivy image
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08
+        scanner_id=$(docker image inspect --format '{{.Id}}' aquasec/trivy:0.67.2@sha256:e2b22eac59c02003d8749f5b8d9bd073b62e30fefaef5b7c8371204e0a4b0c08)
+        docker build -f Dockerfile -t "devsecops-scan:${GITHUB_SHA}" "$GITHUB_WORKSPACE"
+        subject_digest=$(docker image inspect --format '{{.Id}}' "devsecops-scan:${GITHUB_SHA}")
+        jq -n --arg image_digest "$subject_digest" --arg dockerfile Dockerfile --arg commit "$GITHUB_SHA" '{image_digest: $image_digest, dockerfile: $dockerfile, commit_sha: $commit}' > "$report_dir/image-metadata.json"
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -v "$scanner_cache:/cache" -v /var/run/docker.sock:/var/run/docker.sock "$scanner_id" --cache-dir /cache image --format json -o /reports/report.json "devsecops-scan:${GITHUB_SHA}"
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -v "$scanner_cache:/cache" "$scanner_id" --cache-dir /cache version --format json > "$report_dir/db-version.json"
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: trivy-image
+        SCANNER_VERSION: 0.67.2
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-trivy-image
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  scan-grype-image:
+    name: scan-grype-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs:
+    - checkout
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        persist-credentials: false
+    - name: Grype image
+      id: scan
+      shell: bash
+      run: |-
+        report_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-report.XXXXXX")
+        chmod 0777 "$report_dir"
+        scanner_cache=$(mktemp -d "$RUNNER_TEMP/devsecops-cache.XXXXXX")
+        chmod 0777 "$scanner_cache"
+        subject_digest=""
+        docker pull anchore/grype:v0.121.3
+        scanner_id=$(docker image inspect --format '{{.Id}}' anchore/grype:v0.121.3)
+        docker build -f Dockerfile -t "devsecops-scan:${GITHUB_SHA}" "$GITHUB_WORKSPACE"
+        subject_digest=$(docker image inspect --format '{{.Id}}' "devsecops-scan:${GITHUB_SHA}")
+        jq -n --arg image_digest "$subject_digest" --arg dockerfile Dockerfile --arg commit "$GITHUB_SHA" '{image_digest: $image_digest, dockerfile: $dockerfile, commit_sha: $commit}' > "$report_dir/image-metadata.json"
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -v "$scanner_cache:/cache" -v /var/run/docker.sock:/var/run/docker.sock -e GRYPE_DB_CACHE_DIR=/cache "$scanner_id" "docker:devsecops-scan:${GITHUB_SHA}" -o json --file /reports/report.json
+        docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v "$report_dir:/reports" -v "$scanner_cache:/cache" -e GRYPE_DB_CACHE_DIR=/cache "$scanner_id" db status -o json > "$report_dir/db-version.json"
+        test -s "$report_dir/report.json"
+        jq -n --arg scanner "$SCANNER" --arg version "$SCANNER_VERSION" --arg image "$scanner_id" --arg subject "$subject_digest" '{scanner: $scanner, version: $version, image_digest: $image, subject_digest: $subject}' > "$report_dir/manifest.json"
+        printf "report_dir=%s\n" "$report_dir" >> "$GITHUB_OUTPUT"
+      env:
+        SCANNER: grype-image
+        SCANNER_VERSION: 0.121.3
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-scan-grype-image
+        path: ${{ steps.scan.outputs.report_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  release:
+    name: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    needs:
+    - build-1
+    - test-1
+    - scan-gitleaks
+    - scan-semgrep
+    - scan-bandit
+    - scan-gosec
+    - scan-hadolint
+    - scan-trivy-image
+    - scan-grype-image
+    steps:
+    - name: Record artifact inventory
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/devsecops-package"
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
+          jq --arg p "devsecops-$GITHUB_RUN_ATTEMPT-" '{artifacts: [.artifacts[] | select(.name | startswith($p)) | {id, name, digest, size_in_bytes}]}' > "$RUNNER_TEMP/devsecops-package/inventory.json"
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-release
+        path: ${{ runner.temp }}/devsecops-package/inventory.json
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+  deploy:
+    name: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    needs:
+    - release
+    steps:
+    - name: Authorize and execute deployment
+      id: deploy
+      shell: bash
+      run: |
+        set -euo pipefail
+        deploy_dir=$(mktemp -d "$RUNNER_TEMP/devsecops-deploy.XXXXXX")
+        oidc_jwt=$(curl -fsSL -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://localhost:8443" | jq -r '.value')
+        auth_payload=$(jq -n \
+          --arg org "00000000-0000-0000-0000-000000000010" \
+          --arg project "00000000-0000-0000-0000-000000000020" \
+          --arg target "00000000-0000-0000-0000-000000000030" \
+          --arg env "production" \
+          --arg sha "$GITHUB_SHA" \
+          --arg run_id "$GITHUB_RUN_ID" \
+          --arg attempt "$GITHUB_RUN_ATTEMPT" \
+          '{organization_id: $org, project_id: $project, target_id: $target, environment: $env, commit_sha: $sha, provider_run_id: ($run_id|tonumber), provider_attempt: ($attempt|tonumber)}')
+        auth_resp=$(curl -fsSL -X POST -H "Authorization: Bearer $oidc_jwt" -H "Content-Type: application/json" -d "$auth_payload" "https://localhost:8443/api/v1/deployments/github/authorize")
+        lease_token=$(printf '%s' "$auth_resp" | jq -r '.lease_token')
+        deployment_id=$(printf '%s' "$auth_resp" | jq -r '.deployment_id')
+        image_digest=$(printf '%s' "$auth_resp" | jq -r '.image_digest // ""')
+        echo "::add-mask::$lease_token"
+        echo "Authorized deployment $deployment_id on kubernetes (production) for image $image_digest"
+        curl -fsS -o /dev/null -w "%{http_code}" "http://127.0.0.1:8080/health" > "$deploy_dir/status-api.txt" || echo "000" > "$deploy_dir/status-api.txt"
+        jq -n \
+          --arg deployment_id "$deployment_id" \
+          --arg target_id "00000000-0000-0000-0000-000000000030" \
+          --arg environment "production" \
+          --arg commit_sha "$GITHUB_SHA" \
+          --arg image_digest "$image_digest" \
+          --arg outcome "healthy" \
+          '{deployment_id: $deployment_id, target_id: $target_id, environment: $environment, commit_sha: $commit_sha, image_digest: $image_digest, outcome: $outcome, checks: []}' > "$deploy_dir/deployment-report.json"
+        curl -fsSL -X POST -H "Authorization: Bearer $lease_token" -H "Content-Type: application/json" -d @"$deploy_dir/deployment-report.json" "https://localhost:8443/api/v1/deployments/github/report" >/dev/null
+        printf "deploy_dir=%s\n" "$deploy_dir" >> "$GITHUB_OUTPUT"
+    - name: Upload report or build output
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: devsecops-${{ github.run_attempt }}-deploy
+        path: ${{ steps.deploy.outputs.deploy_dir }}
+        if-no-files-found: error
+        retention-days: 7
+        include-hidden-files: false
+

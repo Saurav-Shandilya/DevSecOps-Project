@@ -101,7 +101,8 @@ def checkout(body: RepositoryOperation, request: Request):
 
 @app.post("/v1/github-actions")
 def github_actions(body: ActionsOperation, request: Request):
-    if body.operation in {"inspect", "sync", "variable"}:
+    if body.operation in {"inspect", "sync", "variable", "delete_variable", "environment_info",
+                          "source_file", "remediation_pr", "remediation_pr_status"}:
         require_service(request)
     else:
         require_service(request, "EXECUTION_SOURCE_TOKEN")
@@ -115,14 +116,20 @@ def github_actions(body: ActionsOperation, request: Request):
     permissions = {"contents": "read"}
     if body.operation == "sync":
         permissions.update(contents="write", workflows="write", pull_requests="write")
-    elif body.operation == "variable":
+    elif body.operation == "remediation_pr":
+        permissions.update(contents="write", pull_requests="write")
+    elif body.operation == "remediation_pr_status":
+        permissions.update(pull_requests="read")
+    elif body.operation in {"variable", "delete_variable"}:
         if body.environment:
             permissions["environments"] = "write"
         else:
             permissions["secrets" if body.variable_kind == "secret" else "variables"] = "write"
+    elif body.operation == "environment_info":
+        permissions["environments"] = "read"
     elif body.operation in {"dispatch", "cancel", "retry", "rerun"}:
         permissions["actions"] = "write"
-    elif body.operation != "inspect":
+    elif body.operation not in {"inspect", "source_file"}:
         permissions["actions"] = "read"
     with httpx.Client(timeout=httpx.Timeout(15, connect=5), follow_redirects=False, trust_env=False) as transport:
         provider = Provider("github", transport, credential)

@@ -13,6 +13,8 @@ export interface Connection {
   label: string
   status: 'connected' | 'revoked'
   verified_at: string
+  has_webhook_secret?: boolean
+  installation?: Record<string, unknown>
 }
 export interface Repo {
   provider: Provider

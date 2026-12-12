@@ -13,6 +13,7 @@ from sqlalchemy import select, text
 from starlette.concurrency import run_in_threadpool
 
 from ..errors import Problem
+from ..pipelines.github_workflow import WORKFLOW_PATH
 from ..security import DB, Principal
 from ..workspaces import MANAGERS, Scope, audit, require_role
 from .connections import prefix, seal, sealed_item, source
@@ -131,13 +132,17 @@ def receipt_history(db: DB, project: ScopedProject) -> dict:
                      Delivery.organization_id == project.organization_id)
                      .order_by(Delivery.created_at.desc(), Delivery.id).limit(40))
     return {"items": [{"event": row.event, "ref": row.ref, "commit_sha": row.commit_sha,
-                       "created_at": row.created_at, "trigger_state": "verified" if row.event in {"workflow_run", "workflow_job"} else row.trigger_state} for row in rows]}
+                       "created_at": row.created_at,
+                       "trigger_state": "verified" if row.event in {"workflow_run", "workflow_job"} else row.trigger_state}
+                      for row in rows]}
 
 
 def event_fields(provider: str, event: str, data: dict) -> tuple[str, str | None, str | None]:
     if provider == "github":
         if event == "ping":
             return "ping", None, None
+        if event in {"installation", "installation_repositories"}:
+            return event, None, None
         if event in {"workflow_run", "workflow_job"}:
             item = data.get(event) or {}
             return event, item.get("head_branch"), item.get("head_sha")
@@ -155,6 +160,62 @@ def event_fields(provider: str, event: str, data: dict) -> tuple[str, str | None
             changes = data.get("object_attributes") or {}
             return "merge_request", changes.get("source_branch"), (changes.get("last_commit") or {}).get("id")
     return "ignored", None, None
+
+
+def _parse_timestamp(value: str | None) -> datetime | None:
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _enroll_github_event(db: DB, connection_id: UUID | None, ext_repo_id: str, event_type: str,
+                         ref: str | None, sha: str | None, data: dict) -> dict | None:
+    if event_type in {"workflow_run", "workflow_job"}:
+        run = data.get(event_type) or {}
+        if event_type == "workflow_run":
+            path = (run.get("path") or "").split("@", 1)[0]
+            if path and path != WORKFLOW_PATH:
+                return {"status": "unrecognized_workflow"}
+            run_id = run.get("id")
+            display_title = run.get("display_title")
+        else:
+            wf_name = run.get("workflow_name")
+            if wf_name and wf_name not in {"DevSecOps CI"}:
+                return {"status": "unrecognized_workflow"}
+            run_id = run.get("run_id")
+            display_title = None
+        attempt = run.get("run_attempt", 1)
+        if not (type(run_id) is int and 0 < run_id <= 2**63 - 1 and type(attempt) is int and 0 < attempt < 2**31):
+            return {"status": "ignored"}
+        branch = (ref or "").removeprefix("refs/heads/")
+        if not branch:
+            return {"status": "ignored"}
+        event_at = _parse_timestamp(run.get("updated_at") or run.get("completed_at") or run.get("started_at"))
+        trig = run.get("event") if event_type == "workflow_run" and run.get("event") in {"push", "pull_request"} else "github"
+        return db.scalar(text(
+            "SELECT public.github_enroll_remote_run(:conn, :repo, :branch, :sha, :trig, :run_id, :attempt, NULL, :title, :ts)"
+        ), {"conn": connection_id, "repo": ext_repo_id, "branch": branch, "sha": sha, "trig": trig,
+            "run_id": run_id, "attempt": attempt, "title": display_title, "ts": event_at})
+    if event_type == "push" and ref and ref.startswith("refs/heads/"):
+        branch = ref.removeprefix("refs/heads/")
+        return db.scalar(text(
+            "SELECT public.github_enroll_remote_run(:conn, :repo, :branch, :sha, 'push', NULL, NULL, NULL, NULL, now())"
+        ), {"conn": connection_id, "repo": ext_repo_id, "branch": branch, "sha": sha})
+    if event_type == "pull_request":
+        action = data.get("action")
+        if action and action not in {"opened", "reopened", "synchronize", "ready_for_review"}:
+            return {"status": "ignored"}
+        pull = data.get("pull_request") or {}
+        base_branch = (pull.get("base") or {}).get("ref") or (ref or "").removeprefix("refs/heads/")
+        if not base_branch:
+            return {"status": "ignored"}
+        return db.scalar(text(
+            "SELECT public.github_enroll_remote_run(:conn, :repo, :branch, :sha, 'pull_request', NULL, NULL, NULL, NULL, now())"
+        ), {"conn": connection_id, "repo": ext_repo_id, "branch": base_branch, "sha": sha})
+    return None
 
 
 def record_webhook(db: DB, provider: str, receiver_id: UUID, headers, payload: bytes) -> dict:
@@ -185,7 +246,7 @@ def record_webhook(db: DB, provider: str, receiver_id: UUID, headers, payload: b
         raise Problem(422, "invalid_webhook_payload", "The webhook payload does not match the event type.") from exc
     if str(repository_id) != receiver["external_repository_id"]:
         raise Problem(403, "webhook_repository_mismatch", "The event does not match the connected repository.")
-    if event_type == "ignored":
+    if event_type in {"ignored", "installation", "installation_repositories"}:
         return {"status": "ignored"}
     if event_type != "ping" and (
         not isinstance(sha, str) or not SHA.fullmatch(sha) or not sha.strip("0")
@@ -196,14 +257,88 @@ def record_webhook(db: DB, provider: str, receiver_id: UUID, headers, payload: b
     inserted = db.scalar(text("SELECT public.app_record_delivery(:receiver, :id, :digest, :event, :ref, :sha)"),
                          {"receiver": receiver_id, "id": delivery,
                           "digest": hashlib.sha256(payload).hexdigest(), "event": event_type, "ref": ref, "sha": sha})
-    if inserted and event_type in {"workflow_run", "workflow_job"}:
-        run = data[event_type]
-        run_id = run.get("id") if event_type == "workflow_run" else run.get("run_id")
-        attempt = run.get("run_attempt", 1)
-        if type(run_id) is int and 0 < run_id <= 2**63 - 1 and type(attempt) is int and 0 < attempt < 2**31:
-            db.execute(text("SELECT public.github_wake_run(:receiver, :run, :attempt)"),
-                       {"receiver": receiver_id, "run": run_id, "attempt": attempt})
+    if inserted and provider == "github" and event_type != "ping":
+        if event_type in {"workflow_run", "workflow_job"}:
+            run = data[event_type]
+            run_id = run.get("id") if event_type == "workflow_run" else run.get("run_id")
+            attempt = run.get("run_attempt", 1)
+            if type(run_id) is int and 0 < run_id <= 2**63 - 1 and type(attempt) is int and 0 < attempt < 2**31:
+                db.execute(text("SELECT public.github_wake_run(:receiver, :run, :attempt)"),
+                           {"receiver": receiver_id, "run": run_id, "attempt": attempt})
+        _enroll_github_event(db, None, str(repository_id), event_type, ref, sha, data)
     return {"status": "recorded" if inserted else "duplicate"}
+
+
+def record_app_webhook(db: DB, connection_id: UUID, headers, payload: bytes) -> dict:
+    conn = db.scalar(text("SELECT public.app_connection_webhook(:id)"), {"id": connection_id})
+    if not conn or conn["provider"] != "github":
+        raise Problem(404, "connection_not_found", "GitHub App webhook receiver not found.")
+    delivery = headers.get("X-GitHub-Delivery", "")
+    signature = headers.get("X-Hub-Signature-256", "")
+    event = headers.get("X-GitHub-Event", "")
+    if not SAFE_DELIVERY.fullmatch(delivery) or not signature or len(signature) > 512:
+        raise Problem(401, "webhook_signature_invalid", "The webhook signature could not be verified.")
+    verification = call("vault", "/v1/verify-webhook", {
+        "binding": sealed_item("webhook", conn["organization_id"], connection_id),
+        "envelope": conn["webhook_secret"], "provider": "github", "delivery": delivery, "timestamp": "",
+        "signature": signature, "body": base64.b64encode(payload).decode(),
+    })
+    if not verification["valid"]:
+        raise Problem(401, "webhook_signature_invalid", "The webhook signature could not be verified.")
+    try:
+        data = json.loads(payload)
+        event_type, ref, sha = event_fields("github", event, data)
+        repository = data.get("repository") or {}
+        ext_repo_id = str(repository["id"]) if repository.get("id") is not None else None
+        action = data.get("action") if isinstance(data.get("action"), str) else None
+    except (AttributeError, TypeError, ValueError, RecursionError) as exc:
+        raise Problem(422, "invalid_webhook_payload", "The webhook payload does not match the event type.") from exc
+    if event_type == "ignored":
+        return {"status": "ignored"}
+    if event_type not in {"ping", "installation", "installation_repositories"} and (
+        not ext_repo_id
+        or not isinstance(sha, str) or not SHA.fullmatch(sha) or not sha.strip("0")
+        or not isinstance(ref, str) or not 0 < len(ref) <= 250
+        or any(ord(char) < 32 for char in ref)
+    ):
+        raise Problem(422, "invalid_webhook_revision", "The event is missing a supported branch or commit.")
+    inserted = db.scalar(text(
+        "SELECT public.app_record_app_delivery(:conn, :id, :digest, :event, :repo, :ref, :sha, :action)"
+    ), {"conn": connection_id, "id": delivery, "digest": hashlib.sha256(payload).hexdigest(),
+        "event": event_type, "repo": ext_repo_id, "ref": ref, "sha": sha, "action": action})
+    if not inserted:
+        return {"status": "duplicate"}
+    if event_type in {"installation", "installation_repositories"}:
+        inst = data.get("installation") or {}
+        meta = {
+            "last_event": event_type,
+            "action": action,
+            "installation_id": str(inst.get("id")) if inst.get("id") is not None else None,
+            "account": (inst.get("account") or {}).get("login"),
+            "repository_selection": inst.get("repository_selection"),
+            "suspended_at": inst.get("suspended_at"),
+            "updated_at": datetime.now(UTC).isoformat(),
+        }
+        if event_type == "installation_repositories":
+            meta["repositories_added"] = [r.get("full_name") for r in (data.get("repositories_added") or [])[:50]]
+            meta["repositories_removed"] = [r.get("full_name") for r in (data.get("repositories_removed") or [])[:50]]
+        db.execute(text("SELECT public.app_update_installation_meta(:conn, :meta)"),
+                   {"conn": connection_id, "meta": json.dumps(meta)})
+        return {"status": "recorded", "event": event_type}
+    enrollment = None
+    if event_type != "ping" and ext_repo_id:
+        enrollment = _enroll_github_event(db, connection_id, ext_repo_id, event_type, ref, sha, data)
+    return {"status": "recorded", "enrollment": enrollment}
+
+
+@ingress.post("/github/app/{connection_id}", status_code=202)
+async def receive_app(connection_id: UUID, request: Request, db: DB) -> dict:
+    payload = bytearray()
+    async for chunk in request.stream():
+        if len(payload) + len(chunk) > MAX_BODY:
+            raise Problem(413, "webhook_too_large", "The webhook exceeds its payload limit.")
+        payload.extend(chunk)
+    return await run_in_threadpool(record_app_webhook, db, connection_id, request.headers, bytes(payload))
 
 
 @ingress.post("/{provider}/{receiver_id}", status_code=202)

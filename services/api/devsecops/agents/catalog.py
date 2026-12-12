@@ -141,6 +141,17 @@ def remove(provider_id: UUID, db: DB, scope: Scope, actor: Principal):
     audit(db, scope.id, actor, "ai.provider_removed", str(provider_id))
 
 
+@workspace.post("/providers/{provider_id}/discover")
+async def discover_models(provider_id: UUID, db: DB, scope: Scope):
+    require_role(scope, MANAGERS)
+    row = scoped_provider(db, scope.id, provider_id)
+    try:
+        return await call_gateway("/v1/discover-models", {"organization_id": str(scope.id), "profile": row.profile,
+                                  "credential": configured(row)}, timeout=row.profile["timeout_seconds"] + 6)
+    except Problem as error:
+        return {"status": "unavailable", "connection_verified": False, "models": [], "reason": error.code}
+
+
 @workspace.post("/providers/{provider_id}/probe")
 async def probe(provider_id: UUID, db: DB, scope: Scope, actor: Principal):
     require_role(scope, MANAGERS)
@@ -161,9 +172,12 @@ async def probe(provider_id: UUID, db: DB, scope: Scope, actor: Principal):
 
 
 def capable(row, model=None):
-    return row.profile.get("enabled") and "structured-json" in row.health.get("capabilities", []) and (
-        not model or model == row.profile["model"]
-    )
+    if not row.profile.get("enabled") or "structured-json" not in row.health.get("capabilities", []):
+        return False
+    if not model or model == row.profile["model"]:
+        return True
+    discovered = row.health.get("models") or []
+    return model in discovered or f"{model}:latest" in discovered
 
 
 @workspace.put("/routing")

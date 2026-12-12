@@ -20,7 +20,11 @@ LIMIT = 8 * 1024 * 1024
 
 
 class ActionsOperation(Contract):
-    operation: Literal["inspect", "sync", "dispatch", "discover", "run", "cancel", "retry", "rerun", "job_log", "artifacts", "artifact", "variable"]
+    operation: Literal[
+        "inspect", "sync", "dispatch", "discover", "run", "cancel", "retry", "rerun",
+        "job_log", "artifacts", "artifact", "variable", "delete_variable", "environment_info",
+        "source_file", "remediation_pr", "remediation_pr_status",
+    ]
     credential: OpenItem
     repository_id: int = Field(gt=0)
     path: str = Field(min_length=3, max_length=250)
@@ -33,9 +37,12 @@ class ActionsOperation(Contract):
     object_id: int | None = Field(default=None, gt=0)
     variable: OpenItem | None = None
     name: str = Field(default="", pattern=r"^(?:[A-Z_][A-Z0-9_]{0,127})?$")
-    environment: Literal["development", "preview", "testing", "staging"] | None = None
+    environment: Literal["development", "preview", "testing", "staging", "production"] | None = None
     variable_kind: Literal["secret", "variable"] = "secret"
     replace: bool = False
+    file_path: str = Field(default="", max_length=250)
+    remediation: dict | None = None
+    pr_number: int | None = Field(default=None, gt=0)
 
 
 def blob_sha(raw: bytes) -> str:
@@ -125,12 +132,16 @@ class Actions:
         body = self.body
         if not body.request_id or not body.commit or not body.blob:
             raise Problem(422, "github_dispatch_binding_required", "Select a reviewed workflow and commit.")
-        current = self.inspect()
-        if current["commit"] != body.commit or current["blob"] != body.blob:
-            raise Problem(409, "github_workflow_not_installed", "Merge the GitHub workflow and refresh project detection at the branch head.")
-        head = self.provider.branch(body.path, current["default_branch"])["sha"]
-        if self.workflow_blob(head) is None:
-            raise Problem(409, "github_default_workflow_required", "GitHub requires the workflow on its default branch for manual dispatch.")
+        if body.branch.startswith("remediation-"):
+            if self.workflow_blob(body.commit) != body.blob:
+                raise Problem(409, "github_workflow_not_installed", "The remediation branch commit does not match the reviewed workflow.")
+        else:
+            current = self.inspect()
+            if current["commit"] != body.commit or current["blob"] != body.blob:
+                raise Problem(409, "github_workflow_not_installed", "Merge the GitHub workflow and refresh project detection at the branch head.")
+            head = self.provider.branch(body.path, current["default_branch"])["sha"]
+            if self.workflow_blob(head) is None:
+                raise Problem(409, "github_default_workflow_required", "GitHub requires the workflow on its default branch for manual dispatch.")
         reply = self.request("POST", f"/actions/workflows/{WORKFLOW_NAME}/dispatches", json={
             "ref": body.branch, "inputs": {"request_id": str(body.request_id), "run_environment": body.environment or "testing"},
         })
@@ -140,11 +151,18 @@ class Actions:
         params = {"per_page": 20}
         if self.body.request_id:
             params.update(event="workflow_dispatch", branch=self.body.branch, head_sha=self.body.commit)
-        result = self.get(f"/actions/workflows/{WORKFLOW_NAME}/runs", params=params)
-        items = result["workflow_runs"]
+        elif self.body.branch:
+            params["branch"] = self.body.branch
+        result = self.get(f"/actions/workflows/{WORKFLOW_NAME}/runs", params=params, missing=True)
+        items = (result or {}).get("workflow_runs", [])
         if self.body.request_id:
             items = [item for item in items if item.get("display_title") == "DevSecOps " + str(self.body.request_id)]
-        return {"items": [self.run_view(item) for item in items]}
+        views = []
+        for item in items:
+            if (item.get("repository", {}).get("id") == self.body.repository_id
+                    and item.get("path", "").split("@", 1)[0] == WORKFLOW_PATH):
+                views.append({**self.run_view(item), "display_title": item.get("display_title")})
+        return {"items": views}
 
     def run_view(self, run):
         fields = ("id", "head_sha", "head_branch", "event", "status", "conclusion", "run_attempt", "run_started_at",
@@ -153,6 +171,96 @@ class Actions:
                 or run.get("path", "").split("@", 1)[0] != WORKFLOW_PATH):
             raise Problem(409, "github_run_scope_mismatch", "The run does not match the connected workflow.")
         return {key: run.get(key) for key in fields}
+
+    def environment_info(self):
+        if not self.body.environment:
+            raise Problem(422, "github_environment_required", "Select a target GitHub environment.")
+        env = self.get(f"/environments/{self.body.environment}", missing=True)
+        if env is None:
+            return {"exists": False, "name": self.body.environment, "protection_rules": []}
+        return {
+            "exists": True,
+            "name": env.get("name", self.body.environment),
+            "protection_rules": [
+                {"type": rule.get("type"), "wait_timer": rule.get("wait_timer"),
+                 "reviewers": len(rule.get("reviewers") or [])}
+                for rule in (env.get("protection_rules") or [])
+            ],
+            "deployment_branch_policy": env.get("deployment_branch_policy"),
+        }
+
+    def delete_variable(self):
+        body = self.body
+        if not body.name or body.name.startswith("GITHUB_"):
+            raise Problem(422, "github_variable_invalid", "Select a supported GitHub variable name.")
+        repo = self.provider.repository(body.path)
+        if repo["external_id"] != str(body.repository_id):
+            raise Problem(409, "github_repository_changed", "The GitHub repository identity changed.")
+        namespace = f"/environments/{body.environment}" if body.environment else "/actions"
+        target = f"{namespace}/{body.variable_kind}s/{body.name}"
+        try:
+            self.request("DELETE", target)
+        except Problem as error:
+            if error.status != 404:
+                raise
+        return {"status": "deleted"}
+
+    def source_file(self):
+        from urllib.parse import quote
+
+        from ..agents.contracts import redact
+
+        body = self.body
+        rel = body.file_path.strip().lstrip("/")
+        parts = rel.split("/")
+        if (not rel or ".." in parts or "\\" in rel or any(p in {"", "."} or p.startswith(".") for p in parts)
+                or not SHA.fullmatch(body.commit)):
+            raise Problem(422, "github_file_path_invalid", "Provide a safe relative file path and exact commit.")
+        repo = self.provider.repository(body.path)
+        if repo["external_id"] != str(body.repository_id):
+            raise Problem(409, "github_repository_changed", "The GitHub repository identity changed.")
+        item = self.get("/contents/" + quote(rel, safe="/"), params={"ref": body.commit}, missing=True)
+        if item is None or item.get("type") != "file":
+            raise Problem(404, "github_file_not_found", "The requested file was not found at that commit.")
+        if int(item.get("size") or 0) > 64_000:
+            raise Problem(422, "github_file_too_large", "The requested source file exceeds the inspection limit.")
+        raw = base64.b64decode(item.get("content", "")).decode("utf-8", errors="replace")
+        if redact(raw) != raw:
+            raise Problem(409, "restricted_repository_context", "The source file contains restricted material.")
+        return {"path": rel, "commit": body.commit, "sha": item.get("sha"), "content": raw}
+
+    def remediation_pr(self):
+        from ..remediation.providers import GitHubWriter, RemoteIntent
+
+        if not self.body.remediation:
+            raise Problem(422, "remediation_intent_required", "Remediation intent payload is required.")
+        intent = RemoteIntent.model_validate(self.body.remediation)
+        if intent.repository != self.body.path:
+            raise Problem(403, "provider_write_scope_denied", "Repository mismatch in remediation intent.")
+        # Build a clean httpx.Client bound to api.github.com carrying the scoped installation token
+        with self.provider.transport.__class__(
+            base_url="https://api.github.com",
+            headers=self.provider.headers,
+            follow_redirects=False,
+            timeout=self.provider.transport.timeout,
+            transport=self.provider.transport._transport,
+        ) as scoped_client:
+            writer = GitHubWriter(scoped_client, qualified_repository=self.body.path, intent=intent)
+            return writer.execute()
+
+    def remediation_pr_status(self):
+        if not self.body.pr_number:
+            raise Problem(422, "pr_number_required", "Pull request number is required.")
+        pull = self.get(f"/pulls/{self.body.pr_number}")
+        reviews = self.get(f"/pulls/{self.body.pr_number}/reviews", params={"per_page": 100}) or []
+        return {
+            "number": pull["number"],
+            "url": pull["html_url"],
+            "state": pull["state"],
+            "merged": bool(pull.get("merged")),
+            "head": pull["head"]["sha"],
+            "review_states": [item["state"] for item in reviews],
+        }
 
     def detail(self, run):
         attempt = int(run["run_attempt"])
@@ -214,7 +322,8 @@ class Actions:
 
     def execute(self):
         body = self.body
-        if body.operation in {"inspect", "sync", "dispatch", "discover", "variable"}:
+        if body.operation in {"inspect", "sync", "dispatch", "discover", "variable", "delete_variable",
+                              "environment_info", "source_file", "remediation_pr", "remediation_pr_status"}:
             return getattr(self, body.operation)()
         if not body.run_id:
             raise Problem(422, "github_run_required", "A GitHub run identifier is required.")

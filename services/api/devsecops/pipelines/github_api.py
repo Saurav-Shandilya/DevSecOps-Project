@@ -2,22 +2,25 @@
 
 import difflib
 import hashlib
+import os
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter
 from sqlalchemy import select
 
+from ..deployments.models import Target
 from ..errors import Problem
 from ..repositories import onboarding
 from ..repositories.connections import credential, prefix
 from ..repositories.contracts import Build, EnvironmentName
 from ..repositories.github_actions import blob_sha
 from ..repositories.internal import call
+from ..repositories.models import Detection
 from ..repositories.project_scope import ScopedProject, lock_project, require_active
 from ..security import DB, Principal
 from ..workspaces import MANAGERS, Scope, audit, lock_workspace_role, require_role
-from .github_models import GitHubExecution, WorkflowRevision
+from .github_models import GitHubExecution, GitHubVariableSync, WorkflowRevision
 from .github_workflow import WORKFLOW_PATH, Runner, lint, render
 from .graph import Contract, Graph
 from .models import Run, Version
@@ -29,6 +32,9 @@ router = APIRouter(prefix=prefix + "/projects/{project_id}/pipeline/github", tag
 class Prepare(Contract):
     pipeline_version_id: UUID
     runner: Runner = Runner()
+    environment: EnvironmentName | None = None
+    target_id: UUID | None = None
+    snyk_enabled: bool = False
 
 
 class Approve(Contract):
@@ -95,11 +101,40 @@ def prepare(body: Prepare, db: DB, project: ScopedProject, scope: Scope, actor: 
     version = db.get(Version, body.pipeline_version_id)
     if version is None or version.project_id != project.id:
         raise Problem(404, "pipeline_version_not_found", "Pipeline version not found.")
-    _, _, _, basis = project_inputs(db, project, [Build.model_validate(item) for item in version.service_configurations[1:]])
+    draft, _, _, basis = project_inputs(db, project, [Build.model_validate(item) for item in version.service_configurations[1:]])
     if version.basis != basis:
         raise Problem(409, "pipeline_version_outdated", "Save a pipeline version using the current source and build configuration.")
     _, policy = effective_policy(db, project)
-    raw, unavailable = render(Graph.model_validate(version.graph), policy, repo.branch, body.runner)
+    env_name = body.environment or "testing"
+    env_row = onboarding.env_row(db, project, env_name)
+    variable_kinds = {
+        var.name: ("secret" if ver.sensitive else "variable")
+        for var, ver in onboarding.variable_rows(db, env_row)
+    }
+    detection = db.get(Detection, draft.detection_id) if draft and draft.detection_id else None
+    dockerfile = (draft.build or {}).get("dockerfile") or (
+        detection.payload.get("dockerfiles", ["Dockerfile"])[0]
+        if detection and detection.payload.get("dockerfiles") else "Dockerfile"
+    )
+    deployment = None
+    if body.target_id:
+        target = db.scalar(select(Target).where(
+            Target.id == body.target_id, Target.project_id == project.id,
+            Target.organization_id == project.organization_id,
+        ))
+        if target is None:
+            raise Problem(404, "delivery_record_not_found", "Deployment target not found.")
+        deployment = {
+            "organization_id": project.organization_id, "project_id": project.id,
+            "target_id": target.id, "environment": target.configuration["environment"],
+            "provider": target.provider, "services": target.configuration.get("services", []),
+            "platform_origin": os.getenv("PUBLIC_ORIGIN", "https://localhost:8443"),
+        }
+    raw, unavailable = render(
+        Graph.model_validate(version.graph), policy, repo.branch, body.runner,
+        variable_kinds=variable_kinds, environment=env_name, dockerfile=dockerfile,
+        snyk_enabled=body.snyk_enabled, deployment=deployment,
+    )
     lint(raw)
     remote = source(db, scope, repo, "inspect")
     row = WorkflowRevision(**onboarding.scoped(project), pipeline_version_id=version.id, repository_id=repo.id,
@@ -146,6 +181,16 @@ def synchronize(revision_id: UUID, body: Approve, db: DB, project: ScopedProject
     return view(row)
 
 
+@router.post("/workflows/{revision_id}/check")
+def check_sync(revision_id: UUID, db: DB, project: ScopedProject, scope: Scope):
+    row = scoped_revision(db, project, revision_id)
+    repo = attached(db, project)
+    inspection = source(db, scope, repo, "inspect")
+    if inspection.get("blob") == row.blob:
+        row.sync_result = {**row.sync_result, "status": "installed", "commit": inspection.get("commit")}
+    return {**view(row), "remote_commit": inspection.get("commit"), "remote_blob": inspection.get("blob")}
+
+
 class PreferredProvider(Contract):
     provider: Literal["local", "github-actions"]
 
@@ -183,8 +228,19 @@ def execution_view(run: Run, row: GitHubExecution | None):
     if row is None:
         return None
     url = f"https://github.com/{run.source['repository']}/actions/runs/{row.provider_run_id}" if row.provider_run_id else None
-    return {"run_id": row.provider_run_id, "attempt": row.provider_attempt, "workflow_id": row.workflow_id,
-            "url": url, "jobs": row.jobs, "evidence": {key: value for key, value in row.evidence.items() if key != "artifacts"}}
+    evidence = {key: value for key, value in row.evidence.items() if key != "artifacts"}
+    log_states = {val.get("logs") for val in evidence.values() if isinstance(val, dict) and val.get("logs")}
+    logs_status = (
+        "available" if "available" in log_states else
+        "delayed" if "delayed" in log_states else
+        "unavailable" if "unavailable" in log_states else
+        ("delayed" if row.provider_run_id else "pending")
+    )
+    return {
+        "run_id": row.provider_run_id, "attempt": row.provider_attempt, "workflow_id": row.workflow_id,
+        "url": url, "jobs": row.jobs, "evidence": evidence, "logs_status": logs_status,
+        "rate_limited_until": row.rate_limited_until, "last_event_at": row.last_event_at,
+    }
 
 
 def queue_action(db, run, row, action, request_id, policy, actor):
@@ -217,23 +273,48 @@ class VariableSync(Contract):
 
 @router.get("/variables/{environment}")
 def variable_sync_history(environment: EnvironmentName, db: DB, project: ScopedProject):
-    from .github_models import GitHubVariableSync
-
     row = onboarding.env_row(db, project, environment)
     repo = attached(db, project)
-    sync = db.scalars(select(GitHubVariableSync).where(
+    sync = list(db.scalars(select(GitHubVariableSync).where(
         GitHubVariableSync.environment_id == row.id, GitHubVariableSync.repository_id == repo.id,
         GitHubVariableSync.connection_id == repo.connection_id,
-    ).order_by(GitHubVariableSync.created_at.desc()).limit(100))
-    return {"items": [{"version_id": item.variable_version_id, "kind": item.kind, "name": item.name,
-                       "destination": item.destination, "synchronized_at": item.created_at} for item in sync]}
+    ).order_by(GitHubVariableSync.created_at.desc()).limit(100)))
+    latest_by_name: dict[str, GitHubVariableSync] = {}
+    for item in sync:
+        if item.name not in latest_by_name:
+            latest_by_name[item.name] = item
+    status_by_variable = {}
+    for var, ver in onboarding.variable_rows(db, row):
+        last = latest_by_name.get(var.name)
+        if not last or last.remote_deleted_at is not None:
+            state = "not_synced"
+        elif ver.deleted or ver.revoked_at:
+            state = "revoked"
+        elif last.variable_version_id == ver.id:
+            state = "synchronized"
+        else:
+            state = "out_of_date"
+        status_by_variable[var.name] = {
+            "status": state,
+            "destination": last.destination if last else None,
+            "kind": last.kind if last else ("secret" if ver.sensitive else "variable"),
+            "synced_version_id": last.variable_version_id if last else None,
+            "current_version_id": ver.id,
+            "synchronized_at": last.created_at if last else None,
+        }
+    return {
+        "items": [{"version_id": item.variable_version_id, "kind": item.kind, "name": item.name,
+                   "destination": item.destination, "synchronized_at": item.created_at,
+                   "remote_deleted_at": item.remote_deleted_at} for item in sync],
+        "status_by_variable": status_by_variable,
+        "reproducibility_note": "GitHub secrets are mutable and overwritten by name; exact historical version reproducibility cannot be guaranteed remotely.",
+    }
 
 
 @router.post("/variables/{environment}")
 def synchronize_variable(environment: EnvironmentName, body: VariableSync, db: DB, scope: Scope,
                          project: ScopedProject, actor: Principal):
     from ..repositories.connections import sealed_item
-    from .github_models import GitHubVariableSync
 
     require_role(lock_workspace_role(db, scope, actor), MANAGERS)
     lock_project(db, project)
@@ -242,7 +323,13 @@ def synchronize_variable(environment: EnvironmentName, body: VariableSync, db: D
     repo = attached(db, project)
     row = onboarding.env_row(db, project, environment, lock=True)
     if environment == "production":
-        raise Problem(409, "github_deployment_authorization_required", "Production values require an enrolled deployment boundary.")
+        has_target = db.scalar(select(Target.id).where(
+            Target.organization_id == project.organization_id, Target.project_id == project.id,
+            Target.environment_id == row.id,
+        ).limit(1))
+        if not has_target:
+            raise Problem(409, "github_deployment_authorization_required",
+                          "Production values require an enrolled deployment boundary.")
     candidate = next(((var, ver) for var, ver in onboarding.variable_rows(db, row) if ver.id == body.version_id), None)
     if not candidate:
         raise Problem(409, "github_variable_version_stale", "Select the current version of a variable in this environment.")
@@ -253,7 +340,7 @@ def synchronize_variable(environment: EnvironmentName, body: VariableSync, db: D
     previous = db.scalar(select(GitHubVariableSync).where(
         GitHubVariableSync.environment_id == row.id, GitHubVariableSync.repository_id == repo.id,
         GitHubVariableSync.connection_id == repo.connection_id, GitHubVariableSync.variable_version_id == ver.id,
-        GitHubVariableSync.destination == body.destination,
+        GitHubVariableSync.destination == body.destination, GitHubVariableSync.remote_deleted_at.is_(None),
     ))
     if previous:
         return {"status": "synchronized", "version_id": ver.id, "destination": body.destination, "kind": kind}
@@ -267,3 +354,33 @@ def synchronize_variable(environment: EnvironmentName, body: VariableSync, db: D
                              name=var.name, destination=body.destination, kind=kind))
     audit(db, scope.id, actor, "github.variable_synchronized", str(ver.id), project_id=project.id)
     return {"status": "synchronized", "version_id": ver.id, "destination": body.destination, "kind": kind}
+
+
+@router.delete("/variables/{environment}/{name}")
+def delete_synced_variable(environment: EnvironmentName, name: str, destination: Literal["environment", "repository"],
+                           kind: Literal["secret", "variable"], db: DB, scope: Scope,
+                           project: ScopedProject, actor: Principal):
+    require_role(lock_workspace_role(db, scope, actor), MANAGERS)
+    lock_project(db, project)
+    db.refresh(project, ["archived_at"])
+    require_active(project)
+    repo = attached(db, project)
+    row = onboarding.env_row(db, project, environment, lock=True)
+    source(db, scope, repo, "delete_variable", name=name.upper(), variable_kind=kind,
+           environment=environment if destination == "environment" else None)
+    records = db.scalars(select(GitHubVariableSync).where(
+        GitHubVariableSync.environment_id == row.id, GitHubVariableSync.repository_id == repo.id,
+        GitHubVariableSync.name == name, GitHubVariableSync.destination == destination,
+        GitHubVariableSync.remote_deleted_at.is_(None),
+    ))
+    ts = now()
+    for item in records:
+        item.remote_deleted_at = ts
+    audit(db, scope.id, actor, "github.variable_deleted", name, project_id=project.id)
+    return {"status": "deleted", "name": name}
+
+
+@router.get("/environments/{environment}")
+def github_environment_status(environment: EnvironmentName, db: DB, scope: Scope, project: ScopedProject):
+    repo = attached(db, project)
+    return source(db, scope, repo, "environment_info", environment=environment)

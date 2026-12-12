@@ -35,7 +35,8 @@ type Verification = {
 }
 export type Attempt = {
   state: string; validation_run_id?: string; verification?: Verification
-  operation: { reason?: string; branch?: string; commit?: string; remote_request?: { state: string; reason: string } }
+  operation: { reason?: string; branch?: string; commit?: string; provider?: string
+    remote_request?: { state: string; reason?: string; number?: number; url?: string; merged?: boolean; review_states?: string[] } }
 }
 export type Detail = Proposal & { patch?: Patch; approval?: Approval; attempt?: Attempt; events: Activity[] }
 export type Comparison = { before: Run; after: Run | null; verification?: Verification; attempts: Attempt[] }

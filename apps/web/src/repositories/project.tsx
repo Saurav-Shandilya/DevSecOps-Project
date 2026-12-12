@@ -212,7 +212,7 @@ function BuildSettings({ draft, url }: { draft: Draft; url: string }) {
   const build = draft.build
   return <section className="panel">
     <header className="panel-header"><div><h2>Current build configuration</h2><p>Review the configuration being prepared for the next version.</p></div>
-      {builder(workspace.role) && draft.repository && !draft.archived_at && <Button asChild variant="outline"><Link to={url + '/onboarding?step=' + (draft.detection ? '3' : '2')}>Edit build settings</Link></Button>}</header>
+      {builder(workspace.role) && draft.repository && !draft.archived_at && <Button asChild variant="outline"><Link to={url + '/onboarding?step=2'}>Edit build settings</Link></Button>}</header>
     {build ? <dl className="property-list panel-form">
       {Object.entries(build).map(([field, value]) => <div key={field}><dt className="capitalize">{field.replaceAll('_', ' ')}</dt><dd><code>{value ?? 'Unset'}</code></dd></div>)}
     </dl> : <Empty icon={Settings2} title="Build settings are missing" detail="Run project detection, then review and save the build configuration." />}

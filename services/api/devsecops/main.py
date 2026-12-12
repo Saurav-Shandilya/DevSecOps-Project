@@ -23,7 +23,7 @@ from .scanning import api as scanning
 from .schemas import Health
 from .security import cache
 
-SCHEMA_VERSION = "20261210_14"
+SCHEMA_VERSION = "20261210_15"
 logger = logging.getLogger(__name__)
 app = FastAPI(title="DevSecOps Control Plane", version="0.1.0", docs_url=None, redoc_url=None,
               openapi_url="/api/v1/openapi.json")
@@ -35,7 +35,7 @@ for route in (connections.router, onboarding.org_router, onboarding.router, vari
               webhooks.router, webhooks.ingress, pipelines.router, pipelines.workspace, github_api.router, scanning.workspace, scanning.project,
               agents.workspace, agents.project, ai_catalog.workspace, ai_catalog.project, remediation.workspace, remediation.project,
               releases.workspace_routes, releases.project_routes, deployments.workspace_routes,
-              deployments.project_routes):
+              deployments.project_routes, deployments.github_routes):
     app.include_router(route, prefix=api_prefix)
 
 

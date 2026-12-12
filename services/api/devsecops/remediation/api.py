@@ -115,6 +115,34 @@ def proposal_detail(proposal_id: UUID, db: DB, target: ScopedProject):
             "events": [fields(row, "id kind payload created_at actor_id") for row in activity]}
 
 
+@project.post("/proposals/{proposal_id}/sync-pr")
+def sync_pr_status(proposal_id: UUID, db: DB, scope: Scope, target: ScopedProject):
+    from ..repositories.connections import sealed_item
+    from ..repositories.internal import call
+    from ..repositories.models import Connection, Repository
+
+    record = fetch(db, Proposal, target, proposal_id)
+    patch = db.scalar(rows(db, Patch, target).where(Patch.proposal_id == record.id).order_by(Patch.number.desc()).limit(1))
+    approval = db.scalar(rows(db, Approval, target).where(Approval.patch_id == patch.id)) if patch else None
+    attempt = db.scalar(rows(db, Attempt, target).where(Attempt.approval_id == approval.id).with_for_update()) if approval else None
+    if not attempt or not attempt.operation.get("remote_request") or not attempt.operation["remote_request"].get("number"):
+        raise Problem(409, "pr_not_available", "No GitHub pull request is associated with this remediation attempt.")
+    repo = db.scalar(rows(db, Repository, target))
+    if not repo or repo.provider != "github" or not repo.connection_id:
+        raise Problem(409, "github_app_required", "GitHub repository connection is unavailable.")
+    conn = db.get(Connection, repo.connection_id)
+    if not conn or conn.revoked_at or not conn.credential:
+        raise Problem(409, "integration_revoked", "The GitHub App connection is unavailable.")
+    status = call("source", "/v1/github-actions", {
+        "operation": "remediation_pr_status", "path": repo.full_name, "repository_id": int(repo.external_id),
+        "pr_number": int(attempt.operation["remote_request"]["number"]),
+        "credential": {"binding": sealed_item("integration", target.organization_id, conn.id),
+                       "envelope": conn.credential},
+    })
+    attempt.operation = {**attempt.operation, "review": status, "remote_request": status}
+    return {"proposal_id": record.id, "review": status}
+
+
 @project.get("/proposals/{proposal_id}/patch")
 def download(proposal_id: UUID, db: DB, target: ScopedProject):
     record = fetch(db, Proposal, target, proposal_id)
@@ -152,7 +180,7 @@ async def generate(body: Generate, tasks: BackgroundTasks, db: DB, scope: Scope,
     category, issue = case(db, target, job, original, finding)
     # Actor context is established per transaction, including after the external inference.
     request_identity = SimpleNamespace(actor_id=actor.id, organization_id=target.organization_id,
-                                       project_id=target.id, run_id=job.run_id, finding_id=job.finding_id)
+                                       project_id=target.id, run_id=job.run_id, finding_id=job.finding_id, input={})
     feedback = ""
     with actor_scope(request_identity) as access:
         transaction, scoped = access.db, access.project
