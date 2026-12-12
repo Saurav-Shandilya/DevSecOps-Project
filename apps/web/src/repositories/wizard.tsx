@@ -14,6 +14,7 @@ import { projectPath, providers, type Build, type Detection, type Draft, type Se
 const PipelineBuilder = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelineBuilder })))
 const PipelinePolicy = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelinePolicy })))
 const PipelineReview = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelineReview })))
+const TargetSetup = lazy(() => import('@/delivery/workspace').then(module => ({ default: module.TargetSetup })))
 
 export function RepositoryWizard() {
   const { projectId } = useParams()
@@ -137,10 +138,12 @@ export function RepositoryWizard() {
         </div>}
         {step === 6 && draft && <div className="pipeline-stack"><Suspense fallback={<Skeleton />}><PipelinePolicy draft={draft} /></Suspense>
           <div className="form-actions"><Button variant="outline" onClick={() => go(5)}>Back to pipeline</Button>
+            <Button variant="outline" onClick={() => go(7)}>Configure deployment</Button>
             <Button onClick={() => go(8)}>Review and start<ArrowRight size={16} /></Button></div></div>}
-        {step === 7 && <Empty title="Deployment configuration is scheduled for Phase 7"
-          detail="A build-and-test pipeline can run without a deployment target."
-          action={<Button onClick={() => go(8)}>Continue to review</Button>} />}
+        {step === 7 && draft && <div className="pipeline-stack"><Suspense fallback={<Skeleton />}>
+          <TargetSetup project={draft.project_id} /></Suspense><div className="form-actions">
+          <Button variant="outline" onClick={() => go(6)}>Back to policy</Button>
+          <Button onClick={() => go(8)}>Continue to review<ArrowRight size={16} /></Button></div></div>}
         {step === 8 && draft && <Suspense fallback={<Skeleton />}><PipelineReview draft={draft} /></Suspense>}
       </div>
     </div>

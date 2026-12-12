@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { environmentNames, projectPath, type Build, type Draft, type Environment, type Items, type Service, type Variables } from '@/repositories/types'
 import { PipelineFlow } from './flow'
+import { GitHubWorkflowReview, useGitHubWorkflows } from './github'
 import type { Graph, Policy, Provider, Run, Stage, Version } from './types'
 import './styles.css'
 
@@ -149,6 +150,8 @@ function GraphWorkspace({ draft, version, start, preview, refresh }: {
       <StageSettings key={active.id} graph={graph} stage={active} editable={editable}
         update={value => { setGraph(value); setMessage('') }} />
     </div>
+    {draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected' &&
+      <GitHubWorkflowReview base={base} versionId={versions.data?.items[0]?.id} />}
     <section className="panel">
       <header className="panel-header"><div><h2>Workflow YAML</h2><p>Export the executable jobs for an isolated provider runner.</p></div></header>
       <div className="pipeline-toolbar"><div className="pipeline-filters">
@@ -276,17 +279,27 @@ export function PipelineReview({ draft }: { draft: Draft }) {
   const base = projectPath(workspace.id, draft.project_id)
   const [environment, setEnvironment] = useState<Environment>('testing')
   const [versionId, setVersion] = useState('')
+  const [workflowId, setWorkflow] = useState('')
+  const [executionProvider, setExecutionProvider] = useState(draft.repository?.execution_provider ?? 'local')
+  const githubConnected = draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected'
+  const workflows = useGitHubWorkflows(base, !!githubConnected)
   const [skip, setSkip] = useState(false)
   const [requestId] = useState(() => crypto.randomUUID())
   const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
   const chosen = versions.data?.items.find(item => item.id === versionId) ?? versions.data?.items[0]
+  const synchronized = workflows.data?.items.filter(item => item.pipeline_version_id === chosen?.id && item.sync.status !== 'review') ?? []
+  const workflow = synchronized.find(item => item.id === workflowId) ?? synchronized[0]
+  const managed = executionProvider === 'github-actions'
   const rules = useQuery({ queryKey: ['pipeline-policy', base], queryFn: () => request<{ number: number; policy: Policy }>(base + '/pipeline/policy') })
   const variables = useQuery({ queryKey: ['pipeline-review-variables', base, environment],
     queryFn: () => request<Variables>(base + '/environments/' + environment + '/variables') })
+  const delivery = useQuery({ queryKey: ['delivery-targets', base], queryFn: () =>
+    request<{ items: { id: string; name: string; environment: string; require_approval: boolean }[] }>(base + '/deployment-targets') })
   const start = useMutation({
     mutationFn: () => request<Run>(base + '/executions', {
       method: 'POST', csrf: user.csrf_token, body: { pipeline_version_id: chosen?.id, request_id: requestId,
-        revision: draft.revision, environment, environment_revision: variables.data?.revision, skip_variables: skip },
+        revision: draft.revision, environment, environment_revision: variables.data?.revision, skip_variables: skip,
+        execution_provider: executionProvider, ...(managed ? { github_workflow_id: workflow?.id } : {}) },
     }),
     onSuccess: data => {
       void client.invalidateQueries({ queryKey: ['onboarding', workspace.id, draft.project_id] })
@@ -301,7 +314,7 @@ export function PipelineReview({ draft }: { draft: Draft }) {
   const envNames = state.items.filter(item => item.configured && !item.deleted && !item.revoked)
   const allowSkip = !state.items.some(item => !item.deleted && (item.configured || item.required))
   return <section className="panel">
-    <header className="panel-header"><div><h2>Review and start</h2><p>Build and test at the pinned commit in an isolated worker environment.</p></div></header>
+    <header className="panel-header"><div><h2>Review and start</h2><p>Review the configuration for the pinned commit before starting execution.</p></div></header>
     <div className="panel-form pipeline-stack">
       {!chosen && <p className="pipeline-pending">Save a validated pipeline version before starting execution.</p>}
       <div className="form-grid">
@@ -313,25 +326,37 @@ export function PipelineReview({ draft }: { draft: Draft }) {
           {!chosen && <option value="">No saved pipeline</option>}
           {versions.data?.items.map(item => <option key={item.id} value={item.id}>Version {item.number}</option>)}</select></label>
       </div>
+      {githubConnected && <div className="form-grid"><label>Execution provider<select value={executionProvider}
+        onChange={event => setExecutionProvider(event.target.value as typeof executionProvider)}>
+        <option value="github-actions">GitHub Actions</option><option value="local">Local isolated runner</option>
+      </select></label>{managed && <label>Reviewed workflow<select value={workflow?.id ?? ''} onChange={event => setWorkflow(event.target.value)}>
+        {!workflow && <option value="">No synchronized workflow</option>}
+        {synchronized.map(item => <option value={item.id} key={item.id}>{item.digest.slice(0, 12)} · {item.branch}</option>)}
+      </select></label>}</div>}
+      {managed && !workflow && <p className="pipeline-pending">Generate, approve, and synchronize a workflow from the pipeline builder.</p>}
       <div className="pipeline-review-grid">
         <div><small>Repository and branch</small><strong>{draft.repository?.full_name}</strong><br />{draft.repository?.branch}</div>
         <div><small>Pinned commit</small><code>{draft.repository?.commit_sha}</code></div>
         <div><small>Build configuration</small><strong>{draft.build?.framework || 'Custom'}</strong><br />
           <code>{draft.build?.build || 'No build command'}</code></div>
         <div><small>Variable readiness</small><strong>{envNames.length} configured</strong><br />{envNames.map(item => item.name).join(', ')}</div>
+        <div><small>Deployment targets</small>{delivery.error ? 'Targets unavailable' :
+          delivery.data?.items.filter(target => target.environment === environment).map(target =>
+            <p key={target.id}>{target.name}{target.require_approval ? ' · Independent approval required' : ''}</p>)
+          ?? 'Loading targets'}</div>
         <div><small>Approval policy</small>{rules.data?.policy.require_approval || chosen?.graph.stages.some(item => item.approval)
           ? 'Administrator approval required' : 'Standard execution'}</div>
-        <div><small>Worker profile</small>{draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
+        <div><small>Worker profile</small>{managed ? workflow?.runner.kind ?? 'GitHub Actions' : draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
       </div>
       {required.length > 0 && <p className="pipeline-pending"><CircleAlert size={15} /> Configure required variables: {required.join(', ')}</p>}
       {allowSkip && <label className="flex items-center gap-2"><input type="checkbox" checked={skip}
         onChange={event => setSkip(event.target.checked)} /> This environment does not require variables</label>}
       {chosen && <ul className="pipeline-review-grid">{chosen.graph.stages.map(stage => <li key={stage.id}>
         <strong>{stage.name} · {stage.service}</strong><br /><small>{stage.adapter === 'unavailable' ? stage.reason : stage.selection_reason ?? stage.tools.join(', ')}</small></li>)}</ul>}
-      <p className="muted">Review scanner coverage before packaging. Deployment requires the Phase 7 adapters.</p>
+      {managed && environment === 'production' && <p className="pipeline-pending">GitHub production runs require an enrolled deployment authorization boundary.</p>}
       {start.error && <Failure error={start.error} />}
       <div className="form-actions"><Button onClick={() => start.mutate()} disabled={
-        !chosen || !!required.length || !state.items.some(item => !item.deleted) && !skip || start.isPending || !builder(workspace.role)
+        !chosen || managed && (!workflow || environment === 'production') || !!required.length || !state.items.some(item => !item.deleted) && !skip || start.isPending || !builder(workspace.role)
       }>{start.isPending ? 'Queuing execution…' : 'Start DevSecOps Pipeline'}<ArrowRight size={16} /></Button></div>
     </div>
   </section>

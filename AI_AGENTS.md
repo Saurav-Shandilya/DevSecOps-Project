@@ -80,3 +80,13 @@ The remediation agent consumes completed, validated investigations, recorded fai
 The scoped `remediation_status` MCP tool returns approval, static validation and independent verification status. Human reviewers initiate source writes through the application. The memory collection `verified_outcomes` is populated from the validation result after the original issue and regression checks pass. An approved patch, a rejected proposal and a failed attempt remain distinct ledger states.
 
 The covered fixtures, trust boundaries, operating commands and carryover gates are listed in the [Phase 6 report](docs/phase6-remediation.md).
+
+## Provider catalog and embeddings
+
+Workspace Settings → AI Providers supports Ollama, OpenAI, Gemini, Anthropic, DeepSeek, Groq, OpenRouter, LM Studio, Azure OpenAI and OpenAI-compatible APIs. A probe asks the selected conversational model for a minimal structured result and records its observed capabilities. Assign the provider as the workspace default or set agent overrides. Select a different provider as optional fallback. The worker only invokes fallback for transient availability failures. Hosted primary, fallback and embedding requests require a project sharing decision. Remediation source generation stays limited to an authorized private model and the existing enrolled source projection.
+
+Set `AI_OLLAMA_ORIGIN` to the private container URL or operator-approved Ollama origin. With Docker, attach the model service to the authorized model network or expose a host-only route accessible to the gateway. A remote installation reaches an Ollama or LM Studio server through its own routed private network or an authenticated origin. Its `localhost` belongs to the gateway host. Configure `AI_LOCAL_MODEL_ORIGINS` for exact private origins, `AI_APPROVED_ORIGINS` for external compatible or Azure origins, and keep the public model port closed. LM Studio uses `/v1`. Azure OpenAI uses `/openai/v1` and the deployment name as the model. [Azure OpenAI endpoints](https://learn.microsoft.com/en-us/azure/ai-studio/ai-services/concepts/endpoints)
+
+Embedding settings are independent of conversational defaults. A successful embedding test records vector dimensions. The worker reindexes into the selected model space in bounded batches. Retrieval uses compatible vectors only and continues to return keyword matches while the new space fills. An external embedding policy denial leaves the affected project on keyword retrieval.
+
+Usage aggregates observed model outcomes, latency and provider-reported tokens for investigations. A budget reservation is separate from recorded consumption. Prices configured per million tokens produce estimated costs and are separate from provider invoices.

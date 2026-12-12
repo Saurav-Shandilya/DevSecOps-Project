@@ -181,3 +181,28 @@ Paths are relative to the authenticated workspace prefix. Project paths include 
 | `GET/POST P/remediation/findings/{id}/reviews` | Read finding disposition and audit history or request approval-backed false-positive review, risk acceptance, temporary suppression or reopening. |
 
 The Security Center findings index also supports the `disposition` filter for current, expired-aware review state. The private writer accepts versioned validation, apply and executor-only archive contracts. The model gateway and read-only MCP transport do not receive the writer identity. [Phase 6 report](docs/phase6-remediation.md)
+
+## Managed GitHub Actions
+
+Project endpoints use `/api/v1/organizations/{organization_id}/projects/{project_id}` and require ordinary session, CSRF and project authorization. A workspace owner or administrator prepares and synchronizes a workflow. The source service has its own authenticated versioned endpoint.
+
+| Endpoint | Contract |
+| --- | --- |
+| `GET /pipeline/github/workflows` | Return recent immutable workflow revisions, runner selection, unavailable-stage reasons and synchronization state. |
+| `POST /pipeline/github/workflows` | Accept `pipeline_version_id` and optional `runner` with `kind` and `group`. Return linted YAML, digest, reviewed base and diff when the prior version is known. A non-platform workflow is reviewed through its GitHub blob URL. |
+| `GET /pipeline/github/workflows/{revision_id}` | Return an authorized workflow revision and downloadable YAML text. |
+| `POST /pipeline/github/workflows/{revision_id}/synchronize` | Accept `digest` and `replace_existing`. Open or reconcile an isolated PR, or record that identical bytes are installed. `merge_required` includes the PR link. |
+| `PUT /pipeline/github/provider` | Set the preferred provider to `github-actions` or `local`. Existing imported repositories start with their prior local default. |
+| `GET /pipeline/github/variables/{environment}` | Return synchronization receipts scoped to the repository, connection and environment. |
+| `POST /pipeline/github/variables/{environment}` | Accept `version_id`, `destination` and `replace_existing`. Synchronize the current eligible version as a GitHub secret or variable according to its vault classification. Production requests require an enrolled authorization boundary. |
+| `POST /executions` | Accept optional `execution_provider` and `github_workflow_id`. A managed request requires an approved revision matching the installed workflow, current policy and exact branch SHA. |
+| `GET /executions/{run_id}` | Include GitHub run ID, attempt, revision, URL, synchronized jobs and step/evidence state when applicable. |
+| `POST /executions/{run_id}/{cancel,retry,rerun}` | Queue a provider operation on an identified GitHub run. The broker rechecks scope, attempts and policy before submission. |
+
+Repository enrollment accepts `installation_repository` in place of the optional GitHub `installation_id`. The source broker resolves the installation from the App JWT, verifies access and stores the ID with the sealed credential. Webhook ingress verifies signed bytes and repository identity before persisting a deduplicated event. Lifecycle events wake reconciliation for mapped runs.
+
+## Bring your own AI model
+
+Workspace routes under `/api/v1/organizations/{organization_id}/ai` are restricted to owners and administrators. `/providers` lists configuration metadata and accepts new profiles. `PUT /providers/{id}` updates a revision and rotates a write-only credential when supplied. `DELETE /providers/{id}` removes an unreferenced provider. `POST /providers/{id}/probe` checks the configured model with a bounded structured response and returns available models when the provider supports discovery.
+
+`PUT /routing` accepts `revision`, optional catalog `default` and `fallback` IDs, and agent `overrides`. An override can select a profiled model and set temperature, output tokens, context characters, request time, retries and investigation token limits. Hosted requests require organization opt-in and a project sharing decision at `GET|PUT /projects/{project_id}/ai/sharing`. `PUT /embedding` tests the selected provider and model before allocating its embedding space. `GET /usage` aggregates recorded requests by provider, model, agent and outcome. Cost fields are estimates based on configured rates. The existing `/settings` contract remains available for legacy profiles.

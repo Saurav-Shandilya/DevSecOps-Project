@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { DeploymentApprovals } from '@/delivery/workspace'
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Clock, Download, FileCode2, GitBranch, ShieldCheck, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
@@ -194,6 +195,7 @@ export function ApprovalCenter() {
   const details = approval.data
   return <div className="remediation-page">
     <PageHeading title="Approval Center" description="Review critical actions, including exact patch versions and finding exceptions." />
+    <DeploymentApprovals />
     <div className="panel remediation-toolbar remediation-filters">
       <label>Project<select value={search.get('project_id') ?? ''} onChange={event => change('project_id', event.target.value)}>
         <option value="">All projects</option>{projects.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>

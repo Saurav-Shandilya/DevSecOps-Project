@@ -15,6 +15,7 @@ from .contracts import Contract, Profile, redact
 from .providers import EMBEDDING_MODEL, ProviderError, complete, discover, json_request
 
 app = service_app("DevSecOps model gateway")
+local_inference = asyncio.Lock()
 
 
 class Configured(Contract):
@@ -35,12 +36,14 @@ class Embedding(Contract):
 
 
 async def key_for(body: Configured) -> str | None:
-    if not body.credential or body.profile.provider == "ollama":
+    if not body.credential:
         return None
+    subject = body.credential.get("subject_id", str(body.organization_id))
+    envelope = body.credential.get("envelope", body.credential)
     secret = await asyncio.to_thread(call, "vault", "/v1/ai-provider-key", {
         "binding": {"purpose": "ai-provider", "organization_id": str(body.organization_id),
-                    "subject_id": str(body.organization_id)},
-        "envelope": body.credential,
+                    "subject_id": subject},
+        "envelope": envelope,
     }, identity="AI_VAULT_TOKEN")
     return secret["value"]
 
@@ -58,6 +61,16 @@ async def watch_disconnect(request: Request, operation: asyncio.Task):
         await asyncio.sleep(.25)
 
 
+async def infer(body: Generate):
+    key = await key_for(body)
+    if body.profile.provider == "ollama":
+        # The private Ollama instance has one inference slot. Start the provider
+        # timeout only once that slot is available.
+        async with local_inference:
+            return await complete(body.profile, key, body.instruction, body.data, body.output_schema)
+    return await complete(body.profile, key, body.instruction, body.data, body.output_schema)
+
+
 @app.post("/v1/generate")
 async def generate(body: Generate, request: Request):
     require_service(request, "AI_GATEWAY_TOKEN")
@@ -65,7 +78,7 @@ async def generate(body: Generate, request: Request):
         raise Problem(422, "model_request_denied", "The inference request is outside the configured limits.")
     if redact(body.data) != body.data:
         raise Problem(422, "sensitive_model_input", "The inference context contains a restricted value.")
-    operation = asyncio.create_task(complete(body.profile, await key_for(body), body.instruction, body.data, body.output_schema))
+    operation = asyncio.create_task(infer(body))
     watcher = asyncio.create_task(watch_disconnect(request, operation))
     try:
         return await operation
@@ -98,9 +111,12 @@ async def embed(body: Embedding, request: Request):
     require_service(request, "AI_GATEWAY_TOKEN")
     if any(len(value) > 1600 or redact(value) != value for value in body.texts):
         raise Problem(422, "invalid_embedding_input", "The embedding context is outside the configured limits.")
+    if local_inference.locked():
+        raise Problem(503, "embedding_busy", "The local model is processing another request.")
     try:
-        data = await json_request(Profile(timeout_seconds=20), None, "/api/embed",
-                                  {"model": EMBEDDING_MODEL, "input": body.texts, "truncate": True})
+        async with local_inference:
+            data = await json_request(Profile(timeout_seconds=20), None, "/api/embed",
+                                      {"model": EMBEDDING_MODEL, "input": body.texts, "truncate": True})
         vectors = data["embeddings"]
         if len(vectors) != len(body.texts) or any(
             len(row) != 384 or not all(isinstance(v, int | float) and math.isfinite(v) for v in row) for row in vectors
@@ -109,3 +125,57 @@ async def embed(body: Embedding, request: Request):
         return {"model": EMBEDDING_MODEL, "vectors": vectors}
     except (ValueError, TypeError, KeyError):
         raise Problem(503, "embedding_unavailable", "The local embedding model is unavailable.") from None
+
+
+@app.post("/v1/probe-model")
+async def probe_model(body: Configured, request: Request):
+    require_service(request, "AI_GATEWAY_TOKEN")
+    key = await key_for(body)
+    models = []
+    with suppress(ProviderError):
+        models = await discover(body.profile, key)
+    try:
+        schema = {"type": "object", "required": ["ready"], "properties": {"ready": {"type": "boolean"}}}
+        result = await complete(body.profile, key, "Return the requested JSON object.", 'Return {"ready": true}.', schema)
+        if json.loads(result.content) != {"ready": True}:
+            raise ProviderError("provider_structured_response_invalid")
+        return {"status": "available", "reason": None, "models": models, "capabilities": ["structured-json"]}
+    except (ProviderError, json.JSONDecodeError) as error:
+        return {"status": "unavailable", "reason": str(error) if isinstance(error, ProviderError) else
+                "provider_structured_response_invalid", "models": models, "capabilities": []}
+
+
+class ConfiguredEmbedding(Configured):
+    texts: list[str] = Field(min_length=1, max_length=16)
+    dimensions: int | None = Field(default=None, ge=1, le=4096)
+
+
+@app.post("/v1/embed-model")
+async def embed_model(body: ConfiguredEmbedding, request: Request):
+    require_service(request, "AI_GATEWAY_TOKEN")
+    if not body.profile.enabled or any(len(value) > 1600 or redact(value) != value for value in body.texts):
+        raise Problem(422, "invalid_embedding_input", "The embedding request is outside the configured limits.")
+    try:
+        key = await key_for(body)
+        if body.profile.provider == "ollama":
+            async with local_inference:
+                response = await json_request(body.profile, key, "/api/embed", {"model": body.profile.model,
+                                               "input": body.texts, "truncate": True})
+            vectors = response["embeddings"]
+        elif body.profile.provider in {"openai", "compatible", "azure-openai", "lm-studio"}:
+            response = await json_request(body.profile, key, "/embeddings", {"model": body.profile.model,
+                                          "input": body.texts, "encoding_format": "float"})
+            items = sorted(response["data"], key=lambda item: item["index"])
+            if [item["index"] for item in items] != list(range(len(body.texts))):
+                raise ValueError("invalid embedding index")
+            vectors = [item["embedding"] for item in items]
+        else:
+            raise ValueError("unsupported embedding service")
+        size = len(vectors[0])
+        if (not 0 < size <= 4096 or body.dimensions and body.dimensions != size or len(vectors) != len(body.texts)
+                or any(not isinstance(row, list) or len(row) != size or
+                       not all(type(value) in (int, float) and math.isfinite(value) for value in row) for row in vectors)):
+            raise ValueError("invalid vector")
+        return {"vectors": vectors, "dimensions": size}
+    except (ValueError, TypeError, KeyError, IndexError, OverflowError):
+        raise Problem(502, "embedding_unavailable", "The configured embedding provider did not return valid vectors.") from None

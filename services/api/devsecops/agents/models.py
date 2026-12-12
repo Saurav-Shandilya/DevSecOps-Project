@@ -39,7 +39,7 @@ class Vector(UserDefinedType):
     cache_ok = True
 
     def get_col_spec(self, **_):
-        return "vector(384)"
+        return "vector"
 
 
 class Settings(Base):
@@ -52,6 +52,7 @@ class Settings(Base):
     credential: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     automatic_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     health: Mapped[dict] = mapped_column(JSONB, default=dict)
+    routing: Mapped[dict] = mapped_column(JSONB, server_default="{}")
 
 
 class Conversation(Base, Created, ProjectScoped):
@@ -140,8 +141,6 @@ class Document(Base, Created, ProjectScoped):
     __table_args__ = (
         ForeignKeyConstraint(PROJECT_FK, PROJECT_REF), UniqueConstraint(*SCOPE, "collection", "origin", "revision", "chunk"),
         Index("ai_document_scope_idx", *SCOPE, "collection", "expires_at"),
-        Index("ai_document_vector_idx", "embedding", postgresql_using="hnsw",
-              postgresql_ops={"embedding": "vector_cosine_ops"}),
         Index("ai_document_keyword_idx", text("to_tsvector('simple', content)"), postgresql_using="gin"),
     )
 
@@ -155,3 +154,24 @@ class Document(Base, Created, ProjectScoped):
     embedding: Mapped[object | None] = mapped_column(Vector(), nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(80))
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ModelProvider(Base, Created):
+    __tablename__ = "ai_model_providers"
+    __table_args__ = (UniqueConstraint("organization_id", "id", name="ai_model_provider_scope"),)
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(ForeignKey("organizations.id"), index=True)
+    label: Mapped[str] = mapped_column(String(80))
+    revision: Mapped[int]
+    profile: Mapped[dict] = mapped_column(JSONB)
+    credential: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    health: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class ProjectSharing(Base, ProjectScoped):
+    __tablename__ = "ai_project_sharing"
+    __table_args__ = (ForeignKeyConstraint(PROJECT_FK, PROJECT_REF, name="ai_sharing_project"),)
+
+    project_id: Mapped[UUID] = mapped_column(primary_key=True)
+    allow_external: Mapped[bool]

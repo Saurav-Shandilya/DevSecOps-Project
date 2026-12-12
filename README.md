@@ -102,3 +102,9 @@ See [Agent orchestration and local verification](AI_AGENTS.md). The private loca
 ## Private remediation
 
 Run `./infra/scripts/setup-dev.sh` to provision the private writer token and bring up the Compose application including `remediation-writer`. Start the existing isolated fixture worker and configure private Ollama. The phase report describes the demonstration commands, actual acceptance evidence and external qualifications. [Phase 6 report](docs/phase6-remediation.md)
+
+## GitHub Actions and AI providers
+
+Connect a GitHub App through workspace repository settings, import a repository, and save the detected build and pipeline configuration. Use **Managed GitHub workflow** in the builder to preview, download, approve and synchronize `.github/workflows/devsecops.yml`. Merge the workflow pull request and refresh the selected source revision before dispatch. The execution dashboard shows GitHub job status and collected evidence. Keep the local execution option for fixture and approved isolated runs.
+
+AI is optional. Use **Settings → AI Providers** to add a model, verify structured responses and select default and agent-specific routing. Configure hosted project sharing explicitly when required. [Setup and current verification](docs/github-actions-byo-report.md)

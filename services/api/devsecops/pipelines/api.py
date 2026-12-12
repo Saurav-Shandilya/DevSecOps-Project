@@ -27,6 +27,11 @@ from ..security import DB, Principal, principal
 from ..workspaces import BUILDERS, MANAGERS, Scope, audit, require_role, workspace_scope
 from .export import Provider, validate_workflow, workflow
 from .fixtures import archive, catalog
+from .github_api import enroll, execution_view, queue_action
+from .github_models import GitHubExecution
+from .github_workflow import Runner
+from .github_workflow import lint as lint_github_workflow
+from .github_workflow import render as render_github_workflow
 from .graph import Contract, Graph, Policy, enforce_graph, generate, topological
 from .models import Artifact, Attempt, Event, ExecutionPolicy, Log, Result, Run, StageRun, Version
 from .service import (
@@ -79,6 +84,8 @@ class Export(Preview):
 class Start(Publish):
     pipeline_version_id: UUID
     request_id: UUID
+    execution_provider: Literal["local", "github-actions"] | None = None
+    github_workflow_id: UUID | None = None
 
 
 class RequestKey(Contract):
@@ -117,7 +124,12 @@ def yaml_export(body: Export, db: DB, project: ScopedProject):
     _, policy = effective_policy(db, project)
     _, detection, approved, _ = project_inputs(db, project, body.services)
     enforce_graph(body.graph, generate(approved[0], detection.payload, approved), policy)
-    raw = workflow(body.graph, policy, body.provider)
+    repo = onboarding.required_repository(db, project)
+    if body.provider == "github" and repo.provider == "github" and repo.connection_id:
+        raw, _ = render_github_workflow(body.graph, policy, repo.branch, Runner())
+        lint_github_workflow(raw)
+    else:
+        raw = workflow(body.graph, policy, body.provider)
     parsed = validate_workflow(raw, body.provider)
     if body.text is not None and validate_workflow(body.text, body.provider) != parsed:
         raise Problem(422, "workflow_differs", "Make executable changes in the pipeline editor and regenerate YAML.")
@@ -149,7 +161,7 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, project: ScopedPr
     lock_project(db, project)
     db.refresh(project)
     require_active(project)
-    digest = canonical_digest(body.model_dump(mode="json"))
+    digest = canonical_digest(body.model_dump(mode="json", exclude_none=True))
     existing = duplicate(db, project, str(body.request_id), digest)
     if existing:
         return run_view(existing)
@@ -166,18 +178,26 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, project: ScopedPr
                                   legacy=not any("scanner" in stage for stage in version.graph["stages"])), policy)
     assert_concurrency(db, project, policy)
     validate_variables(db, project, body.environment, graph)
-    output = onboarding.publish(Publish.model_validate(body.model_dump(exclude={"pipeline_version_id", "request_id"})),
-                               db, actor, scope, project)
     repository = onboarding.required_repository(db, project)
+    managed = (body.execution_provider or repository.execution_provider) == "github-actions"
+    if managed and (not body.github_workflow_id or repository.provider != "github" or not repository.connection_id):
+        raise Problem(409, "github_workflow_review_required", "Select a synchronized GitHub workflow before execution.")
+    if managed and body.environment == "production":
+        raise Problem(409, "github_deployment_authorization_required", "GitHub production execution needs an enrolled approval boundary.")
+    fields = {"pipeline_version_id", "request_id", "execution_provider", "github_workflow_id"}
+    output = onboarding.publish(Publish.model_validate(body.model_dump(exclude=fields)), db, actor, scope, project)
     run = create_run(db, project, actor, scope, version, db.get(Configuration, output["id"]), chosen, policy,
-                     str(body.request_id), digest, "manual", str(repository.connection_id) if repository.connection_id else None)
+                     str(body.request_id), digest, "manual", str(repository.connection_id) if repository.connection_id else None,
+                     schedule_local=not managed)
+    github = enroll(db, scope, project, repository, run, body.github_workflow_id, policy) if managed else None
     wake()
-    return run_view(run)
+    return {**run_view(run), "github": execution_view(run, github)}
 
 
 @router.get("/executions/{run_id}")
 def inspect(run_id: UUID, db: DB, project: ScopedProject):
-    return details(db, lookup_run(db, project, run_id))
+    run = lookup_run(db, project, run_id)
+    return {**details(db, run), "github": execution_view(run, db.get(GitHubExecution, run.id))}
 
 
 @router.post("/executions/{run_id}/{action}", status_code=200)
@@ -200,6 +220,13 @@ def transition(run_id: UUID, action: Literal["cancel", "retry", "rerun", "approv
         if applied.data["action"] != action:
             raise Problem(409, "idempotency_conflict", "This request identifier belongs to another action.")
         return run_view(run)
+    github = db.get(GitHubExecution, run.id)
+    if github is not None:
+        _, policy = effective_policy(db, project)
+        queue_action(db, run, github, action, body.request_id, policy, actor)
+        emit(db, run, "run.action", action=action, request_id=str(body.request_id))
+        audit(db, scope.id, actor, f"pipeline.{action}", str(run.id), project_id=project.id)
+        return {**run_view(run), "github": execution_view(run, github)}
     if action == "rerun":
         digest = canonical_digest({"action": action, "run": str(run.id)})
         existing = duplicate(db, project, str(body.request_id), digest)

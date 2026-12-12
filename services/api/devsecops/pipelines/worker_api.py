@@ -5,6 +5,7 @@ import binascii
 import hashlib
 import json
 import re
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from hmac import compare_digest
 from secrets import token_urlsafe
@@ -28,6 +29,8 @@ from ..scanning.models import Finding
 from ..scanning.policy import inherited
 from ..security import DB, cache, digest
 from .fixtures import archive
+from .github_models import GitHubExecution
+from .github_reconcile import shutdown, startup
 from .graph import Contract, Graph, Policy, scanner_required
 from .models import (
     Artifact,
@@ -55,7 +58,18 @@ from .state import (
     wake,
 )
 
+
+@asynccontextmanager
+async def lifespan(app):
+    await startup(app)
+    try:
+        yield
+    finally:
+        await shutdown(app)
+
+
 app = service_app("Execution worker broker")
+app.router.lifespan_context = lifespan
 LEASE_SECONDS = 45
 SECRET_SECONDS = 35
 SAFE_ARTIFACT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,140}$")
@@ -234,6 +248,7 @@ def _claim(db: DB, worker: Worker) -> dict | None:
         Run.status.in_(("queued", "running", "preparing")),
         is_fixture if worker.profile == "trusted-fixture" else ~is_fixture,
         StageRun.status == "queued",
+        ~select(GitHubExecution.run_id).where(GitHubExecution.run_id == Run.id).exists(),
     ).order_by(Run.created_at, StageRun.created_at, StageRun.key)
         .with_for_update(of=Run, skip_locked=True).limit(1)).one_or_none()
     if not candidate:

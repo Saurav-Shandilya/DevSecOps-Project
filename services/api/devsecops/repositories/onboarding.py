@@ -65,6 +65,7 @@ def repo_view(db: DB, row: Repository) -> dict:
     return {
         **row.metadata_json, "id": row.id, "connection_id": row.connection_id, "branch": row.branch,
         "commit_sha": row.commit_sha, "root": row.root,
+        "execution_provider": row.execution_provider,
         "connection_status": ("public" if row.connection_id is None else
                               "revoked" if not connection or connection.revoked_at else "connected"),
     }
@@ -109,10 +110,13 @@ def _store_repository(db: DB, project: Project, draft: Draft | None, body: Selec
         if row.provider != body.provider or row.external_id != info["external_id"]:
             raise Problem(409, "repository_replacement_requires_project",
                           "Create a new project to bind a different repository. This preserves existing history.")
+        if row.provider == "github" and not row.connection_id and body.connection_id:
+            row.execution_provider = "github-actions"
         for key, value in values.items():
             setattr(row, key, value)
     else:
-        row = Repository(**scoped(project), **values)
+        row = Repository(**scoped(project), **values,
+                         execution_provider="github-actions" if body.provider == "github" and body.connection_id else "local")
         db.add(row)
     if draft is None:
         db.add(Draft(**scoped(project), revision=1, step=2, build={}))
@@ -203,6 +207,8 @@ def detect(body: Revision, db: DB, actor: Principal, scope: Scope, project: Scop
             result["services"].sort(key=lambda service: service["language"] != "Python")
         elif row.external_id.startswith("remediation-"):
             result["execution_profile"] = "synthetic-remediation"
+        elif row.external_id == "delivery":
+            result["execution_profile"] = "synthetic-delivery"
         else:
             result["execution_profile"] = "synthetic-build-only"
         for item in result["services"]:

@@ -21,6 +21,7 @@ from ..repositories.project_scope import ScopedProject, require_active
 from ..security import DB, Principal, principal
 from ..workspaces import BUILDERS, MANAGERS, Scope, audit, lock_workspace_role, require_role, workspace_scope
 from .contracts import TERMINAL, Contract, Profile, SaveProfile, Start, redact
+from .embeddings import vectors
 from .evidence import AGENT_TOOLS, SearchInput, execute, source_exists
 from .memory import Ingest, store_document
 from .models import Conversation, Document, Event, Evidence, Investigation, Settings, Task
@@ -35,7 +36,8 @@ project = APIRouter(prefix=prefix + "/projects/{project_id}/ai", tags=["AI"])
 def setting_view(row: Settings | None):
     if not row:
         return {"revision": 0, "profile": Profile().model_dump(), "has_key": False, "health": {"status": "unconfigured"}}
-    return {"revision": row.revision, "profile": row.profile, "has_key": bool(row.credential), "health": row.health}
+    return {"revision": row.revision, "profile": row.profile, "has_key": bool(row.credential), "health": row.health,
+            "catalog_default": bool((row.routing or {}).get("default"))}
 
 
 @workspace.get("/settings")
@@ -49,6 +51,8 @@ def save_settings(body: SaveProfile, db: DB, actor: Principal, scope: Scope):
     require_role(lock_workspace_role(db, scope, actor), MANAGERS)
     current = db.get(Settings, scope.id)
     revision = current.revision if current else 0
+    if current and current.routing.get("default"):
+        raise Problem(409, "model_catalog_active", "Manage the selected default through AI Providers.")
     if body.revision != revision:
         raise Problem(409, "ai_settings_changed", "Reload the AI settings before saving.")
     profile = Profile.model_validate(body.model_dump(exclude={"api_key", "revision", "clear_key"}))
@@ -58,18 +62,18 @@ def save_settings(body: SaveProfile, db: DB, actor: Principal, scope: Scope):
         except ProviderError as exc:
             raise Problem(422, "provider_endpoint_denied", "Use a provider endpoint approved by the platform operator.") from exc
     credential = current.credential if current else None
-    if body.clear_key or profile.provider == "ollama" or current and (
+    if body.clear_key or current and (
         profile.provider != current.profile["provider"] or profile.endpoint != current.profile["endpoint"]
     ):
         credential = None
-    if body.api_key and profile.provider != "ollama":
+    if body.api_key:
         credential = call("vault", "/v1/seal", {"items": [{
             "binding": sealed_item("ai-provider", scope.id, scope.id),
             "value": body.api_key.get_secret_value(),
         }]})["items"][0]
     automatic_since = (current.automatic_since if current else None) or now()
     saved = Settings(organization_id=scope.id, actor_id=actor.id, revision=revision + 1,
-                     profile=profile.model_dump(), credential=credential,
+                     profile=profile.model_dump(), credential=credential, routing=current.routing if current else {},
                      automatic_since=automatic_since if profile.enabled and profile.automatic else None,
                      health={"status": "untested" if profile.enabled else "disabled"})
     db.merge(saved)
@@ -166,7 +170,9 @@ def investigations(db: DB, target: ScopedProject, run_id: UUID | None = None, fi
 def start(body: Start, db: DB, actor: Principal, scope: Scope, target: ScopedProject):
     require_role(scope, BUILDERS)
     require_active(target)
-    evidence = evidence_scope(db, target, body.run_id, body.finding_id)
+    if body.deployment_id and (not body.run_id or body.intent != "readiness" or body.finding_id):
+        raise Problem(422, "deployment_investigation_scope", "Select a deployment and its pipeline for a readiness investigation.")
+    evidence = evidence_scope(db, target, body.run_id, body.finding_id, body.deployment_id)
     config = db.get(Settings, scope.id)
     enabled = bool(config and config.profile.get("enabled"))
     if enabled and not config.profile["manual"]:
@@ -177,7 +183,7 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, target: ScopedPro
     if question != body.question:
         raise Problem(422, "sensitive_question", "Remove credential material from the question.")
     key = f"manual:{actor.id}:{body.request_id}"
-    signature = canonical_digest(body.model_dump(mode="json"))
+    signature = canonical_digest(body.model_dump(mode="json", exclude={"deployment_id"} if not body.deployment_id else None))
     existing = db.scalar(evidence.query(Investigation).where(Investigation.request_key == key))
     if existing:
         if existing.input["request_digest"] != signature:
@@ -197,7 +203,8 @@ def start(body: Start, db: DB, actor: Principal, scope: Scope, target: ScopedPro
     id_value = db.scalar(insert(Investigation).values(
         id=uuid4(), **scope_for(target), actor_id=actor.id, run_id=body.run_id, finding_id=body.finding_id,
         conversation_id=conversation, request_key=key, trigger=body.intent,
-        input={"question": question, "topic": topic_for(question, body.intent), "request_digest": signature},
+        input={"question": question, "topic": topic_for(question, body.intent), "request_digest": signature,
+               **({"deployment_id": str(body.deployment_id)} if body.deployment_id else {})},
         state="queued" if enabled else "blocked", error=None if enabled else "provider_not_configured",
         completed_at=None if enabled else now(), provider_revision=config.revision if config else None,
         model={key: config.profile[key] for key in ("provider", "model")} if config and enabled else {},
@@ -337,8 +344,10 @@ async def search(db: DB, target: ScopedProject, q: str = Query(min_length=1, max
         raise Problem(422, "sensitive_search", "Remove credential material from the search.")
     context = evidence_scope(db, target, None, None)
     try:
-        result = await call_gateway("/v1/embed", {"texts": [clean]}, timeout=10)
-        context.embedding = result["vectors"][0]
+        result = await vectors(db, target.organization_id, target.id, [clean], timeout=10)
+        if result:
+            context.embedding = result["vectors"][0]
+            context.embedding_space = result["model"]
     except (Problem, KeyError, IndexError):
         pass
     return {"mode": "hybrid" if context.embedding else "keyword",

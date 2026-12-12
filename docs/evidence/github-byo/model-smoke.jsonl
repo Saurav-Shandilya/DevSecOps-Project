@@ -1,0 +1,2 @@
+{"kind":"live-private-ollama","models":["all-minilm:latest","qwen2.5:1.5b"],"structured_response":true,"usage":{"input_tokens":24,"output_tokens":9},"embedding_dimensions":384}
+{"kind":"local-http-provider-contract","models":["synthetic-compatible"],"structured_response":true,"usage":{"input_tokens":12,"output_tokens":5}}

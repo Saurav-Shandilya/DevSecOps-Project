@@ -16,10 +16,11 @@ from ..pipelines.state import now
 from ..repositories.models import Detection
 from ..workspaces import MANAGERS
 from .contracts import TERMINAL, Profile
-from .memory import embedding_batch, save_vectors
+from .embeddings import next_batch, user_selection, vectors
+from .memory import save_vectors
 from .models import Document, Investigation, Settings, Task
 from .orchestrator import LeaseLost, claim, event, finish, investigate
-from .queue import call_gateway, transaction
+from .queue import transaction
 
 logger = logging.getLogger("devsecops.agents")
 
@@ -28,7 +29,7 @@ def route_event(event):
     data = event.data
     if event.kind == "run.status" and data.get("status") in {"failed", "timed_out"}:
         return "run_failed", "execution"
-    if event.kind == "stage.status" and data.get("status") in {"failed", "timed_out"}:
+    if event.kind in {"stage.status", "github.evidence_synchronized"} and data.get("status") in {"failed", "timed_out"}:
         key = data.get("stage", "")
         if key.startswith("build"):
             return "build_failed", "build"
@@ -69,8 +70,10 @@ def scan_new_events():
                 ExecutionEvent.organization_id == org, ExecutionEvent.created_at >= floor,
                 or_(
                     and_(ExecutionEvent.kind == "run.status", status.in_(["failed", "timed_out"])),
-                    and_(ExecutionEvent.kind == "stage.status", status.in_(["failed", "timed_out"]),
-                         or_(stage.startswith("build"), stage.startswith("test"))),
+                    and_(or_(ExecutionEvent.kind == "github.evidence_synchronized",
+                             and_(ExecutionEvent.kind == "stage.status",
+                                  Run.source["execution_provider"].astext.is_distinct_from("github-actions"))),
+                         status.in_(["failed", "timed_out"]), or_(stage.startswith("build"), stage.startswith("test"))),
                     and_(ExecutionEvent.kind == "stage.status", status == "blocked", stage == "release"),
                     and_(ExecutionEvent.kind == "stage.scan", ExecutionEvent.data["report_status"].astext == "completed"),
                 ),
@@ -115,11 +118,15 @@ async def maintenance():
                     task.state, task.completed_at = "cancelled", now()
                     event(db, job, "agent.state", task.agent, state="cancelled")
                 db.execute(delete(Document).where(Document.expires_at <= now()))
-                rows = embedding_batch(db)
+                target, rows = next_batch(db)
             if rows:
-                data = await call_gateway("/v1/embed", {"texts": [row.content for row in rows]}, timeout=22)
                 with transaction() as db:
-                    save_vectors(db, rows, data)
+                    data = await vectors(db, target.organization_id, target.project_id, [row.content for row in rows], timeout=25)
+                if data:
+                    with transaction() as db:
+                        selection = user_selection(db, target.organization_id)
+                        if data["model"] == (selection["space"] if selection else "all-minilm"):
+                            save_vectors(db, rows, data)
         except Exception as exc:
             logger.warning("AI maintenance deferred (%s)", type(exc).__name__)
         await asyncio.sleep(6)

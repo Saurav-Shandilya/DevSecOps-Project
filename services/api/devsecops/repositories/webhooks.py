@@ -99,7 +99,7 @@ def register_receiver(receiver_id: UUID, db: DB, actor: Principal, scope: Scope,
     repo = required_repository(db, project)
     if repo.id != row.repository_id or repo.connection_id != row.connection_id:
         raise Problem(409, "receiver_scope_changed", "Create a receiver for the current repository connection.")
-    if row.provider_hook_id is None:
+    if row.provider_hook_id is None or row.provider == "github":
         result = source(db, scope, row.provider, row.connection_id, "hook", path=repo.full_name,
                         callback_url=row.callback_url, hook_secret={
                             "binding": sealed_item("webhook", scope.id, row.id, project_id=project.id),
@@ -131,13 +131,16 @@ def receipt_history(db: DB, project: ScopedProject) -> dict:
                      Delivery.organization_id == project.organization_id)
                      .order_by(Delivery.created_at.desc(), Delivery.id).limit(40))
     return {"items": [{"event": row.event, "ref": row.ref, "commit_sha": row.commit_sha,
-                       "created_at": row.created_at, "trigger_state": row.trigger_state} for row in rows]}
+                       "created_at": row.created_at, "trigger_state": "verified" if row.event in {"workflow_run", "workflow_job"} else row.trigger_state} for row in rows]}
 
 
 def event_fields(provider: str, event: str, data: dict) -> tuple[str, str | None, str | None]:
     if provider == "github":
         if event == "ping":
             return "ping", None, None
+        if event in {"workflow_run", "workflow_job"}:
+            item = data.get(event) or {}
+            return event, item.get("head_branch"), item.get("head_sha")
         if event == "push" and not data.get("deleted"):
             return "push", data.get("ref"), data.get("after")
         if event == "pull_request":
@@ -193,6 +196,13 @@ def record_webhook(db: DB, provider: str, receiver_id: UUID, headers, payload: b
     inserted = db.scalar(text("SELECT public.app_record_delivery(:receiver, :id, :digest, :event, :ref, :sha)"),
                          {"receiver": receiver_id, "id": delivery,
                           "digest": hashlib.sha256(payload).hexdigest(), "event": event_type, "ref": ref, "sha": sha})
+    if inserted and event_type in {"workflow_run", "workflow_job"}:
+        run = data[event_type]
+        run_id = run.get("id") if event_type == "workflow_run" else run.get("run_id")
+        attempt = run.get("run_attempt", 1)
+        if type(run_id) is int and 0 < run_id <= 2**63 - 1 and type(attempt) is int and 0 < attempt < 2**31:
+            db.execute(text("SELECT public.github_wake_run(:receiver, :run, :attempt)"),
+                       {"receiver": receiver_id, "run": run_id, "attempt": attempt})
     return {"status": "recorded" if inserted else "duplicate"}
 
 

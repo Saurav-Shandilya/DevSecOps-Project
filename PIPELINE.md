@@ -68,3 +68,11 @@ Provider YAML export continues to target the previously verified build-and-test 
 ## Remediation validation runs
 
 The approved local commit is recorded in a new pipeline execution with the original immutable graph and configuration version, the current authorized execution policy, and a binding to the original failure and approval. The fixture broker and worker verify the independently enrolled SHA and archive digest. Stages use ordinary leases, logs, artifacts, tests and scanner records. Generic retries or reruns of remediation validation require a new reviewed attempt. The verifier compares records at the exact commit and persists incomplete evidence explicitly. [Phase 6 report](docs/phase6-remediation.md)
+
+## Managed GitHub execution
+
+The managed renderer uses the saved graph to create initialization, builds, tests, selected scanner jobs and an attempt-scoped artifact inventory in `.github/workflows/devsecops.yml`. Installed workflows include manual and push triggers. GitHub-hosted workflows include a pull request trigger. A self-hosted workflow requires a dedicated Linux runner group and excludes pull-request triggers. GitHub runner capacity and billing follow the customer's plan.
+
+Platform dispatch requires a selected workflow revision already synchronized through a reviewed PR. Manual dispatch requires the workflow file on the GitHub default branch. After a merge, refresh the pinned source and save a pipeline version before selecting its matching workflow revision. The current renderer blocks privileged stages and managed value consumption until the corresponding authorization boundary is available. Unsupported scanner stages and deferred deployment carry explicit reasons. See the [verification report](docs/github-actions-byo-report.md) for current coverage.
+
+GitHub status and provider job/step identifiers come from the Actions API. Signed webhook events accelerate reconciliation for known runs. Polling backs off under provider errors and avoids issuing duplicate dispatches after ambiguous responses. Completed job logs and uploaded reports can arrive later than job status. The dashboard shows completed logs after retrieval through its existing SSE and log routes. [GitHub job log API](https://docs.github.com/en/rest/actions/workflow-jobs)

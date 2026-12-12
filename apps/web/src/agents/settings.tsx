@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { label, type Profile, type ProfileView } from './data'
 import { AiStatus } from './panels'
+import { ProviderCatalog } from './catalog'
 
 const numberFields = [
   ['output_tokens', 'Maximum output tokens', 192, 2048], ['context_chars', 'Context character limit', 2000, 16000],
@@ -108,8 +109,10 @@ export function AiSettingsPage() {
   const allowed = manager(workspace.role)
   const query = useQuery({ queryKey: ['ai', workspace.id, 'settings'], enabled: allowed,
     queryFn: () => request<ProfileView>(scope(workspace.id) + '/ai/settings') })
-  return <><PageHeading title="AI provider settings" description="Manage model access, investigation limits, and workspace routing." />
+  return <><PageHeading title="AI Providers" description="Manage model access, investigation limits, and workspace routing." />
     {!allowed ? <Empty icon={Cpu} title="Workspace manager access required" detail="Ask an owner or administrator to configure a model." />
       : query.isPending ? <Skeleton /> : query.error ? <Failure error={query.error} />
-      : <ProviderForm key={query.data.revision} current={query.data} />}</>
+      : <div className="ai-settings-body"><ProviderCatalog initial={query.data.profile} />
+        {!query.data.catalog_default && <details className="panel panel-form"><summary>Existing workspace model</summary>
+          <ProviderForm key={query.data.revision} current={query.data} /></details>}</div>}</>
 }

@@ -276,7 +276,8 @@ function ConnectDialog({ close, onSuccess }: { close: () => void; onSuccess: () 
       const privateKey = provider === 'github' && key instanceof File ? await key.text() : ''
       const body = provider === 'github' ? {
         provider, label: inputs.get('label'), app_id: inputs.get('app_id'),
-        installation_id: inputs.get('installation_id'), private_key: privateKey,
+        installation_id: inputs.get('installation_id') || undefined,
+        installation_repository: inputs.get('installation_repository') || undefined, private_key: privateKey,
       } : { provider, label: inputs.get('label'), token: inputs.get('token') }
       form.reset()
       await request(scope(workspace.id) + '/connections', { method: 'POST', csrf: user.csrf_token, body })
@@ -291,7 +292,8 @@ function ConnectDialog({ close, onSuccess }: { close: () => void; onSuccess: () 
       <label>Connection name<input name="label" placeholder={`${providers[provider]} Platform`} required maxLength={100} /></label>
       {provider === 'github' ? <>
         <div className="field-grid"><label>App ID<input name="app_id" inputMode="numeric" pattern="[0-9]{1,20}" required /></label>
-          <label>Installation ID<input name="installation_id" inputMode="numeric" pattern="[0-9]{1,20}" required /></label></div>
+          <label>Installation ID<input name="installation_id" inputMode="numeric" pattern="[0-9]{1,20}" /></label>
+          <label>Detect installation from repository<input name="installation_repository" placeholder="owner/repository" maxLength={250} /></label></div>
         <label>App private key<input type="file" name="private_key" accept=".pem" required /></label>
         <p className="muted field-hint">Install the app on authorized repositories with Metadata and Contents read access.</p>
       </> : <>

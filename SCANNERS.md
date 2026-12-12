@@ -61,3 +61,7 @@ Scanner tags are pinned in the Dockerfile. Available registry digests are pinned
 The scanner JSON is accepted only from the fenced worker attempt. Stored results are a field-allowlisted projection linked to the raw input's checksum. Raw match strings, source excerpts, remediation payloads, HTTP evidence bodies, and integration credentials are kept out of the database, logs, exports and UI. Exported JSON retains normalized findings, version and ruleset information, and the SBOM component inventory. The platform never closes a finding simply because it disappears from a subsequent run.
 
 The production runner, remote provider execution, OCI artifact delivery, and passive preview integration retain their own qualification requirements. Scanner evidence can inform future proposals. Security scanning performs no automatic code changes or risk suppression.
+
+## GitHub Actions reports
+
+Managed workflows select Semgrep, Bandit, Gosec, Gitleaks, Trivy filesystem, Grype, Hadolint and Syft from the approved graph. The runner uploads attempt-named artifacts. The reconciler checks the workflow blob at the recorded commit, job conclusion, artifact checksum where present, bounded archive members and scanner provenance before invoking the existing parser. Vulnerability advisory metadata must be fresh to satisfy mandatory coverage. Check the [migration report](docs/github-actions-byo-report.md) for image scan, dynamic scan, SARIF, coverage and external qualification status.

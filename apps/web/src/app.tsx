@@ -4,9 +4,9 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError, manager, request, workspaceUrl, type Theme, type User, type Workspace } from './api'
-import { Brand, Empty, Failure, futureModules, Skeleton } from './components/shared'
+import { Brand, Empty, Failure, Skeleton } from './components/shared'
 import { Button } from './components/ui/button'
-import { AuditPage, OverviewPage, ProjectsPage, ScheduledModule } from './pages'
+import { AuditPage, OverviewPage, ProjectsPage } from './pages'
 import { AccessDenied, ProfilePage, TeamPage, WorkspaceSettings } from './settings'
 import { Shell } from './shell'
 import { WorkspaceRepositories } from './repositories/provider-picker'
@@ -26,6 +26,11 @@ const RemediationDashboard = lazy(() => import('./remediation/workspace').then(m
 const ApprovalCenter = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ApprovalCenter })))
 const ProposalPage = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ProposalPage })))
 const ComparisonPage = lazy(() => import('./remediation/workspace').then(module => ({ default: module.ComparisonPage })))
+const DeploymentsPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.DeploymentsPage })))
+const DeploymentPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.DeploymentPage })))
+const ReleasesPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.ReleasesPage })))
+const ReleasePage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.ReleasePage })))
+const EnvironmentsPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.EnvironmentsPage })))
 
 function Frame({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return <main className="standalone"><div className="standalone-top"><Brand />{action}</div>{children}</main>
@@ -238,8 +243,11 @@ export function App() {
       <Route path="remediation/:projectId/:proposalId" element={<Suspense fallback={<Skeleton />}><ProposalPage /></Suspense>} />
       <Route path="remediation/:projectId/:proposalId/comparison" element={<Suspense fallback={<Skeleton />}><ComparisonPage /></Suspense>} />
       <Route path="approvals" element={<Suspense fallback={<Skeleton />}><ApprovalCenter /></Suspense>} />
-      {Object.keys(futureModules).filter(key => !['repositories', 'pipelines', 'security', 'agents', 'approvals'].includes(key)).map(key => <Route key={key} path={key}
-        element={<ScheduledModule module={key as keyof typeof futureModules} />} />)}
+      <Route path="deployments" element={<Suspense fallback={<Skeleton />}><DeploymentsPage /></Suspense>} />
+      <Route path="deployments/:projectId/:deploymentId" element={<Suspense fallback={<Skeleton />}><DeploymentPage /></Suspense>} />
+      <Route path="releases" element={<Suspense fallback={<Skeleton />}><ReleasesPage /></Suspense>} />
+      <Route path="releases/:projectId/:releaseId" element={<Suspense fallback={<Skeleton />}><ReleasePage /></Suspense>} />
+      <Route path="environments" element={<Suspense fallback={<Skeleton />}><EnvironmentsPage /></Suspense>} />
       <Route path="*" element={<Empty title="Page unavailable" detail="Return to your workspace or use navigation to find a page."
         action={<Button asChild><Link to="/">Workspace overview</Link></Button>} />} />
     </Route>

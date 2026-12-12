@@ -469,7 +469,7 @@ def test_provider_webhook_registration_contract(provider):
             return httpx.Response(200, json=[])
         body = json.loads(request.content)
         if provider == "github":
-            assert body["events"] == ["push", "pull_request"]
+            assert body["events"] == ["push", "pull_request", "workflow_run", "workflow_job"]
             assert body["config"] == {"url": url, "content_type": "json", "secret": webhook_secret,
                                       "insecure_ssl": "0"}
         else:

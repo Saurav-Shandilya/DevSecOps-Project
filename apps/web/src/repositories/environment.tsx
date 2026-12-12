@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Check, CircleAlert, Download, History, KeyRound, Plus, ShieldCheck, Upload } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -12,6 +12,44 @@ import { environmentNames, frontendExposure, projectPath, type Configuration, ty
 
 type EnvEdit = { name: string; variable?: Variable }
 type ImportPreview = { items: { name: string; collision: boolean; public_exposure: boolean }[]; revision: number }
+
+function GitHubVariableSync({ project, repository, environment, items }: {
+  project: string; repository: string; environment: Environment; items: Variable[]
+}) {
+  const { user } = useWorkspace()
+  const path = `${project}/pipeline/github/variables/${environment}`
+  const [selection, select] = useState('')
+  const [destination, setDestination] = useState<'environment' | 'repository'>('environment')
+  const [replace, setReplace] = useState(false)
+  const [approve, setApprove] = useState(false)
+  const status = useQuery({ queryKey: ['github-variable-sync', path], queryFn: () => request<Items<{
+    version_id: string; name: string; destination: string; kind: string; synchronized_at: string
+  }>>(path) })
+  const sync = useMutation({ mutationFn: () => request(path, { method: 'POST', csrf: user.csrf_token,
+    body: { version_id: selection, destination, replace_existing: replace },
+  }), onSuccess: () => { void status.refetch(); setApprove(false); setReplace(false) } })
+  return <section className="panel"><header className="panel-header"><div><h2>GitHub Actions synchronization</h2>
+    <p>Publish the selected vault version to {repository}. Rotation affects future jobs that read that GitHub value.</p></div></header>
+    <div className="panel-form pipeline-stack">
+      {environment === 'production' ? <p className="pipeline-pending">Production values require an enrolled deployment authorization boundary.</p> : <>
+        <div className="form-grid"><label>Vault variable version<select value={selection} onChange={event => {
+          select(event.target.value); setApprove(false); setReplace(false)
+        }}><option value="">Select a version</option>{items.filter(item => item.configured && !item.revoked && !item.deleted)
+          .map(item => <option value={item.version_id} key={item.version_id}>{item.name} · v{item.version} · {item.sensitive ? 'Secret' : 'Variable'}</option>)}</select></label>
+          <label>GitHub destination<select value={destination} onChange={event => {
+            setDestination(event.target.value as typeof destination); setApprove(false); setReplace(false)
+          }}><option value="environment">{environmentNames[environment]} environment</option><option value="repository">Repository-wide</option></select></label></div>
+        {selection && <><label className="checkbox-field"><input type="checkbox" checked={approve}
+          onChange={event => setApprove(event.target.checked)} /> Approve synchronization to {repository} · {destination === 'environment' ? environment : 'repository-wide'}</label>
+          <label className="checkbox-field"><input type="checkbox" checked={replace} onChange={event => setReplace(event.target.checked)} />
+            Replace an existing value with the same name</label></>}
+        <div><Button variant="outline" disabled={!selection || !approve || sync.isPending} onClick={() => sync.mutate()}>Synchronize selected version</Button></div>
+      </>}
+      {(sync.error || status.error) && <Failure error={sync.error ?? status.error} />}
+      {!!status.data?.items.length && <ul>{status.data.items.map(item => <li key={`${item.version_id}/${item.destination}`}>
+        <code>{item.name}</code> · {item.kind} · {item.destination} · Synchronized {dateLabel(item.synchronized_at)}</li>)}</ul>}
+    </div></section>
+}
 
 export function EnvironmentsPanel({ draft, onPublished }: { draft: Draft; onPublished?: (result: Configuration) => void }) {
   const { workspace, user } = useWorkspace()
@@ -86,6 +124,9 @@ export function EnvironmentsPanel({ draft, onPublished }: { draft: Draft; onPubl
     {vars.isPending && <Skeleton />}
     {vars.isError && <Failure error={vars.error} retry={() => void vars.refetch()} />}
     {error != null && !remove && <Failure error={error} />}
+    {data && draft.repository.provider === 'github' && draft.repository.connection_status === 'connected'
+      && manager(workspace.role) && !draft.archived_at && <GitHubVariableSync key={environment} project={project}
+        repository={draft.repository.full_name} environment={environment} items={data.items} />}
     {data && <>
       {data.missing_required.length > 0 && <div className="warning-block" role="alert"><CircleAlert size={17} /><div>
         <strong>Configuration required</strong><p>{data.missing_required.join(', ')} {data.missing_required.length === 1 ? 'is' : 'are'} missing in {environmentTitle}.</p>

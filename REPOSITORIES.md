@@ -28,3 +28,7 @@ Use the webhook removal action before disconnecting when provider-side removal i
 ## Remediation repository writes
 
 The local demonstration writer has its own service identity and private bare Git volume. It creates an approval-scoped branch and serves the immutable archive to the execution broker using the broker-only identity. GitHub and GitLab write adapters require a separately qualified integration and explicit private repository authorization. Provider review remains human-controlled. [Phase 6 report](docs/phase6-remediation.md)
+
+## Managing a GitHub Actions project
+
+Install a GitHub App on a selected repository via GitHub. In the connection form, enter its App ID, private key and installation ID, or enter an installed `owner/repository` for installation lookup. For the managed workflow feature the App needs repository Contents and Workflows write permissions, Pull requests write permission, Actions access for use and monitoring, and read access to repository metadata. Deliver push, pull request, workflow run and workflow job events to a verified receiver. Choose a private repository and a protected target branch for qualification. The workflow PR must be merged in GitHub before platform dispatch.

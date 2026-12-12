@@ -385,6 +385,8 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
             if adapter == "scan" and stage["scanner"].removesuffix("-image") == "trivy":
                 cache_mount += ["--mount", "type=volume,destination=/scanner-cache"]
             temporary_mb = 512 if passive else 128
+            if adapter in {"build", "test"} and stage["runtime"] == "go":
+                temporary_mb = max(temporary_mb, min(limits["storage_mb"], 512))
             docker("run", "-d", "--rm", "--pull=never", "--name", name,
                    "--label", "io.devsecops.temporary=true", "--label", "io.devsecops.attempt=" + job["attempt_id"],
                    "--runtime", "runsc" if profile == "gvisor" else "runc",

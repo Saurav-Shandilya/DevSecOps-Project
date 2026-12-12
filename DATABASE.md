@@ -133,3 +133,13 @@ Composite foreign keys carry organization and project scope through jobs, tasks,
 ## Phase 6 ledger
 
 Revision `20261210_09` adds `remediation_proposals`, `remediation_patches`, `remediation_approval_policies`, `remediation_approvals`, `remediation_decisions`, `remediation_attempts`, `remediation_finding_reviews`, and `remediation_events`. The scoped foreign keys carry organization and project. Patch versions, bindings, decisions, review records and events are append-only through the application role. Attempts record the capability expiry, local branch and commit, validation-run relationship and independent verification. The executor may append verified memory documents through its limited PostgreSQL grant. [Phase 6 report](docs/phase6-remediation.md)
+
+## GitHub workflow, execution and model catalog migrations
+
+| Revision | Additions and preservation |
+| --- | --- |
+| `20261210_12` | Adds repository `execution_provider` with a local default for existing records. `github_workflow_revisions` binds approved YAML and hashes to a project, repository and pipeline version. `github_executions` tracks GitHub run ID, attempt, pending action and reconciliation cursor under the scoped platform run. Review inputs are immutable. The broker can update only delivery state on its authorized bound execution. |
+| `20261210_13` | Adds `ai_model_providers`, `ai_project_sharing` and `ai_settings.routing`. Catalog credential AAD contains organization and provider configuration IDs. Existing default profiles can be restored after selecting a catalog entry. `ai_documents.embedding` accepts variable dimensions and existing vectors retain their original model identifier. New spaces use a provider/revision/model/dimension fingerprint in `embedding_model`. Existing keyword and project filters bound retrieval during reindex. |
+| `20261210_14` | Adds `github_variable_synchronizations` with composite FKs for organization, project, environment and variable version, plus repository and connection bindings. Rows retain successful write receipts and no value material. |
+
+PostgreSQL RLS scopes browser reads and writes, while reconciliation and inference workers use their dedicated database roles. Embedding downgrade to a fixed 384-dimensional column clears derived incompatible vectors and preserves documents. Existing vector ANN indexing is replaced by scoped exact comparison until per-space indexing is qualified.

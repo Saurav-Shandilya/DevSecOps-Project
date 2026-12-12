@@ -3,7 +3,13 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends git && rm -
 COPY examples/phase3 /examples/phase3
 RUN python /examples/phase3/build_catalog.py /fixtures --seeds /remediation-seeds
 
+FROM python:3.12-slim-bookworm AS workflow-linter
+ARG TARGETARCH
+RUN python -c 'import hashlib, io, sys, tarfile, urllib.request; arch=sys.argv[1]; digests={"amd64":"8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8", "arm64":"325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6"}; payload=urllib.request.urlopen(f"https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_{arch}.tar.gz", timeout=30).read(4000000); assert hashlib.sha256(payload).hexdigest() == digests[arch]; archive=tarfile.open(fileobj=io.BytesIO(payload)); open("/actionlint", "wb").write(archive.extractfile("actionlint").read())' "$TARGETARCH" \
+    && chmod 0755 /actionlint
+
 FROM python:3.12-slim-bookworm AS base
+COPY --from=workflow-linter /actionlint /usr/local/bin/actionlint
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/services/api
 COPY services/api/requirements*.txt /app/services/api/

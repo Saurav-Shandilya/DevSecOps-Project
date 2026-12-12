@@ -180,6 +180,29 @@ def execution_values(body: ExecutionValues, request: Request):
 @app.post("/v1/ai-provider-key")
 def ai_provider_key(body: OpenItem, request: Request):
     require_service(request, "AI_VAULT_TOKEN")
-    if body.binding.purpose != "ai-provider" or body.binding.subject_id != body.binding.organization_id:
-        raise Problem(403, "secret_purpose_denied", "This workload may redeem only the organization model key.")
+    if body.binding.purpose != "ai-provider" or body.binding.project_id or body.binding.environment_id:
+        raise Problem(403, "secret_purpose_denied", "This workload may redeem only a scoped organization model key.")
     return {"value": unseal(body).decode()}
+
+
+class GitHubValue(OpenItem):
+    public_key: str | None = Field(default=None, max_length=80)
+
+
+@app.post("/v1/github-variable")
+def github_variable(body: GitHubValue, request: Request):
+    require_service(request, "SOURCE_VAULT_TOKEN")
+    binding = body.binding
+    if binding.purpose != "variable" or not (binding.project_id and binding.environment_id and binding.value_id):
+        raise Problem(403, "secret_purpose_denied", "A scoped variable version is required.")
+    plaintext = unseal(body)
+    if body.public_key is None:
+        return {"value": plaintext.decode()}
+    try:
+        from nacl.public import PublicKey, SealedBox
+
+        return {"encrypted_value": encode(SealedBox(PublicKey(decode(body.public_key))).encrypt(plaintext))}
+    except ImportError as exc:
+        raise Problem(503, "github_encryption_unavailable", "The vault GitHub encryption adapter is unavailable.") from exc
+    except (TypeError, ValueError) as exc:
+        raise Problem(502, "github_public_key_invalid", "GitHub did not provide a valid secret encryption key.") from exc

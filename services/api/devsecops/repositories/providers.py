@@ -44,7 +44,9 @@ def github_app_jwt(app_id: str, pem: str) -> str:
 
 
 def _provider_error(response: httpx.Response) -> None:
-    if response.status_code == 429 or response.headers.get("x-ratelimit-remaining") == "0":
+    if response.status_code == 429 or response.status_code == 403 and (
+        response.headers.get("x-ratelimit-remaining") == "0" or response.headers.get("retry-after")
+    ):
         raise Problem(429, "provider_rate_limited", "The provider rate limit has been reached. Try again later.")
     if response.status_code in {401, 403}:
         raise Problem(403, "provider_access_denied", "The provider refused this credential or operation.")
@@ -97,7 +99,7 @@ class Provider:
         _provider_error(response)
         return response
 
-    def authenticate(self) -> None:
+    def authenticate(self, *, repository_id: int | None = None, permissions: dict | None = None) -> None:
         if self.credential is None:
             return
         if self.name == "gitlab":
@@ -105,8 +107,18 @@ class Provider:
             return
         jwt = github_app_jwt(self.credential["app_id"], self.credential["private_key"])
         self.headers["Authorization"] = f"Bearer {jwt}"
-        path = f"/app/installations/{self.credential['installation_id']}/access_tokens"
-        self.token = self._request("POST", path).json()["token"]
+        identity = self.credential.get("installation_id")
+        if not identity:
+            path = namespace_path(self.credential.get("installation_repository") or "")
+            if path.count("/") != 1:
+                raise Problem(422, "invalid_repository", "Use owner/repository to detect this installation.")
+            identity = str(self._request("GET", f"/repos/{path}/installation").json()["id"])
+            if not re.fullmatch(r"[0-9]{1,20}", identity):
+                raise Problem(502, "invalid_installation", "GitHub did not return an installation ID.")
+            self.credential["installation_id"] = identity
+        path = f"/app/installations/{identity}/access_tokens"
+        scope = {} if repository_id is None else {"repository_ids": [repository_id], "permissions": permissions}
+        self.token = self._request("POST", path, json=scope).json()["token"]
         self.headers["Authorization"] = f"Bearer {self.token}"
 
     def close(self) -> None:
@@ -122,7 +134,9 @@ class Provider:
             raise Problem(422, "credential_required", "An integration credential is required.")
         if self.name == "github":
             result = self._request("GET", "/installation/repositories", params={"per_page": 1}).json()
-            return {"access_verified": True, "repository_count": result.get("total_count", 0)}
+            return {"access_verified": True, "repository_count": result.get("total_count", 0),
+                    **({"installation_id": self.credential["installation_id"]}
+                       if self.credential.get("installation_repository") else {})}
         self._request("GET", "/user")
         self._request("GET", "/projects", params={"membership": True, "per_page": 1})
         return {"access_verified": True}
@@ -242,17 +256,22 @@ class Provider:
         if self.credential is None:
             raise Problem(422, "credential_required", "An authorized integration is required to register webhooks.")
         # Reconcile an earlier registration whose response was lost. The callback URL is unique per receiver.
+        github_events = ["push", "pull_request", "workflow_run", "workflow_job"]
         for page in range(1, 5):
             response = self._request("GET", endpoint, params={"per_page": 50, "page": page})
             for hook in response.json():
                 configured_url = hook.get("config", {}).get("url") if self.name == "github" else hook.get("url")
                 if configured_url == url:
+                    if self.name == "github":
+                        missing = [event for event in github_events if event not in hook.get("events", [])]
+                        if missing:
+                            self._request("PATCH", f"{endpoint}/{hook['id']}", json={"add_events": missing})
                     return {"provider_hook_id": str(hook["id"])}
             if ('rel="next"' not in response.headers.get("link", "")
                     and not response.headers.get("x-next-page")):
                 break
         if self.name == "github":
-            payload = {"name": "web", "active": True, "events": ["push", "pull_request"], "config": {
+            payload = {"name": "web", "active": True, "events": github_events, "config": {
                 "url": url, "content_type": "json", "secret": secret, "insecure_ssl": "0",
             }}
         else:

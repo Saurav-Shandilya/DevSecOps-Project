@@ -36,7 +36,7 @@ def token(value) -> str:
 def path(value) -> str:
     if not isinstance(value, str):
         return ""
-    value = value.removeprefix("/workspace/").removeprefix("./")
+    value = value.removeprefix("/workspace/").removeprefix("/src/").removeprefix("./")
     parts = PurePosixPath(value).parts
     if value.startswith("/") or ".." in parts or "\\" in value or len(value) > 250 or SECRET_FORMAT.search(value):
         return ""

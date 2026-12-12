@@ -54,6 +54,7 @@ class Repository(Base, Created, ProjectScoped):
     commit_sha: Mapped[str] = mapped_column(String(64))
     root: Mapped[str] = mapped_column(String(250))
     metadata_json: Mapped[dict] = mapped_column(JSONB)
+    execution_provider: Mapped[str] = mapped_column(String(16), server_default="local")
 
 
 class Detection(Base, Created, ProjectScoped):

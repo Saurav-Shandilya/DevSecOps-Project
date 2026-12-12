@@ -14,11 +14,14 @@ from pydantic import Field, ValidationError
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from ..deployments.models import Deployment
+from ..deployments.models import Event as DeliveryEvent
 from ..errors import Problem
 from ..models import Project
 from ..pipelines import fixtures
 from ..pipelines.models import Artifact, Event, Log, Result, Run, StageRun, Version
 from ..pipelines.state import now
+from ..releases.models import Release
 from ..repositories.models import (
     Configuration,
     Detection,
@@ -62,6 +65,8 @@ class Scope:
     run: Run | None
     finding: Finding | None
     embedding: list[float] | None = None
+    embedding_space: str = "all-minilm"
+    deployment_id: UUID | None = None
 
     def query(self, table):
         return select(table).where(table.organization_id == self.project.organization_id, table.project_id == self.project.id)
@@ -270,11 +275,14 @@ def search_memory(scope: Scope, args: SearchInput, *, documentation_only=False):
     query = redact(args.query).casefold()
     params = {"organization": scope.project.organization_id, "project": scope.project.id, "query": query}
     rank = "ts_rank_cd(to_tsvector('simple', content), plainto_tsquery('simple', :query))"
-    extra = "OR embedding IS NOT NULL" if scope.embedding else ""
+    extra = "OR (embedding IS NOT NULL AND embedding_model = :space)" if scope.embedding else ""
     semantic = ""
     if scope.embedding:
         params["vector"] = json.dumps(scope.embedding)
-        semantic = " + coalesce(1 - (embedding <=> CAST(:vector AS vector)), 0)"
+        params["space"] = scope.embedding_space
+        params["dims"] = len(scope.embedding)
+        semantic = (" + CASE WHEN embedding_model = :space AND vector_dims(embedding) = :dims "
+                    "THEN 1 - (embedding <=> CAST(:vector AS vector)) ELSE 0 END")
     docs = "AND collection IN ('project_docs', 'scanner_docs', 'tool_docs', 'advisories')" if documentation_only else ""
     rows = scope.db.execute(text(f"""
         SELECT id, collection, origin, content FROM ai_documents
@@ -326,6 +334,32 @@ def remediation_status(scope: Scope, args: RemediationInput):
                verification=attempt.verification["state"] if attempt and attempt.verification else None)
 
 
+def release_readiness(scope: Scope, _):
+    if not scope.run:
+        return
+    for row in scope.db.scalars(scope.query(Release).where(Release.run_id == scope.run.id)
+                                .order_by(Release.created_at.desc()).limit(4)):
+        provenance = row.provenance
+        yield item("release", row.id, status=row.state, blockers=provenance["policy"]["blockers"],
+                   artifacts=len(provenance["artifacts"]), sbom_reports=len(provenance["sbom_ids"]),
+                   test_reports=len(provenance["test_reports"]), scanner_reports=len(provenance["security_reports"]))
+
+
+def deployment_evidence(scope: Scope, _):
+    if not scope.deployment_id:
+        return
+    row = scope.db.scalar(scope.query(Deployment).where(Deployment.id == scope.deployment_id))
+    if row is None:
+        return
+    checks = list(scope.db.scalars(scope.query(DeliveryEvent).where(DeliveryEvent.deployment_id == row.id,
+        DeliveryEvent.kind == "deployment.health").order_by(DeliveryEvent.sequence.desc()).limit(24)))
+    yield item("deployment", row.id, status=row.state, environment=row.binding["environment"],
+               failure_reason=row.reason, healthy_checks=sum(check.data["outcome"] == "passed" for check in checks),
+               failed_checks=sum(check.data["outcome"] == "failed" for check in checks),
+               failed_services=sorted({check.data["service"] for check in checks if check.data["outcome"] == "failed"}),
+               rollback=row.rollback_of is not None)
+
+
 @dataclass(frozen=True)
 class Tool:
     description: str
@@ -349,6 +383,8 @@ TOOLS = {
     "sbom_components": Tool("Read the known components from the run's SBOM.", EmptyInput, sbom),
     "policy_evaluation": Tool("Read pinned execution policy, stage blocks and approval state.", EmptyInput, policy),
     "release_artifacts": Tool("Read unexpired build artifact digests.", EmptyInput, artifacts),
+    "release_readiness": Tool("Read the immutable release policy verdict and evidence coverage.", EmptyInput, release_readiness),
+    "deployment_evidence": Tool("Read the selected rollout outcome and health evidence summary.", EmptyInput, deployment_evidence),
     "compare_executions": Tool("Retrieve earlier execution outcomes in this project.", EmptyInput, compare_runs),
     "execution_events": Tool("Read scoped pipeline status and scan events.", EmptyInput, execution_events),
     "search_memory": Tool("Find in-scope shared records.", SearchInput, memory),
@@ -363,8 +399,8 @@ AGENT_TOOLS: dict[Agent, tuple[str, ...]] = {
     "build": ("pipeline_logs", "build_results", "project_metadata", "compare_executions", "pinned_repository_file"),
     "test": ("test_reports", "pipeline_logs", "compare_executions", "pinned_repository_file"),
     "security": ("security_findings", "scanner_reports", "sbom_components", "pinned_repository_file", "approved_documentation"),
-    "release": ("policy_evaluation", "release_artifacts", "sbom_components", "scanner_reports"),
-    "deployment": ("policy_evaluation", "project_metadata", "release_artifacts", "approved_documentation"),
+    "release": ("release_readiness", "policy_evaluation", "release_artifacts", "sbom_components", "scanner_reports"),
+    "deployment": ("deployment_evidence", "policy_evaluation", "project_metadata", "release_artifacts", "approved_documentation"),
     "incident-response": ("execution_events", "compare_executions", "search_memory", "pipeline_logs"),
 }
 
@@ -400,8 +436,10 @@ def source_exists(scope: Scope, source: dict) -> bool:
         return scope.db.scalar(scope.query(Result).where(Result.attempt_id == UUID(key))) is not None
     if kind == "remediation":
         return bool(list(remediation_status(scope, RemediationInput(proposal_id=UUID(key)))))
+    if kind == "deployment":
+        return key == str(scope.deployment_id) and bool(list(deployment_evidence(scope, None)))
     table = {"run": Run, "stage": StageRun, "finding": Finding, "report": ScanReport, "artifact": Artifact,
-             "memory": Document, "detection": Detection}.get(kind)
+             "memory": Document, "detection": Detection, "release": Release}.get(kind)
     if not table:
         return False
     query = scope.query(table).where(table.id == UUID(key))

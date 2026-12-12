@@ -8,7 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 Agent = Literal["planner", "code", "build", "test", "security", "release", "deployment", "incident-response"]
 AGENTS = ("planner", "code", "build", "test", "security", "release", "deployment", "incident-response")
-Provider = Literal["ollama", "compatible", "openai", "gemini", "anthropic"]
+Provider = Literal["ollama", "openai", "gemini", "anthropic", "deepseek", "groq", "openrouter", "lm-studio",
+                   "azure-openai", "compatible"]
+LOCAL_PROVIDERS = {"ollama", "lm-studio"}
 Trigger = Literal["manual", "assistant", "readiness", "repository", "run_failed", "build_failed", "test_failed",
                   "scan_completed", "critical_finding", "gate_blocked"]
 TERMINAL = {"completed", "failed", "cancelled", "blocked"}
@@ -43,6 +45,7 @@ class Profile(Contract):
     provider: Provider = "ollama"
     model: str = Field(default="qwen2.5:1.5b", pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,119}$")
     endpoint: str = Field(default="", max_length=250)
+    temperature: float = Field(default=0, ge=0, le=2)
     output_tokens: int = Field(default=512, ge=192, le=2048)
     context_chars: int = Field(default=6000, ge=2000, le=16000)
     timeout_seconds: int = Field(default=45, ge=3, le=120)
@@ -63,7 +66,7 @@ class Profile(Contract):
 
     @model_validator(mode="after")
     def external_requires_opt_in(self):
-        if self.enabled and self.provider != "ollama" and not self.external_evidence:
+        if self.enabled and self.provider not in LOCAL_PROVIDERS and not self.external_evidence:
             raise ValueError("Enable external evidence sharing to use a hosted provider.")
         if len(set(self.agents)) != len(self.agents):
             raise ValueError("Agent identifiers must be unique.")
@@ -81,6 +84,7 @@ class Start(Contract):
     run_id: UUID | None = None
     finding_id: UUID | None = None
     conversation_id: UUID | None = None
+    deployment_id: UUID | None = None
     intent: Literal["manual", "assistant", "readiness"] = "manual"
     question: str = Field(default="", max_length=500)
 

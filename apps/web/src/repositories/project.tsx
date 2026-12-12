@@ -1,3 +1,4 @@
+import { ProjectAiSharing } from '@/agents/catalog'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ChevronRight, GitBranch, History, Link2, LockKeyhole, Settings2, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -97,7 +98,11 @@ function LifecycleDialog({ base, projectId, archived, close }: { base: string; p
 }
 
 function RepositorySettings({ draft, base, url }: { draft: Draft; base: string; url: string }) {
-  const { workspace } = useWorkspace()
+  const { workspace, user } = useWorkspace()
+  const client = useQueryClient()
+  const preference = useMutation({ mutationFn: (provider: string) => request(base + '/pipeline/github/provider', {
+    method: 'PUT', csrf: user.csrf_token, body: { provider },
+  }), onSuccess: () => { void client.invalidateQueries({ queryKey: ['onboarding', workspace.id, draft.project_id] }) } })
   const [page, setPage] = useState(1)
   const repo = draft.repository
   const commits = useQuery({ queryKey: ['project-commits', base, repo?.commit_sha, page], enabled: Boolean(repo),
@@ -131,7 +136,16 @@ function RepositorySettings({ draft, base, url }: { draft: Draft; base: string; 
         <Button variant="outline" size="small" disabled={!commits.data.next_page} onClick={() => setPage(page + 1)}>Next</Button>
       </div>}</>}
     </section>
+    {repo.provider === 'github' && repo.connection_status === 'connected' && <section className="panel spaced-panel">
+      <header className="panel-header"><div><h2>Execution provider</h2><p>Choose the project default for new pipeline runs.</p></div></header>
+      <div className="panel-form"><label>Preferred provider<select value={repo.execution_provider ?? 'local'}
+        disabled={!manager(workspace.role) || !!draft.archived_at || preference.isPending}
+        onChange={event => preference.mutate(event.target.value)}>
+        <option value="github-actions">GitHub Actions</option><option value="local">Local isolated runner</option>
+      </select></label>{preference.error && <Failure error={preference.error} />}</div>
+    </section>}
     <WebhookSettings base={base} connected={repo.connection_status === 'connected'} archived={Boolean(draft.archived_at)} />
+    <ProjectAiSharing base={base} archived={Boolean(draft.archived_at)} />
   </>
 }
 
@@ -175,12 +189,14 @@ function WebhookSettings({ base, connected, archived }: { base: string; connecte
       <span><strong>{hook.status.replaceAll('_', ' ')}</strong><small>{hook.callback_url}</small></span>
       {hook.status === 'pending_registration' && enabled && <Button variant="outline" size="small" disabled={save.isPending}
         onClick={() => save.mutate(hook)}>Retry registration</Button>}
+      {hook.status === 'registered' && hook.provider === 'github' && enabled &&
+        <Button variant="outline" size="small" disabled={save.isPending} onClick={() => save.mutate(hook)}>Refresh subscriptions</Button>}
       {hook.status !== 'revoked' && manager(workspace.role) && <Button variant="ghost" size="small" onClick={() => setRemove(hook)}>Remove</Button>}
     </li>)}</ul> : null}
     {deliveries.isError && <Failure error={deliveries.error} retry={() => void deliveries.refetch()} />}
     {deliveries.data?.items.length ? <ul className="history-list">{deliveries.data.items.map((event, index) => <li key={`${event.created_at}-${index}`}>
       <span><strong>{event.event}</strong><small>{event.ref ?? 'Provider check'} {event.commit_sha?.slice(0, 12)}</small></span>
-      <span className="tag">{event.trigger_state === 'informational' ? 'Informational' : 'Recorded · Phase 3 trigger'}</span><span className="muted">{dateLabel(event.created_at)}</span>
+      <span className="tag">{event.trigger_state === 'informational' ? 'Informational' : event.trigger_state === 'verified' ? 'Signature verified' : 'Recorded'}</span><span className="muted">{dateLabel(event.created_at)}</span>
     </li>)}</ul> : deliveries.isSuccess && <p className="muted panel-form">No verified webhook deliveries yet.</p>}
     {remove && <Modal open onOpenChange={open => { if (!open && !revoke.isPending) { setRemove(undefined); revoke.reset() } }}
       title="Remove webhook" description="Remove the provider hook and revoke this receiving endpoint.">

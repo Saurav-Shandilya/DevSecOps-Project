@@ -119,3 +119,18 @@ Update the README with verified commands and configuration once those exist. Kee
 ## Phase exit report
 
 Use the repository agreement to report implemented features and exact paths, architectural decisions, verified run/test commands and outcomes, known limitations, external prerequisites, and pending requirements. List gate IDs with passed, failed, blocked or pending status and evidence. Stop at the phase boundary for review.
+
+## Mandatory architecture migration
+
+The [GitHub Actions and bring-your-own-model migration](docs/github-actions-byo-migration.md) adds work across the Phase 2–8 acceptance criteria. Existing results and external blockers remain tracked under their original gates. GitHub Actions is the default for newly connected authorized GitHub projects. The local runner remains available. The model catalog and deterministic CI/CD remain independently configurable.
+
+| Gate | Required evidence |
+| --- | --- |
+| GH-A | Real App installation and private repository import, actionlint-qualified YAML, immutable workflow review, isolated PR, actual merge and dispatch. |
+| GH-B | Hosted and self-hosted runner execution, authenticated lifecycle reconciliation with reruns, completed logs, artifacts and validated test and scanner reports. |
+| GH-C | Vault sync and rotation, GitHub environment governance, deployment identity tied to approved commit, workflow, digest, environment and target. |
+| GH-D | GitHub execution evidence drives an authorized model investigation and an independently verified, approval-backed remediation PR. |
+| AI-A | Catalog, vault and tenant verification for the ten protocol choices, private Ollama and an admitted compatible endpoint. OpenAI requires available approved credentials. |
+| AI-B | Tested default and per-agent overrides, explicit allowed and denied fallback, reindexing across embedding dimensions and measured provider usage. |
+
+See the [architecture migration report](docs/github-actions-byo-report.md) for current status. The repository working agreement controls phase advancement.

@@ -12,6 +12,7 @@ import { elapsed, terminal, type ExecutionEvent, type LogItem, type Results, typ
 import './styles.css'
 import { ExecutionSecurity } from '@/scanning/security'
 import { InvestigateButton, RunAiAnalysis } from '@/agents/panels'
+import { PackageRelease } from '@/delivery/workspace'
 
 const tabs = ['Overview', 'Logs', 'Test results', 'Artifacts', 'Configuration', 'Execution events', 'Security', 'AI analysis'] as const
 type Tab = typeof tabs[number]
@@ -43,7 +44,7 @@ function useExecutionEvents(path: string, run: Run | undefined) {
         if (value.sequence <= cursor.current) return
         cursor.current = value.sequence
         setEvents(current => [...current.slice(-1199), value])
-        if (value.kind === 'run.status' || value.kind === 'stage.status') {
+        if (value.kind === 'run.status' || value.kind === 'stage.status' || value.kind.startsWith('github.')) {
           void client.invalidateQueries({ queryKey: ['execution', path] })
         }
         if (value.kind === 'stage.scan') void client.invalidateQueries({ queryKey: ['execution-security', path] })
@@ -201,6 +202,16 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
     <div className="pipeline-run-meta"><StatusPill status={run.status} /><span><GitBranch size={14} /> {run.source.branch}</span>
       <code title={run.source.commit_sha}>{run.source.commit_sha.slice(0, 12)}</code><span>{run.trigger}</span>
       <span>Duration {elapsed(run.started_at, run.completed_at)}</span><span>Stream {stream.stream}</span></div>
+    {run.github && <section className="panel pipeline-tab-content pipeline-stack"><header>
+      <h2>GitHub Actions</h2><p className="muted">Job and step status synchronizes as GitHub reports it. Job logs are collected after the attempt completes.</p>
+      {run.github.url ? <a className="section-link" href={run.github.url} target="_blank" rel="noreferrer">
+        Run {run.github.run_id} · Attempt {run.github.attempt ?? 'pending'}</a> : <p>Awaiting a GitHub run ID.</p>}</header>
+      {Object.entries(run.github.jobs).map(([key, job]) => <details key={key}><summary>
+        <strong>{run.graph?.stages.find(item => item.id === key)?.name ?? key}</strong> · {job.conclusion ?? job.status}
+      </summary><small>Runner {job.runner_name ?? 'pending'}{job.runner_group_name && ` · ${job.runner_group_name}`}
+        {' · '}{elapsed(job.started_at, job.completed_at)}</small><ul>{job.steps.map(step => <li key={step.number}>
+          {step.name} · {step.conclusion ?? step.status}</li>)}</ul></details>)}
+    </section>}
     {action.error && <Failure error={action.error} />}
     {run.failure && <p className="pipeline-pending">{run.failure}</p>}
     <div className="pipeline-stack">
@@ -238,6 +249,7 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
               <Empty title="No parsed test reports" detail={run.graph?.stages.some(item => item.adapter === 'test')
                 ? 'A supported report appears here when a test job produces it.' : 'This pipeline has no configured test commands.'} />}</>}
           {tab === 'Artifacts' && <>
+            {ended && <PackageRelease project={projectId} run={runId} />}
             {results.error && <Failure error={results.error} />}
             {results.isPending ? <Skeleton /> : results.data?.artifacts.length ? results.data.artifacts.map(file =>
               <div className="pipeline-list-row" key={file.id}><div><strong>{file.filename}</strong><small><code>{file.sha256}</code></small></div>

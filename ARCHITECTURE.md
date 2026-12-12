@@ -135,3 +135,34 @@ The gateway is the only AI service with provider egress and the AI vault redempt
 ## Phase 6 remediation boundary
 
 The public control plane authorizes a scoped action and binds the approval to its immutable inputs. The isolated writer accepts that internal authorization, uses an ephemeral Git object projection to validate the patch and changes only a newly allocated namespaced ref in a private bare repository. The runner broker supplies the immutable validation archive. The enrolled worker independently checks its archive digest and executes the original pipeline graph. The approval ledger and verification process persist outcomes for the workspace and project memory. [Phase 6 report](docs/phase6-remediation.md)
+
+## GitHub Actions and model-provider architecture
+
+GitHub Actions is the preferred execution provider for newly authorized GitHub projects. The platform owns graph generation, immutable workflow review, policy, evidence normalization and approval. Existing projects retain their stored local behavior until a manager changes the project preference. GitLab and fixture execution retain their existing paths.
+
+```mermaid
+flowchart LR
+  Browser[Platform dashboard] --> API[FastAPI control plane]
+  API --> Ledger[(PostgreSQL execution, policy and approval ledger)]
+  Ledger --> Broker[Execution broker and GitHub reconciler]
+  API --> Source[Private SCM service]
+  Broker --> Source
+  Source --> Vault[Encrypted vault]
+  Source --> GitHub[GitHub App and Actions API]
+  GitHub --> Runners[GitHub-hosted or enrolled self-hosted runners]
+  GitHub -->|Signed lifecycle events| API
+  Runners -->|Job state and artifacts| GitHub
+  Ledger -->|Scoped SSE| Browser
+  Broker --> Local[Isolated local worker]
+  Ledger --> Security[Normalized Security Center]
+  Ledger --> Agent[Agent worker and bounded MCP tools]
+  Agent --> Gateway[Private model gateway]
+  Gateway --> Vault
+  Gateway --> LocalAI[Approved private model endpoints]
+  Gateway --> HostedAI[Hosted model endpoints with project permission]
+  Agent --> RAG[(Versioned pgvector memory)]
+```
+
+A GitHub workflow revision links the repository ID, App connection, target branch, reviewed base commit, prior blob, generated digest, runner selection and effective policy. The source service requests short-lived installation tokens scoped to the exact repository and operation. A workflow write creates an isolated Git ref and opens a pull request after verifying that the approved workflow is the only change. A later dispatch requires the installed blob and pinned branch HEAD to match. The execution broker persists the submission claim before contacting GitHub and reconciles ambiguous dispatches by the platform request ID. It reads GitHub state and evidence into the execution ledger. Deployment remains gated pending a backend workload-identity and artifact-approval binding. [GitHub workflow API](https://docs.github.com/en/rest/actions/workflows)
+
+The AI catalog adds encrypted per-provider credentials, agent-specific routing and separately selected embedding models. The gateway binds the socket to a checked address, preserves TLS server identity, denies redirects and rejects cloud metadata destinations. Hosted inference and indexing require recorded project sharing permission. Vector queries compare only matching model spaces with compatible dimensions. The migration preserves prior profile and memory data. [Migration plan and rollout](docs/github-actions-byo-migration.md)

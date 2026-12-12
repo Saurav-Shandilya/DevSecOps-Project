@@ -7,9 +7,11 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from ..db import context, engine
+from ..deployments.models import Deployment
 from ..errors import Problem
 from ..models import Membership, Project
 from ..pipelines.models import Run
+from ..releases.models import Release
 from ..repositories.project_scope import require_active
 from ..scanning.models import Finding
 from ..workspaces import BUILDERS
@@ -31,7 +33,7 @@ def scope_for(project):
     return {"organization_id": project.organization_id, "project_id": project.id}
 
 
-def evidence_scope(db, project, run_id: UUID | None, finding_id: UUID | None) -> Scope:
+def evidence_scope(db, project, run_id: UUID | None, finding_id: UUID | None, deployment_id: UUID | None = None) -> Scope:
     scope = Scope(db, project, None, None)
     if run_id:
         scope.run = db.scalar(scope.query(Run).where(Run.id == run_id))
@@ -41,6 +43,12 @@ def evidence_scope(db, project, run_id: UUID | None, finding_id: UUID | None) ->
         scope.finding = db.scalar(scope.query(Finding).where(Finding.id == finding_id))
         if scope.finding is None:
             raise Problem(404, "finding_not_found", "Security finding not found.")
+    if deployment_id:
+        scope.deployment_id = db.scalar(scope.query(Deployment).with_only_columns(Deployment.id)
+            .join(Release, Release.id == Deployment.release_id)
+            .where(Deployment.id == deployment_id, Release.run_id == run_id))
+        if scope.deployment_id is None:
+            raise Problem(404, "deployment_not_found", "Deployment not found for this pipeline and project.")
     return scope
 
 
@@ -55,7 +63,8 @@ def actor_scope(job):
         if not project or membership not in BUILDERS:
             raise Problem(403, "ai_authorization_revoked", "Investigation access was revoked.")
         require_active(project)
-        yield evidence_scope(db, project, job.run_id, job.finding_id)
+        value = job.input.get("deployment_id")
+        yield evidence_scope(db, project, job.run_id, job.finding_id, UUID(value) if value else None)
 
 
 async def call_gateway(path: str, body: dict, timeout=45) -> dict:

@@ -35,6 +35,7 @@ export interface Repository extends Omit<Repo, 'provider'>, Omit<Selection, 'pro
   provider: Provider | 'fixture'
   id: string
   commit_sha: string
+  execution_provider?: 'github-actions' | 'local'
   connection_status: 'public' | 'connected' | 'revoked'
 }
 export interface Branch { name: string; sha: string; protected: boolean }

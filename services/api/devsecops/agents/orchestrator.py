@@ -4,6 +4,7 @@ import asyncio
 import json
 from datetime import timedelta
 from graphlib import TopologicalSorter
+from time import monotonic
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -11,7 +12,9 @@ from sqlalchemy import func, or_, select
 
 from ..errors import Problem
 from ..pipelines.state import now
+from .catalog import TRANSIENT, check_sharing, resolve
 from .contracts import TERMINAL, ModelAnswer, ModelDraft, Profile, ToolPlan
+from .embeddings import vectors
 from .evidence import AGENT_TOOLS, TOOLS, EvidenceItem, execute, source_exists
 from .memory import store_facts
 from .models import Event, Evidence, Investigation, Settings, Task
@@ -26,7 +29,7 @@ ROLES = {
     "test": "Explain the recorded test failure and preserve existing validation checks.",
     "security": "Explain defensive findings, uncertainty, upgrades and rescans using recorded evidence.",
     "release": "Assess release readiness using deterministic policy and artifact evidence.",
-    "deployment": "State the recorded readiness gaps and request missing deployment evidence.",
+    "deployment": "Assess the recorded rollout and health checks and recommend review of the observed failure.",
     "incident-response": "Correlate recorded run events and prior scoped outcomes.",
 }
 SYSTEM = (
@@ -144,7 +147,8 @@ async def invoke(job, agent, name, arguments, profile, vector=None):
         event(db, job, "tool.started", agent, tool=name if name in TOOLS else "denied")
     try:
         with actor_scope(job) as scope:
-            scope.embedding = vector if name in {"search_memory", "approved_documentation"} else None
+            if vector and name in {"search_memory", "approved_documentation"}:
+                scope.embedding, scope.embedding_space = vector
             result = execute(scope, name, arguments, AGENT_TOOLS[agent])
     except Problem as error:
         with transaction() as db:
@@ -162,7 +166,7 @@ async def invoke(job, agent, name, arguments, profile, vector=None):
         return found
 
 
-def reserve(job, cfg, profile, worst, agent):
+def reserve(job, cfg, profile, worst, agent, provider_id=None):
     in_price = profile.input_price_micros_per_million
     out_price = profile.output_price_micros_per_million
     cost = (worst * max(in_price, out_price) + 999999) // 1000000
@@ -177,33 +181,66 @@ def reserve(job, cfg, profile, worst, agent):
             func.coalesce(func.sum(Event.payload["tokens"].as_integer()), 0),
             func.coalesce(func.sum(Event.payload["cost"].as_integer()), 0),
         ).where(Event.organization_id == job.organization_id, Event.kind == "usage.reserved", Event.created_at >= start)).one()
-        if budget + worst > profile.investigation_tokens or tokens + worst > profile.daily_tokens or (
+        agent_tokens = db.scalar(select(func.coalesce(func.sum(Event.payload["tokens"].as_integer()), 0)).where(
+            Event.investigation_id == job.id, Event.agent == agent, Event.kind == "usage.reserved",
+        ))
+        if agent_tokens + worst > profile.investigation_tokens or budget + worst > Profile.model_validate(cfg.profile).investigation_tokens or (
+            tokens + worst > profile.daily_tokens
+        ) or (
             profile.daily_cost_micros and daily_cost + cost > profile.daily_cost_micros
         ):
             raise Problem(409, "model_budget_exhausted", "This model reached its configured usage budget.")
         row.usage = {**row.usage, "charged_tokens": budget + worst}
-        event(db, job, "usage.reserved", agent, tokens=worst, cost=cost)
+        event(db, job, "usage.reserved", agent, tokens=worst, cost=cost, provider_id=provider_id)
+
+
+async def request_model(job, cfg, profile, credential, provider_id, agent, payload, schema):
+    with actor_scope(job):
+        pass
+    check_sharing(job, cfg, profile)
+    if len(payload) > profile.context_chars:
+        raise Problem(422, "provider_context_limit", "The selected model cannot receive the current evidence context.")
+    schema_cost = len(json.dumps(schema)) if profile.provider != "ollama" else 0
+    worst = len(payload.encode()) + len(SYSTEM) + len(ROLES[agent]) + schema_cost + profile.output_tokens
+    reserve(job, cfg, profile, worst, agent, provider_id)
+    started = monotonic()
+    usage = {}
+    outcome = "failed"
+    try:
+        response = ModelAnswer.model_validate(await call_gateway("/v1/generate", {
+            "organization_id": str(job.organization_id), "profile": profile.model_dump(),
+            "credential": credential, "instruction": SYSTEM + "\nResponsibility: " + ROLES[agent],
+            "data": payload, "schema_version": "1", "output_schema": schema,
+        }, timeout=(profile.deadline_seconds if profile.provider == "ollama" else profile.timeout_seconds) + 5))
+        usage = response.usage.model_dump()
+        outcome = "succeeded"
+        return response.content
+    finally:
+        elapsed = round((monotonic() - started) * 1000)
+        price = None
+        if usage and profile.input_price_micros_per_million and profile.output_price_micros_per_million:
+            price = round((usage["input_tokens"] * profile.input_price_micros_per_million
+                           + usage["output_tokens"] * profile.output_price_micros_per_million) / 1_000_000)
+        with transaction() as db:
+            row = current(db, job)
+            if usage:
+                row.usage = {**row.usage, **{key: row.usage.get(key, 0) + count for key, count in usage.items()}}
+                task = db.scalar(select(Task).where(Task.investigation_id == job.id, Task.agent == agent))
+                task.usage = {key: task.usage.get(key, 0) + count for key, count in usage.items()}
+                event(db, job, "usage.recorded", agent, **usage)
+            event(db, job, "usage.request", agent, provider=profile.provider, model=profile.model, provider_id=provider_id,
+                  outcome=outcome, duration_ms=elapsed, estimated_cost_micros=price, **usage)
 
 
 async def ask(job, cfg, profile, agent, payload, schema):
-    with actor_scope(job):
-        pass
-    schema_cost = len(json.dumps(schema)) if profile.provider != "ollama" else 0
-    worst = len(payload.encode()) + len(SYSTEM) + len(ROLES[agent]) + schema_cost + profile.output_tokens
-    reserve(job, cfg, profile, worst, agent)
-    response = ModelAnswer.model_validate(await call_gateway("/v1/generate", {
-        "organization_id": str(job.organization_id), "profile": profile.model_dump(),
-        "credential": cfg.credential, "instruction": SYSTEM + "\nResponsibility: " + ROLES[agent],
-        "data": payload, "schema_version": "1", "output_schema": schema,
-    }, timeout=profile.timeout_seconds + 5))
-    with transaction() as db:
-        row = current(db, job)
-        outcome = response.usage.model_dump()
-        row.usage = {**row.usage, **{key: row.usage.get(key, 0) + count for key, count in outcome.items()}}
-        task = db.scalar(select(Task).where(Task.investigation_id == job.id, Task.agent == agent))
-        task.usage = {key: task.usage.get(key, 0) + count for key, count in outcome.items()}
-        event(db, job, "usage.recorded", agent, **outcome)
-    return response.content
+    primary, credential, provider_id = resolve(job, cfg, agent)
+    try:
+        return await request_model(job, cfg, primary, credential, provider_id, agent, payload, schema)
+    except Problem as error:
+        if error.code not in TRANSIENT or not cfg.routing.get("fallback") or cfg.routing["fallback"] == provider_id:
+            raise
+    secondary, credential, provider_id = resolve(job, cfg, agent, fallback=True)
+    return await request_model(job, cfg, secondary, credential, provider_id, agent, payload, schema)
 
 
 def compact(prompt, facts, limit):
@@ -235,6 +272,7 @@ ACTION_LIBRARY = {
     "verify_patch": ("Confirm the patched version in the advisory and rerun the scanner on a verified updated revision.", "rescan"),
     "check_policy": ("Review mandatory stages, artifact provenance, and current policy before approving a release.", "inspect_configuration"),
     "review_configuration": ("Review the missing or incompatible configuration and verify it before a new run.", "inspect_configuration"),
+    "review_rollout": ("Compare the failed readiness checks with the selected release and review the previous healthy rollout before requesting recovery.", "inspect_configuration"),
     "compare_failures": ("Compare the linked failures against a successful execution using the same configuration.", "rerun_tests"),
 }
 ACTIONS = {
@@ -244,10 +282,10 @@ ACTIONS = {
     "test": ("review_test", "inspect_source"),
     "security": ("review_security", "verify_patch"),
     "release": ("check_policy", "review_configuration"),
-    "deployment": ("review_configuration", "check_policy"),
+    "deployment": ("review_rollout", "review_configuration", "check_policy"),
     "incident-response": ("compare_failures", "review_configuration"),
 }
-PRIMARY_EVIDENCE = {"build": "log", "test": "test", "security": "finding"}
+PRIMARY_EVIDENCE = {"build": "log", "test": "test", "security": "finding", "deployment": "deployment", "release": "release"}
 HYPOTHESES = {
     "configuration": "The approved configuration might differ from what the recorded execution required.",
     "dependency": "Dependency or runtime compatibility might explain the recorded build failure.",
@@ -285,6 +323,8 @@ def summarize(record):
     if kind in {"stage", "run", "report"}:
         subject = facts.get("stage") or facts.get("scanner") or "The selected execution"
         return f"{subject} has recorded status {facts['status']}."
+    if kind in {"deployment", "release"}:
+        return f"The recorded {kind} status is {facts['status']}."
     return "Review the selected project evidence and the recorded validation requirements."
 
 
@@ -327,9 +367,24 @@ def expand_draft(raw, admitted, agent):
                        "missing_information": [MISSING[draft.missing]] if draft.missing else []})
 
 
-async def run_agent(job, cfg, profile, agent, previous, vector):
+async def run_agent(job, cfg, profile, agent, previous):
     status(job, agent, "retrieving_context")
+    try:
+        profile, _, _ = resolve(job, cfg, agent)
+    except Problem as error:
+        status(job, agent, "blocked", reason=error.code)
+        return None
     facts = {}
+    vector = None
+    if any(name in {"search_memory", "approved_documentation"} for name in SEEDS[agent]):
+        try:
+            with transaction() as db:
+                embedded = await vectors(db, job.organization_id, job.project_id,
+                                         [job.input.get("topic", "configuration")], timeout=10)
+            if embedded:
+                vector = (embedded["vectors"][0], embedded["model"])
+        except (KeyError, IndexError, Problem):
+            pass
     try:
         for tool in SEEDS[agent]:
             status(job, agent, "invoking_tool")
@@ -449,19 +504,12 @@ async def run_dag(job, cfg, profile):
                             agent=agent, dependencies=list(deps), state="waiting_for_agent" if deps else "queued"))
         event(db, job, "investigation.plan", dependencies={key: list(value) for key, value in dag.items()})
         results = {agent: task.result for agent, task in tasks.items() if task.state == "completed" and task.result}
-    vector = None
-    if any("search_memory" in AGENT_TOOLS[agent] for agent in dag):
-        try:
-            embedded = await call_gateway("/v1/embed", {"texts": [job.input.get("topic", "configuration")]}, timeout=10)
-            vector = embedded["vectors"][0]
-        except (KeyError, IndexError, Problem):
-            pass
     graph = TopologicalSorter(dag)
     graph.prepare()
     while graph.is_active():
         ready = graph.get_ready()
         pending = {agent: asyncio.create_task(run_agent(
-            job, cfg, profile, agent, {dep: results[dep] for dep in dag[agent] if dep in results}, vector,
+            job, cfg, profile, agent, {dep: results[dep] for dep in dag[agent] if dep in results},
         )) for agent in ready if agent not in results}
         try:
             answers = await asyncio.gather(*pending.values())

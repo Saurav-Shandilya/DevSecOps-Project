@@ -34,3 +34,9 @@
 ## Phase 6
 
 Added the private remediation workspace, bounded Ollama patch generation, project-scoped approval ledger, isolated local Git writer, immutable pipeline validation, independent outcome verification and reviewed finding dispositions. External qualifications remain linked from the [Phase 6 report](docs/phase6-remediation.md).
+
+## GitHub Actions and BYO model architecture migration
+
+- Added managed GitHub workflow review and synchronization, dispatch and reconciliation with the existing pipeline ledger and SSE, and scoped vault synchronization receipts.
+- Added the model provider catalog, project sharing policy, default and per-agent routing, guarded fallback, configurable embeddings and measured investigation usage.
+- Carried forward prior phase gates. See the [verification report](docs/github-actions-byo-report.md) for open integration requirements.

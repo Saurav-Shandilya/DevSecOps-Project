@@ -1,18 +1,22 @@
 """Fixed protocol adapters. Model context never controls an outbound destination."""
 
 import asyncio
+import ipaddress
 import json
 import os
+import socket
+from contextlib import asynccontextmanager
 from urllib.parse import urlsplit
 
 import httpx
 
-from .contracts import ModelAnswer, Profile, Usage
+from .contracts import LOCAL_PROVIDERS, ModelAnswer, Profile, Usage, identifier
 
 DEFAULT_ENDPOINT = {
     "ollama": "http://ollama:11434", "openai": "https://api.openai.com/v1",
     "gemini": "https://generativelanguage.googleapis.com/v1beta", "anthropic": "https://api.anthropic.com/v1",
-    "compatible": "",
+    "deepseek": "https://api.deepseek.com/v1", "groq": "https://api.groq.com/openai/v1",
+    "openrouter": "https://openrouter.ai/api/v1", "lm-studio": "", "azure-openai": "", "compatible": "",
 }
 LIMIT = 256_000
 EMBEDDING_MODEL = "all-minilm"
@@ -22,37 +26,60 @@ class ProviderError(ValueError):
     pass
 
 
+def allowed_origins(setting):
+    return {value.strip().rstrip("/") for value in os.getenv(setting, "").split(",") if value.strip()}
+
+
+def origin_of(url):
+    return f"{url.scheme}://{url.netloc}"
+
+
+def local_origins():
+    return allowed_origins("AI_LOCAL_MODEL_ORIGINS") | {os.getenv("AI_OLLAMA_ORIGIN", "http://ollama:11434").rstrip("/")}
+
+
 def endpoint(profile: Profile) -> str:
-    value = (profile.endpoint or DEFAULT_ENDPOINT[profile.provider]).rstrip("/")
+    value = (profile.endpoint or (os.getenv("AI_OLLAMA_ORIGIN", DEFAULT_ENDPOINT["ollama"])
+             if profile.provider == "ollama" else DEFAULT_ENDPOINT[profile.provider])).rstrip("/")
     try:
         url = urlsplit(value)
-        origin = f"{url.scheme}://{url.netloc}"
-        approved = set(os.getenv("AI_APPROVED_ORIGINS", "").split(","))
-        approved.update({"https://api.openai.com", "https://api.anthropic.com", "https://generativelanguage.googleapis.com"})
-        local = os.getenv("AI_OLLAMA_ORIGIN", "http://ollama:11434").rstrip("/")
-        if not url.hostname or url.username or url.password or url.query or url.fragment or url.port not in (
-            None, 443, 11434, 8080, 8443,
-        ):
+        origin = origin_of(url)
+        if (not url.hostname or url.username or url.password or url.query or url.fragment
+                or url.port not in {None, 443, 11434, 1234, 8080, 8443}
+                or any(part in {".", ".."} for part in url.path.split("/"))
+                or any(c in value for c in "\\%\n\r\t ")):
             raise ValueError
-        if profile.provider == "ollama":
-            if origin != local or url.path:
+        if profile.provider in LOCAL_PROVIDERS:
+            if (url.scheme not in {"http", "https"} or origin not in local_origins()
+                    or profile.provider == "ollama" and url.path or profile.provider == "lm-studio" and url.path != "/v1"):
                 raise ValueError
-        elif url.scheme != "https" or origin not in approved or profile.provider != "compatible" and (
-            origin != urlsplit(DEFAULT_ENDPOINT[profile.provider]).scheme + "://" +
-            urlsplit(DEFAULT_ENDPOINT[profile.provider]).netloc
-        ):
-            raise ValueError
-        if any(part in {".", ".."} for part in url.path.split("/")) or any(x in value for x in ("\\", "%", "\n", "\r")):
+        elif profile.provider in {"compatible", "azure-openai"}:
+            private = profile.provider == "compatible" and origin in local_origins()
+            if (not private and (url.scheme != "https" or origin not in allowed_origins("AI_APPROVED_ORIGINS"))
+                    or private and url.scheme not in {"http", "https"}):
+                raise ValueError
+            if profile.provider == "azure-openai" and url.path != "/openai/v1":
+                raise ValueError
+        elif value != DEFAULT_ENDPOINT[profile.provider]:
             raise ValueError
     except ValueError as exc:
         raise ProviderError("provider_endpoint_denied") from exc
     return value
 
 
+def approved_address(address, local):
+    ip = ipaddress.ip_address(address)
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    if ip.is_link_local or ip.is_multicast or ip.is_unspecified or ip.is_reserved or str(ip) in {
+        "100.100.100.200", "168.63.129.16", "fd00:ec2::254", "fd20:ce::254",
+    }:
+        return False
+    return ip.is_global or local and (ip.is_private or ip.is_loopback)
+
+
 def headers(profile: Profile, key: str | None) -> dict:
-    if profile.provider == "ollama":
-        return {}
-    if not key and profile.provider != "compatible":
+    if not key and profile.provider not in LOCAL_PROVIDERS | {"compatible"}:
         raise ProviderError("provider_key_missing")
     if not key:
         return {}
@@ -60,6 +87,8 @@ def headers(profile: Profile, key: str | None) -> dict:
         return {"x-api-key": key, "anthropic-version": "2023-06-01"}
     if profile.provider == "gemini":
         return {"x-goog-api-key": key}
+    if profile.provider == "azure-openai":
+        return {"api-key": key}
     return {"Authorization": "Bearer " + key}
 
 
@@ -67,21 +96,26 @@ def request_body(profile: Profile, system: str, data: str, schema: dict) -> tupl
     messages = [{"role": "system", "content": system}, {"role": "user", "content": data}]
     if profile.provider == "ollama":
         return "/api/chat", {"model": profile.model, "messages": messages, "stream": True, "format": schema,
-                             "options": {"num_predict": profile.output_tokens, "temperature": 0}}
+                             "options": {"num_predict": profile.output_tokens, "temperature": profile.temperature}}
     messages[0]["content"] += "\nReturn JSON for this schema:\n" + json.dumps(schema, separators=(",", ":"))
     if profile.provider == "anthropic":
         return "/messages", {"model": profile.model, "system": messages[0]["content"], "messages": messages[1:],
-                             "max_tokens": profile.output_tokens, "stream": True}
+                             "max_tokens": profile.output_tokens, "stream": True, "temperature": profile.temperature}
     if profile.provider == "gemini":
-        return f"/models/{profile.model.removeprefix('models/')}:streamGenerateContent?alt=sse", {
+        model = profile.model.removeprefix("models/")
+        if "/" in model or model in {".", ".."}:
+            raise ProviderError("provider_model_denied")
+        return f"/models/{model}:streamGenerateContent?alt=sse", {
             "systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
             "contents": [{"role": "user", "parts": [{"text": data}]}],
-            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": profile.output_tokens},
+            "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": profile.output_tokens,
+                                 "temperature": profile.temperature},
         }
-    limit_field = "max_tokens" if profile.provider == "compatible" else "max_completion_tokens"
+    limit_field = "max_completion_tokens" if profile.provider in {"openai", "azure-openai", "groq"} else "max_tokens"
     return "/chat/completions", {"model": profile.model, "messages": messages, "stream": True,
                                  "response_format": {"type": "json_object"},
-                                 "stream_options": {"include_usage": True}, limit_field: profile.output_tokens}
+                                 "stream_options": {"include_usage": True}, limit_field: profile.output_tokens,
+                                 **({"temperature": profile.temperature} if profile.temperature else {})}
 
 
 def parse_delta(provider: str, packet: dict) -> tuple[str, int | None, int | None]:
@@ -103,9 +137,18 @@ def parse_delta(provider: str, packet: dict) -> tuple[str, int | None, int | Non
     return candidates[0].get("delta", {}).get("content") or "", usage.get("prompt_tokens"), usage.get("completion_tokens")
 
 
-def client(profile: Profile) -> httpx.AsyncClient:
-    return httpx.AsyncClient(base_url=endpoint(profile), timeout=profile.timeout_seconds,
-                             follow_redirects=False, trust_env=False)
+@asynccontextmanager
+async def client(profile: Profile):
+    target = httpx.URL(endpoint(profile))
+    local = origin_of(urlsplit(str(target))) in local_origins()
+    answers = await asyncio.get_running_loop().getaddrinfo(target.host, target.port, type=socket.SOCK_STREAM)
+    addresses = list(dict.fromkeys(entry[4][0] for entry in answers))
+    if not addresses or any(not approved_address(address, local) for address in addresses):
+        raise ProviderError("provider_network_denied")
+    # Use the checked address for the connection. Preserve the original HTTP host and TLS identity.
+    async with httpx.AsyncClient(base_url=target.copy_with(host=addresses[0]), timeout=profile.timeout_seconds,
+                                 headers={"Host": target.netloc.decode()}, follow_redirects=False, trust_env=False) as session:
+        yield session, {"sni_hostname": target.host}
 
 
 def verify_status(response: httpx.Response) -> None:
@@ -123,8 +166,8 @@ async def complete(profile: Profile, key: str | None, system: str, data: str, sc
     result = []
     finished = False
     try:
-        async with asyncio.timeout(profile.timeout_seconds), client(profile) as session:
-            async with session.stream("POST", path, json=body, headers=headers(profile, key)) as response:
+        async with asyncio.timeout(profile.timeout_seconds), client(profile) as (session, tls):
+            async with session.stream("POST", path, json=body, headers=headers(profile, key), extensions=tls) as response:
                 verify_status(response)
                 pending = b""
                 async for chunk in response.aiter_bytes():
@@ -143,12 +186,12 @@ async def complete(profile: Profile, key: str | None, system: str, data: str, sc
                         result.append(delta)
                         input_tokens = incoming if incoming is not None else input_tokens
                         output_tokens = outgoing if outgoing is not None else output_tokens
-        if not result or profile.provider == "ollama" and not finished:
+        if not any(result) or profile.provider == "ollama" and not finished:
             raise ProviderError("provider_response_incomplete")
         return ModelAnswer(content="".join(result), usage=Usage(input_tokens=input_tokens, output_tokens=output_tokens))
     except (TimeoutError, httpx.TimeoutException) as exc:
         raise ProviderError("provider_timeout") from exc
-    except httpx.RequestError as exc:
+    except (OSError, httpx.RequestError) as exc:
         raise ProviderError("provider_unavailable") from exc
     except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as exc:
         raise ProviderError("provider_response_invalid") from exc
@@ -156,8 +199,8 @@ async def complete(profile: Profile, key: str | None, system: str, data: str, sc
 
 async def json_request(profile: Profile, key: str | None, path: str, body: dict | None = None) -> dict:
     try:
-        async with asyncio.timeout(profile.timeout_seconds), client(profile) as session:
-            async with session.stream("POST" if body else "GET", path, json=body, headers=headers(profile, key)) as response:
+        async with asyncio.timeout(profile.timeout_seconds), client(profile) as (session, tls):
+            async with session.stream("POST" if body else "GET", path, json=body, headers=headers(profile, key), extensions=tls) as response:
                 verify_status(response)
                 data = bytearray()
                 async for chunk in response.aiter_bytes():
@@ -167,7 +210,7 @@ async def json_request(profile: Profile, key: str | None, path: str, body: dict 
                 return json.loads(data)
     except (TimeoutError, httpx.TimeoutException) as exc:
         raise ProviderError("provider_timeout") from exc
-    except (httpx.RequestError, ValueError) as exc:
+    except (OSError, httpx.RequestError, ValueError) as exc:
         if isinstance(exc, ProviderError):
             raise
         raise ProviderError("provider_unavailable") from exc
@@ -177,6 +220,7 @@ async def discover(profile: Profile, key: str | None) -> list[str]:
     path = "/api/tags" if profile.provider == "ollama" else "/models"
     result = await json_request(profile, key, path)
     models = result.get("models", result.get("data", []))
-    from .contracts import identifier
-    return sorted({safe for item in models[:300]
-                   if (safe := identifier(item.get("name", item.get("id"))))})[:80]
+    if not isinstance(models, list):
+        raise ProviderError("provider_response_invalid")
+    return sorted({safe for item in models[:300] if isinstance(item, dict)
+                   and (safe := identifier(item.get("name", item.get("id"))))})[:80]

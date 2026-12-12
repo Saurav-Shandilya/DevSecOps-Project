@@ -21,6 +21,9 @@ DEFINITIONS = {
     "node": ("node", "Node build and tests", {"node": ["npm run build", "npm run test", "node --test"]}),
     "python": ("python", "Python tests", {"python": ["python -m compileall -q .", "python -m unittest -v"]}),
     "go": ("go", "Go build and tests", {"go": ["go build -o dist/example .", "go test -json ./..."]}),
+    "delivery": ("delivery", "Private delivery application", {
+        "go": ["CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o dist/server .", "go test -json ./..."],
+    }),
     "multi": ("multi", "Node and Python services", {
         "node": ["npm run build", "npm run test", "node --test"],
         "python": ["python -m compileall -q .", "python -m unittest -v"],

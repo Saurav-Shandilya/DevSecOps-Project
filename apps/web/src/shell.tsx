@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowDownUp, ArrowRight, ChevronDown, ChevronRight, Command, FolderKanban, History,
-  LayoutGrid, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings2, Sun, Users,
+  LayoutGrid, LogOut, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings2, Sun, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useDeferredValue, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
@@ -21,7 +21,9 @@ const groups: { label: string; links: NavItem[] }[] = [
   ] },
   { label: 'Delivery', links: [
     { name: 'Pipelines', icon: futureModules.pipelines.icon, path: '/pipelines' },
-    { ...futureModules.deployments, path: '/deployments' },
+    { name: 'Releases', path: '/releases', icon: Package },
+    { name: 'Deployments', path: '/deployments', icon: futureModules.deployments.icon },
+    { name: 'Environments', path: '/environments', icon: Server },
     { name: 'Approval Center', icon: futureModules.approvals.icon, path: '/approvals' },
   ] },
   { label: 'Security & AI', links: [

@@ -21,7 +21,14 @@ export interface StageRun {
   id: string; key: string; status: Status; attempt_count: number
   started_at: string | null; completed_at: string | null; failure: string | null
 }
+interface GitHubJob {
+  id: number; status: string; conclusion: string | null; runner_name: string | null; runner_group_name: string | null
+  started_at: string | null; completed_at: string | null
+  steps: { number: number; name: string; status: string; conclusion: string | null }[]
+}
 export interface Run {
+  github?: { run_id: number | null; attempt: number | null; workflow_id: string; url: string | null
+    jobs: Record<string, GitHubJob>; evidence: Record<string, object> } | null
   id: string; project_id: string; project_name?: string; status: Status; trigger: string; pipeline_version_id: string
   configuration_id: string; created_at: string; started_at: string | null; completed_at: string | null
   failure: string | null; sequence: number; graph?: Graph; stages?: StageRun[]; policy: Policy

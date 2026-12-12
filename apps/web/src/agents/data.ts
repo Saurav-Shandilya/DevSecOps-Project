@@ -36,13 +36,13 @@ export interface AiOverview { counts: Record<string, number>; active_agents: num
 export interface Items<T> { items: T[] }
 export interface Profile {
   enabled: boolean; provider: string; model: string; endpoint: string; external_evidence: boolean
-  output_tokens: number; context_chars: number; timeout_seconds: number; retries: number; deadline_seconds: number
+  temperature?: number; output_tokens: number; context_chars: number; timeout_seconds: number; retries: number; deadline_seconds: number
   investigation_tokens: number; daily_tokens: number; daily_cost_micros: number; tool_limit: number
   input_price_micros_per_million: number; output_price_micros_per_million: number
   automatic: boolean; manual: boolean; agents: string[]; notifications: string; retain_days: number
 }
-export interface ProfileView { revision: number; profile: Profile; has_key: boolean;
-  health: { status: string; checked_at?: string; reason?: string; models?: string[] } }
+export interface ProfileView { revision: number; catalog_default?: boolean; profile: Profile; has_key: boolean;
+  health: { status: string; checked_at?: string; reason?: string; models?: string[]; capabilities?: string[] } }
 export const aiPath = (workspaceId: string, projectId: string) => scope(workspaceId) + '/projects/' + projectId + '/ai'
 export const detailUrl = (workspaceId: string, job: Investigation) => workspaceUrl(workspaceId, `/agents/${job.project_id}/${job.id}`)
 export const totalTokens = (usage: Usage) => (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0)

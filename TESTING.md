@@ -237,3 +237,12 @@ Private verification uses actual PostgreSQL, local Ollama, the fixture execution
 | 6I — End-to-end demonstration | Passed in the private fixture environment | Ollama generated the verified build, test, dependency and Dockerfile fixes. An independent reviewer rejected a separate proposal. The deterministic-draft negative control used genuine approval, Git and execution, remained unresolved, and required fresh approval for the revised diff. [Controlled failure](docs/evidence/phase6/controlled-failure.json) · [Git evidence](docs/evidence/phase6/git-refs.json) |
 
 Production and external prerequisites from earlier phases remain open. See [Phase 6 carryover](docs/phase6-remediation.md#pending-requirements-and-production-qualifications).
+
+## GitHub Actions and model-provider migration
+
+The [migration report](docs/github-actions-byo-report.md) records each acceptance check separately. Local provider contract tests and the genuine private Ollama checks carry distinct evidence. GitHub integration tests use synthetic provider responses, and the recorded browser monitoring run uses the local fixture provider.
+
+- Backend regression reported 51 passing tests using real PostgreSQL with contract fixtures for GitHub and hosted APIs. The existing Starlette TestClient deprecation warning remained.
+- `alembic check` reported no new upgrade operations at `20261210_14`. SQLAlchemy reported its pgvector reflection warning.
+- Four frontend unit tests and two foundation Playwright tests passed. The browser verified real authentication, responsive theme persistence, invitations and tenant scope.
+- `actionlint 1.7.12` passed for generated GitHub-hosted and self-hosted workflows.

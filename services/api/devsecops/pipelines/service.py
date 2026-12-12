@@ -113,7 +113,8 @@ def validate_variables(db: DB, project, environment: str, graph: Graph) -> None:
 
 def create_run(db: DB, project, actor: Principal, scope: Scope, version: Version, configuration: Configuration,
                chosen: ExecutionPolicy | None, policy: Policy, key: str, digest: str, trigger: str,
-               connection_id: str | None, *, remediation_source: dict | None = None) -> Run:
+               connection_id: str | None, *, remediation_source: dict | None = None,
+               schedule_local: bool = True) -> Run:
     graph = Graph.model_validate(version.graph)
     stages = {item.id: item for item in graph.stages}
     source = {key: configuration.snapshot[key] for key in (
@@ -121,6 +122,8 @@ def create_run(db: DB, project, actor: Principal, scope: Scope, version: Version
         "external_repository_id", "variable_versions",
     )}
     source["connection_id"] = connection_id
+    if not schedule_local:
+        source["execution_provider"] = "github-actions"
     if remediation_source:
         source.update(remediation_source)
     run = Run(**onboarding.scoped(project), pipeline_version_id=version.id, configuration_id=configuration.id,
@@ -145,7 +148,7 @@ def create_run(db: DB, project, actor: Principal, scope: Scope, version: Version
         for name, item in rows.items():
             set_stage(db, run, item, "skipped" if stages[name].adapter == "unavailable" else "blocked",
                       stages[name].reason if stages[name].adapter == "unavailable" else run.failure)
-    else:
+    elif schedule_local:
         from .state import advance
         advance(db, run, stage_rows=rows)
     audit(db, scope.id, actor, "pipeline.execution_created", str(run.id), project_id=project.id)

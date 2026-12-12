@@ -14,7 +14,7 @@ import pytest
 from test_foundation import account, client, headers, workspace
 from test_phase3 import prepared
 
-from devsecops.agents import orchestrator, worker
+from devsecops.agents import gateway, orchestrator, worker
 from devsecops.agents.contracts import Profile, redact
 from devsecops.agents.evidence import EvidenceItem, Scope, SourceInput, execute, source_file
 from devsecops.agents.models import Document, Investigation
@@ -37,6 +37,39 @@ def test_providers_have_fixed_protocols_and_deny_unapproved_destinations():
     assert request_body(Profile(provider="anthropic"), "trusted", "data", {})[0] == "/messages"
     assert parse_delta("anthropic", {"delta": {"text": "{}"}, "usage": {"output_tokens": 3}}) == ("{}", None, 3)
     assert parse_delta("ollama", {"message": {"content": "{}"}, "eval_count": 5}) == ("{}", None, 5)
+
+
+def test_single_slot_ollama_queues_generation_and_defers_embeddings(monkeypatch):
+    async def check():
+        entered = asyncio.Event()
+        release = asyncio.Event()
+        calls = []
+
+        async def complete(profile, key, instruction, data, schema):
+            calls.append(data)
+            if data == "build":
+                entered.set()
+                await release.wait()
+            return data
+
+        monkeypatch.setattr(gateway, "local_inference", asyncio.Lock())
+        monkeypatch.setattr(gateway, "complete", complete)
+        monkeypatch.setattr(gateway, "require_service", lambda *_: None)
+        request = gateway.Generate(organization_id=uuid4(), profile=Profile(enabled=True), instruction="test",
+                                   data="build", schema_version="1", output_schema={})
+        build = asyncio.create_task(gateway.infer(request))
+        await entered.wait()
+        code = asyncio.create_task(gateway.infer(request.model_copy(update={"data": "code"})))
+        await asyncio.sleep(0)
+        assert calls == ["build"]
+        with pytest.raises(Problem) as error:
+            await gateway.embed(gateway.Embedding(texts=["synthetic test"]), None)
+        assert error.value.code == "embedding_busy"
+        release.set()
+        assert await asyncio.gather(build, code) == ["build", "code"]
+        assert calls == ["build", "code"]
+
+    asyncio.run(check())
 
 
 def test_evidence_verification_and_uncertainty():

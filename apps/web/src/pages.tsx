@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleDot, FolderKanban,
-  GitBranch, Plus, ShieldCheck, Users, Workflow } from 'lucide-react'
+  GitBranch, Layers2, Package, Plus, ShieldCheck, Users, Workflow } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import {
@@ -79,6 +79,8 @@ export function OverviewPage() {
   const { workspace } = useWorkspace()
   const security = useSecurityOverview()
   const root = workspaceUrl(workspace.id)
+  const delivery = useQuery({ queryKey: ['delivery-metrics', workspace.id],
+    queryFn: () => request<{ total: number; successful: number; rollback_count: number }>(scope(workspace.id) + '/deployment-metrics') })
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['overview', workspace.id],
     queryFn: () => request<Overview>(scope(workspace.id) + '/overview'),
@@ -93,6 +95,11 @@ export function OverviewPage() {
         <div className="metric"><div><FolderKanban size={16} /><span>Projects</span></div><strong>{data.project_count}</strong><small>In this workspace</small></div>
         <div className="metric"><div><Users size={16} /><span>Team members</span></div><strong>{data.member_count}</strong><small>With workspace access</small></div>
         <div className="metric"><div><ShieldCheck size={16} /><span>Security findings</span></div><strong>{security.data?.total ?? '—'}</strong><small>{security.isError ? 'Security data unavailable' : 'Recorded findings'}</small></div>
+      </section>
+      <section className="measurements" aria-label="Delivery metrics">
+        <div className="metric"><div><Layers2 size={16} /><span>Deployments</span></div><strong>{delivery.data?.total ?? '—'}</strong><small>{delivery.isError ? 'Delivery data unavailable' : 'Recorded requests'}</small></div>
+        <div className="metric"><div><ShieldCheck size={16} /><span>Healthy rollouts</span></div><strong>{delivery.data?.successful ?? '—'}</strong><small>Passed configured health checks</small></div>
+        <div className="metric"><div><Package size={16} /><span>Verified rollbacks</span></div><strong>{delivery.data?.rollback_count ?? '—'}</strong><small>Restored by immutable release</small></div>
       </section>
       <Suspense fallback={<Skeleton />}><PipelineMetrics /></Suspense>
       <div className="overview-columns">

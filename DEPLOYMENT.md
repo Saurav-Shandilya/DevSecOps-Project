@@ -17,3 +17,7 @@ Enforce valid domain/health configuration, resource bounds and the supported rel
 Production readiness also requires a TLS/Nginx edge, monitored service identities, dependency pinning, private service networking, isolated execution pools, backups and practical restore evidence for database, object store and keys. The delivery plan records which credentials, target checks and runbooks are due in each phase.
 
 The Phase 1 development environment serves the dashboard on loopback HTTPS. [README.md](README.md) contains the verified local startup and shutdown commands. The deployment targets above apply to customer applications in later phases.
+
+## GitHub Actions deployment boundary
+
+Managed Actions workflows collect CI evidence and an artifact inventory. The backend keeps production dispatch and production vault synchronization blocked until an approved GitHub workload identity can be bound to the reviewed commit, workflow version, artifact digest, environment and enrolled target. Qualification must include a manual GitHub dispatch that lacks that backend grant and a permitted rollout with health and rollback evidence. Check the [migration report](docs/github-actions-byo-report.md) for current acceptance.

@@ -8,6 +8,7 @@ from fastapi import Request
 from pydantic import BaseModel, Field
 
 from ..errors import Problem
+from .github_actions import Actions, ActionsOperation
 from .internal import call, require_service, service_app
 from .providers import Provider
 from .vault import OpenItem, encode
@@ -94,5 +95,41 @@ def checkout(body: RepositoryOperation, request: Request):
             return {"archive": encode(provider.archive(body.path, body.sha))}
         except (httpx.RequestError, ValueError, KeyError, TypeError) as exc:
             raise Problem(502, "provider_unavailable", "The pinned repository archive is unavailable.") from exc
+        finally:
+            provider.close()
+
+
+@app.post("/v1/github-actions")
+def github_actions(body: ActionsOperation, request: Request):
+    if body.operation in {"inspect", "sync", "variable"}:
+        require_service(request)
+    else:
+        require_service(request, "EXECUTION_SOURCE_TOKEN")
+    if body.credential.binding.purpose != "integration":
+        raise Problem(422, "credential_provider_mismatch", "A GitHub integration is required.")
+    result = call("vault", "/v1/source-credential", body.credential.model_dump(mode="json"),
+                  identity="SOURCE_VAULT_TOKEN")
+    credential = json.loads(result["value"])
+    if credential.get("provider") != "github":
+        raise Problem(422, "credential_provider_mismatch", "A GitHub integration is required.")
+    permissions = {"contents": "read"}
+    if body.operation == "sync":
+        permissions.update(contents="write", workflows="write", pull_requests="write")
+    elif body.operation == "variable":
+        if body.environment:
+            permissions["environments"] = "write"
+        else:
+            permissions["secrets" if body.variable_kind == "secret" else "variables"] = "write"
+    elif body.operation in {"dispatch", "cancel", "retry", "rerun"}:
+        permissions["actions"] = "write"
+    elif body.operation != "inspect":
+        permissions["actions"] = "read"
+    with httpx.Client(timeout=httpx.Timeout(15, connect=5), follow_redirects=False, trust_env=False) as transport:
+        provider = Provider("github", transport, credential)
+        try:
+            provider.authenticate(repository_id=body.repository_id, permissions=permissions)
+            return Actions(provider, body).execute()
+        except (httpx.RequestError, ValueError, KeyError, TypeError) as exc:
+            raise Problem(502, "provider_unavailable", "GitHub Actions could not complete the request.") from exc
         finally:
             provider.close()

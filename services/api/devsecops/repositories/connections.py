@@ -73,10 +73,15 @@ def connect(body: Enrollment, db: DB, actor: Principal, scope: Scope) -> dict:
     require_role(scope, MANAGERS)
     identity = uuid4()
     binding = sealed_item("integration", scope.id, identity)
-    envelope = seal([{"binding": binding, "value": json.dumps(body.credentials())}])[0]
-    call("source", "/v1/repository", {
+    values = body.credentials()
+    envelope = seal([{"binding": binding, "value": json.dumps(values)}])[0]
+    verified = call("source", "/v1/repository", {
         "operation": "probe", "provider": body.provider, "credential": {"binding": binding, "envelope": envelope},
     })
+    if body.provider == "github" and not body.installation_id:
+        values["installation_id"] = verified["installation_id"]
+        values.pop("installation_repository", None)
+        envelope = seal([{"binding": binding, "value": json.dumps(values)}])[0]
     connection = Connection(id=identity, organization_id=scope.id, provider=body.provider,
                             label=body.label, credential=envelope, verified_at=datetime.now(UTC))
     db.add(connection)
