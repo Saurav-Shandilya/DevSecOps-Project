@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowDownUp, ArrowRight, ChevronDown, ChevronRight, Command, FolderKanban, History,
-  LayoutGrid, LogOut, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings2, Sun, Users,
+  LayoutGrid, LockKeyhole, LogOut, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings2, Sun, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useDeferredValue, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
@@ -10,6 +10,7 @@ import { initials, manager, request, roleNames, scope, workspaceUrl, type Theme,
 import { Brand, Failure, futureModules, Skeleton } from './components/shared'
 import { Button } from './components/ui/button'
 import { Modal } from './components/ui/dialog'
+import { useWorkspaceSetup, WorkspaceSetupGate } from './setup-gate'
 
 type NavItem = { name: string; path: string; icon: LucideIcon; phase?: number; restricted?: boolean }
 
@@ -62,11 +63,16 @@ export function Shell({ user, workspace, signOut, signingOut, switchTheme, theme
   const navigate = useNavigate()
   const root = workspaceUrl(workspace.id)
   const suffix = location.pathname.slice(root.length)
-  const label = (suffix.endsWith('/onboarding') ? 'Onboarding' : suffix.includes('/executions/') ? 'Execution' :
-    suffix.endsWith('/pipeline') ? 'Pipeline builder' :
-    navItems(workspace).find(item => item.path && suffix.startsWith(item.path))?.name) ?? {
-    '/import': 'Import & deploy', '/account': 'My profile',
-  }[suffix] ?? 'Overview'
+  const setup = useWorkspaceSetup(workspace)
+  const unlockedRoute = suffix === '/account' || suffix === '/team'
+  const setupRequired = !setup.isComplete
+  const label = !setup.isComplete && !unlockedRoute
+    ? 'Workspace setup'
+    : (suffix.endsWith('/onboarding') ? 'Onboarding' : suffix.includes('/executions/') ? 'Execution' :
+      suffix.endsWith('/pipeline') ? 'Pipeline builder' :
+      navItems(workspace).find(item => item.path && suffix.startsWith(item.path))?.name) ?? {
+      '/import': 'Import & deploy', '/account': 'My profile',
+    }[suffix] ?? 'Overview'
   const health = useQuery({
     queryKey: ['health'], queryFn: () => request<{ status: string }>('/health/ready'),
     refetchInterval: 30_000, staleTime: 10_000,
@@ -141,9 +147,25 @@ export function Shell({ user, workspace, signOut, signingOut, switchTheme, theme
         </select>
       </div>
       <nav aria-label="Workspace navigation" className="sidebar-nav">
+        {setupRequired && <div className="nav-group">
+          <span className="nav-label">Setup required</span>
+          <NavLink end to={root} title="Workspace setup"
+            className={({ isActive }) => isActive || !unlockedRoute ? 'nav-link nav-active' : 'nav-link'}
+            onClick={() => setMobileOpen(false)}>
+            <Settings2 size={16} strokeWidth={1.9} /><span>Workspace setup</span>
+          </NavLink>
+        </div>}
         {groups.map(group => <div className="nav-group" key={group.label}>
           <span className="nav-label">{group.label}</span>
           {group.links.filter(item => !item.restricted || manager(workspace.role)).map(item => {
+            const locked = setupRequired && item.path !== '/team'
+            if (locked) {
+              return <span key={item.path} className="nav-link nav-locked" aria-disabled="true"
+                title={`Complete GitHub/GitLab and AI setup to unlock ${item.name}`}>
+                <item.icon size={16} strokeWidth={1.9} /><span>{item.name}</span>
+                <LockKeyhole size={12} className="nav-lock-icon" />
+              </span>
+            }
             const planned = item.phase !== undefined
             return <NavLink key={item.path} end={!item.path} to={root + item.path} title={item.name}
               className={({ isActive }) => isActive ? 'nav-link nav-active' : 'nav-link'}
@@ -195,40 +217,45 @@ export function Shell({ user, workspace, signOut, signingOut, switchTheme, theme
       </header>
       <main id="main" className="workspace-main">
         {authError != null && <Failure error={authError} />}
-        <Outlet context={{ user, workspace, switchTheme, themePending }} />
+        {!unlockedRoute && setup.isLoading ? <Skeleton />
+          : !unlockedRoute && setup.error ? <Failure error={setup.error} retry={setup.refetch} />
+          : !unlockedRoute && !setup.isComplete ? <WorkspaceSetupGate workspace={workspace} user={user} setup={setup} />
+          : <Outlet context={{ user, workspace, switchTheme, themePending }} />}
       </main>
     </div>
-    {searchOpen && <CommandPalette workspace={workspace} onClose={() => setSearchOpen(false)} />}
+    {searchOpen && <CommandPalette workspace={workspace} setupComplete={setup.isComplete} onClose={() => setSearchOpen(false)} />}
   </div>
 }
 
-function CommandPalette({ workspace, onClose }: { workspace: Workspace; onClose: () => void }) {
+function CommandPalette({ workspace, setupComplete, onClose }: { workspace: Workspace; setupComplete: boolean; onClose: () => void }) {
   const [value, setValue] = useState('')
   const query = useDeferredValue(value.trim())
   const root = workspaceUrl(workspace.id)
   const navigate = useNavigate()
   const results = useQuery({
     queryKey: ['search', workspace.id, query],
-    enabled: query.length > 0,
+    enabled: setupComplete && query.length > 0,
     queryFn: ({ signal }) => request<import('./api').SearchResult[]>(scope(workspace.id) + '/search?q=' + encodeURIComponent(query), { signal }),
   })
-  const shortcuts = navItems(workspace).filter(item => item.name.toLowerCase().includes(query.toLowerCase()))
+  const shortcuts = (setupComplete ? navItems(workspace) : navItems(workspace).filter(item => item.path === '/team'))
+    .filter(item => item.name.toLowerCase().includes(query.toLowerCase()))
     .slice(0, query ? 5 : 4)
   return <Modal open onOpenChange={open => { if (!open) onClose() }} title="Search workspace" description="Find projects or jump to a workspace page.">
     <div className="palette-input"><Search size={17} /><input value={value} onChange={e => setValue(e.target.value)}
       aria-label="Search projects or pages" placeholder="Search projects or pages…" maxLength={100} />
     </div>
     <div className="palette-results">
-      {query && results.isFetching && <Skeleton />}
-      {results.isError && <Failure error={results.error} retry={() => void results.refetch()} />}
-      {query && results.data?.map(result => <button type="button" key={result.id} onClick={() => {
+      {!setupComplete && <p className="muted">Complete GitHub/GitLab and AI model setup to unlock workspace pages.</p>}
+      {setupComplete && query && results.isFetching && <Skeleton />}
+      {setupComplete && results.isError && <Failure error={results.error} retry={() => void results.refetch()} />}
+      {setupComplete && query && results.data?.map(result => <button type="button" key={result.id} onClick={() => {
         navigate(result.type === 'project' ? root + '/projects/' + result.id : root)
         onClose()
       }}><FolderKanban size={16} /><span>{result.name}</span><small>{result.type}</small><ArrowRight size={14} /></button>)}
       {shortcuts.map(item => <button type="button" key={item.path} onClick={() => { navigate(root + item.path); onClose() }}>
         <item.icon size={16} /><span>{item.name}</span><small>{item.phase !== undefined ? `Phase ${item.phase}` : 'Page'}</small><ArrowRight size={14} />
       </button>)}
-      {!shortcuts.length && results.isSuccess && !results.data?.length && <p className="muted">No matching projects or pages.</p>}
+      {!shortcuts.length && (!setupComplete || (results.isSuccess && !results.data?.length)) && <p className="muted">No matching projects or pages.</p>}
       {!query && <p className="palette-footer">Tip: press Ctrl or ⌘ + K from any workspace page.</p>}
     </div>
     <Button variant="outline" size="small" onClick={() => { navigate('/workspaces/new'); onClose() }}><Plus size={15} /> New workspace</Button>

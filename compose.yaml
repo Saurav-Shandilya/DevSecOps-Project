@@ -17,7 +17,6 @@ x-app-env: &app-env
   AI_GATEWAY_URL: http://ai-gateway:8400
   AI_GATEWAY_TOKEN: ${AI_GATEWAY_TOKEN:?Run ./infra/scripts/setup-dev.sh}
   AI_APPROVED_ORIGINS: ${AI_APPROVED_ORIGINS:-}
-  AI_OLLAMA_ORIGIN: ${AI_OLLAMA_ORIGIN:-http://ollama:11434}
   AI_LOCAL_MODEL_ORIGINS: ${AI_LOCAL_MODEL_ORIGINS:-}
   EXECUTION_FIXTURE_CATALOG: /app/fixtures
 
@@ -202,7 +201,6 @@ services:
       AI_GATEWAY_TOKEN: ${AI_GATEWAY_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       AI_VAULT_TOKEN: ${AI_VAULT_TOKEN:?Run ./infra/scripts/setup-dev.sh}
       AI_APPROVED_ORIGINS: ${AI_APPROVED_ORIGINS:-}
-      AI_OLLAMA_ORIGIN: ${AI_OLLAMA_ORIGIN:-http://ollama:11434}
       AI_LOCAL_MODEL_ORIGINS: ${AI_LOCAL_MODEL_ORIGINS:-}
     read_only: true
     tmpfs: [/tmp]
@@ -233,17 +231,6 @@ services:
         condition: service_completed_successfully
       ai-gateway:
         condition: service_started
-  ollama:
-    profiles: [local-ai]
-    image: ollama/ollama:0.13.5
-    environment:
-      OLLAMA_NO_CLOUD: "1"
-      OLLAMA_NUM_PARALLEL: "1"
-      OLLAMA_MAX_LOADED_MODELS: "1"
-      OLLAMA_KEEP_ALIVE: "30s"
-    volumes:
-      - ollama_models:/root/.ollama
-    networks: [model-egress]
   web:
     build:
       context: .
@@ -280,7 +267,6 @@ services:
 
 volumes:
   postgres_data:
-  ollama_models:
   remediation_repositories:
 
 networks:

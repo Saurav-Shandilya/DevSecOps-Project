@@ -2,19 +2,20 @@
 
 import argparse
 import base64
-import fcntl
+import getpass
 import hashlib
 import io
 import json
 import os
+import queue
 import re
-import selectors
 import shlex
 import socket
 import ssl
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
@@ -22,6 +23,11 @@ from threading import Event, Thread
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPSHandler, ProxyHandler, Request, build_opener
 from uuid import uuid4
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
 
 from reports import parse
 from scan_subjects import approved_har, approved_image
@@ -149,23 +155,36 @@ def upload(filename: str, kind: str, data: bytes) -> dict:
     return {"filename": filename, "kind": kind, "data": base64.b64encode(data).decode()}
 
 
+def _pump_pipe(stream, chunks: queue.Queue[bytes], size: int) -> None:
+    try:
+        fd = stream.fileno()
+        while True:
+            chunk = os.read(fd, size)
+            chunks.put(chunk)
+            if not chunk:
+                break
+    except OSError:
+        chunks.put(b"")
+
+
 def bounded_command(args: list[str], limit: int, deadline: float) -> bytes:
     with subprocess.Popen(["docker", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
         output = bytearray()
+        chunks: queue.Queue[bytes] = queue.Queue()
+        Thread(target=_pump_pipe, args=(child.stdout, chunks, 65_536), daemon=True).start()
         try:
-            with selectors.DefaultSelector() as selector:
-                selector.register(child.stdout, selectors.EVENT_READ)
-                while time.monotonic() < deadline:
-                    if not selector.select(max(0, deadline - time.monotonic())):
-                        break
-                    chunk = os.read(child.stdout.fileno(), 65_536)
-                    if not chunk:
-                        if child.wait(max(.01, deadline - time.monotonic())) == 0:
-                            return bytes(output)
-                        raise ValueError("Output command failed")
-                    output.extend(chunk)
-                    if len(output) > limit:
-                        raise ValueError("Output exceeded collection limits")
+            while time.monotonic() < deadline:
+                try:
+                    chunk = chunks.get(timeout=max(0.01, deadline - time.monotonic()))
+                except queue.Empty:
+                    break
+                if not chunk:
+                    if child.wait(max(.01, deadline - time.monotonic())) == 0:
+                        return bytes(output)
+                    raise ValueError("Output command failed")
+                output.extend(chunk)
+                if len(output) > limit:
+                    raise ValueError("Output exceeded collection limits")
             raise TimeoutError("Output collection timed out")
         finally:
             if child.poll() is None:
@@ -182,40 +201,41 @@ def log_process(command: list[str], script: bytes, broker: Broker, lease: dict, 
             child.stdin.write(script)
             child.stdin.close()
             buffer = bytearray()
-            with selectors.DefaultSelector() as selector:
-                selector.register(child.stdout, selectors.EVENT_READ)
-                ended = False
-                while not ended and not cancel.is_set() and time.monotonic() < deadline:
-                    if not selector.select(.25):
-                        continue
-                    chunk = os.read(child.stdout.fileno(), 16_384)
-                    if not chunk:
-                        ended = True
-                    if len(saved) < 325_000:
-                        saved.extend(chunk[:325_000 - len(saved)])
-                    if not private and offset < 600:
-                        buffer.extend(chunk)
-                        while b"\n" in buffer or len(buffer) > 4000 or ended and buffer:
-                            line, count, remaining = buffer.partition(b"\n")
-                            if len(line) > 4000:
-                                line, remaining = line[:4000], line[4000:] + count + remaining
-                            buffer = bytearray(remaining)
-                            value = CONTROL.sub("", line.decode(errors="replace").rstrip("\r"))
-                            lines.append({"level": "error" if re.search(r"\berror\b|\bfailed\b", value, re.I)
-                                          else "info", "text": value})
-                            if len(lines) >= 20:
-                                break
-                        if lines:
-                            try:
-                                result = broker.invoke("logs", {**lease, "offset": offset, "lines": lines}, timeout=4)
-                            except BrokerError as exc:
-                                if exc.status in {401, 403, 404, 409}:
-                                    cancel.set()
-                            else:
-                                offset = result["offset"]
-                            lines.clear()
-                if not ended:
-                    return None, "", offset
+            chunks: queue.Queue[bytes] = queue.Queue()
+            Thread(target=_pump_pipe, args=(child.stdout, chunks, 16_384), daemon=True).start()
+            ended = False
+            while not ended and not cancel.is_set() and time.monotonic() < deadline:
+                try:
+                    chunk = chunks.get(timeout=.25)
+                except queue.Empty:
+                    continue
+                if not chunk:
+                    ended = True
+                if len(saved) < 325_000:
+                    saved.extend(chunk[:325_000 - len(saved)])
+                if not private and offset < 600:
+                    buffer.extend(chunk)
+                    while b"\n" in buffer or len(buffer) > 4000 or ended and buffer:
+                        line, count, remaining = buffer.partition(b"\n")
+                        if len(line) > 4000:
+                            line, remaining = line[:4000], line[4000:] + count + remaining
+                        buffer = bytearray(remaining)
+                        value = CONTROL.sub("", line.decode(errors="replace").rstrip("\r"))
+                        lines.append({"level": "error" if re.search(r"\berror\b|\bfailed\b", value, re.I)
+                                      else "info", "text": value})
+                        if len(lines) >= 20:
+                            break
+                    if lines:
+                        try:
+                            result = broker.invoke("logs", {**lease, "offset": offset, "lines": lines}, timeout=4)
+                        except BrokerError as exc:
+                            if exc.status in {401, 403, 404, 409}:
+                                cancel.set()
+                        else:
+                            offset = result["offset"]
+                        lines.clear()
+            if not ended:
+                return None, "", offset
             return child.wait(timeout=2), saved.decode(errors="replace"), offset
         finally:
             if child.poll() is None:
@@ -495,12 +515,29 @@ def execute(broker: Broker, job: dict, profile: str, manifest: dict) -> None:
                 pass
 
 
+def _acquire_worker_lock() -> int:
+    if os.name == "nt":
+        user = re.sub(r"[^a-zA-Z0-9_.-]", "_", getpass.getuser())
+        lock_path = Path(tempfile.gettempdir()) / f"devsecops-worker-{user}.lock"
+        if lock_path.is_symlink():
+            raise OSError("Refusing symlink worker lock file")
+        handle = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        os.lseek(handle, 0, os.SEEK_SET)
+        msvcrt.locking(handle, msvcrt.LK_NBLCK, 1)
+        return handle
+    lock_path = Path(os.getenv("XDG_RUNTIME_DIR", "/tmp")) / f"devsecops-worker-{os.getuid()}.lock"
+    handle = os.open(lock_path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return handle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profile", choices=["trusted-fixture", "gvisor"], required=True)
     parser.add_argument("--url", default="https://localhost:8443")
     parser.add_argument("--ca", default="")
     parser.add_argument("--catalog", type=Path)
+    parser.add_argument("--unlink-catalog", action="store_true")
     parser.add_argument("--parallel", type=int, choices=range(1, 9), default=3)
     args = parser.parse_args()
     if args.profile == "gvisor" and "runsc" not in json.loads(docker("info", "--format", "{{json .Runtimes}}")):
@@ -508,12 +545,12 @@ def main():
     if args.profile == "trusted-fixture" and not args.catalog:
         parser.error("The fixture profile needs a locally generated synthetic catalog manifest.")
     manifest = json.loads(args.catalog.read_bytes()) if args.catalog else {}
+    if args.catalog and args.unlink_catalog:
+        args.catalog.unlink(missing_ok=True)
     enrollment = os.environ.pop("DEVSECOPS_WORKER_ENROLLMENT", "")
     if len(enrollment) < 32:
         parser.error("Set DEVSECOPS_WORKER_ENROLLMENT from the trusted runner configuration.")
-    lock_path = Path(os.getenv("XDG_RUNTIME_DIR", "/tmp")) / f"devsecops-worker-{os.getuid()}.lock"
-    handle = os.open(lock_path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
-    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    _lock_handle = _acquire_worker_lock()
     identity = re.sub(r"[^a-zA-Z0-9_.-]", "-", socket.gethostname())[:60] + "-phase3"
     broker = Broker(args.url, args.ca, identity, args.profile, enrollment)
     print(f"Worker registered for {args.profile} with {args.parallel} execution slots.", flush=True)

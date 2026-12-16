@@ -30,8 +30,11 @@ def _approved(source: dict, setting: str, extension: str, formats: set[str], max
             return None
         if kind not in formats:
             return None
-        flags = os.O_RDONLY | os.O_NOFOLLOW
-        with os.fdopen(os.open(root / "blobs" / (digest + "." + extension), flags), "rb") as archive:
+        blob_path = root / "blobs" / (digest + "." + extension)
+        if blob_path.is_symlink():
+            return None
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        with os.fdopen(os.open(blob_path, flags), "rb") as archive:
             data = archive.read(maximum + 1)
         if not data or len(data) > maximum or hashlib.sha256(data).hexdigest() != digest:
             return None

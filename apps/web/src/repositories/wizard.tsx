@@ -61,7 +61,7 @@ export function RepositoryWizard() {
   const draft = query.data
   const max = draft?.build || (draft?.step ?? 1) >= 4 ? 4 : draft && draft.step >= 2 ? 2 : 1
   const rawStep = Number(parameters.get('step') || 0)
-  const normalizedParam = rawStep >= 8 ? 4 : rawStep >= 5 ? 3 : rawStep >= 2 && rawStep <= 4 ? 2 : rawStep
+  const normalizedParam = rawStep >= 8 ? 4 : rawStep >= 5 ? 3 : rawStep
   const defaultUiStep = draft ? mapBackendStep(draft.step, Boolean(draft.build)) : 1
   const step = parameters.has('step') && normalizedParam >= 1 && normalizedParam <= max ? normalizedParam : defaultUiStep
   const editable = builder(workspace.role)

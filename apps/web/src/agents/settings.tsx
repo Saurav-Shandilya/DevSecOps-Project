@@ -55,23 +55,25 @@ function ProviderForm({ current }: { current: ProfileView }) {
         <label>Provider<select value={profile.provider} onChange={e => {
           set('provider', e.target.value); set('endpoint', ''); setKey('')
         }}>
-          <option value="ollama">Ollama</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option>
-          <option value="anthropic">Anthropic Claude</option><option value="compatible">OpenAI-compatible endpoint</option>
+          <option value="gemini">Google Gemini</option><option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic Claude</option><option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option><option value="deepseek">DeepSeek</option>
+          <option value="compatible">OpenAI-compatible endpoint</option>
         </select></label>
         <label>Model<input required value={profile.model} onChange={e => set('model', e.target.value)} list="discovered-models" />
           <datalist id="discovered-models">{current.health.models?.map(model => <option key={model} value={model} />)}</datalist></label>
         <label>API endpoint<input value={profile.endpoint} onChange={e => set('endpoint', e.target.value)}
           placeholder="Use provider default" maxLength={250} /></label>
-        {profile.provider !== 'ollama' && <label>API key<input type="password" autoComplete="new-password" maxLength={1024}
+        <label>API key<input type="password" autoComplete="new-password" maxLength={1024}
           value={key} placeholder={current.has_key ? 'Key configured in vault' : 'Enter a provider key'} onChange={e => setKey(e.target.value)} />
-        </label>}
+        </label>
       </div>
-      {profile.provider !== 'ollama' && <div className="ai-check-grid">
+      <div className="ai-check-grid">
         <label className="ai-check"><input type="checkbox" checked={profile.external_evidence}
           onChange={e => set('external_evidence', e.target.checked)} /> Allow sanitized evidence to reach this provider</label>
         {current.has_key && <label className="ai-check"><input type="checkbox" checked={clear}
           onChange={e => clearKey(e.target.checked)} /> Remove stored key</label>}
-      </div>}
+      </div>
       <div className="ai-callout"><Radio size={16} /><span>
         {current.health.reason ? label(current.health.reason) : current.health.checked_at
           ? `Tested ${dateLabel(current.health.checked_at)}` : 'Save the model profile to test connectivity.'}

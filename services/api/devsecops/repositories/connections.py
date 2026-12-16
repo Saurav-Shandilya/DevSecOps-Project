@@ -149,11 +149,11 @@ def set_webhook_secret(connection_id: UUID, body: WebhookSecretUpdate, db: DB, a
 
 @router.get("/repository-search")
 def search(db: DB, scope: Scope, provider: ProviderName,
-           q: Annotated[str, Query(min_length=2, max_length=100)],
+           q: Annotated[str, Query(max_length=100)] = "",
            connection_id: UUID | None = None, page: Annotated[int, Query(ge=1, le=35)] = 1) -> dict:
     require_role(scope, BUILDERS)
     query = q.strip()
-    if len(query) < 2 or (connection_id is None and ":" in query):
+    if (connection_id is None and len(query) < 2) or (connection_id is None and ":" in query):
         raise Problem(422, "invalid_repository_search", "Enter a repository name or namespace.")
     if "/" in query and page == 1:
         try:

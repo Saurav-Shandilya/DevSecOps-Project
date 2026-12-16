@@ -57,7 +57,7 @@ export interface Run {
 }
 export interface ExecutionEvent { sequence: number; kind: string; created_at: string; data: Record<string, unknown> }
 export interface LogItem { sequence: number; stage_id: string; attempt_id: string; level: string; text: string; created_at: string }
-export interface Artifact { id: string; kind: string; filename: string; size: number; sha256: string; expires_at: string }
+export interface Artifact { id: string; stage_id?: string; attempt_id?: string; kind: string; filename: string; size: number; sha256: string; expires_at: string; created_at?: string }
 export interface Results {
   artifacts: Artifact[]
   tests: { attempt_id: string; stage_id: string; framework: string; passed: number; failed: number; skipped: number; details: string[]; seconds: number | null

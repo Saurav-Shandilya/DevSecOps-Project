@@ -11,6 +11,13 @@ Requires Docker Engine with Compose v2 and OpenSSL. The setup command generates 
 docker compose up --build --wait
 ```
 
+On Windows PowerShell (with Docker Desktop and Git for Windows or OpenSSL installed):
+
+```powershell
+.\infra\scripts\setup-dev.ps1
+docker compose up --build --wait
+```
+
 Open [the dashboard](https://localhost:8443). The local certificate is self-signed. Verify that your browser is using the development certificate at `infra/nginx/certs/localhost.crt` and trust it for local development or add a site-specific exception.
 
 | URL | Purpose |
@@ -37,6 +44,12 @@ docker pull node:22-bookworm-slim
 docker pull python:3.12-slim-bookworm
 docker pull golang:1.24-bookworm
 ./infra/scripts/run-fixture-worker.sh
+```
+
+On Windows PowerShell:
+
+```powershell
+.\infra\scripts\run-fixture-worker.ps1
 ```
 
 Create a workspace and open **Import & deploy → Try a synthetic repository**. Choose **Node build and tests**, analyze the commit, and approve its build settings. In **Variables**, select **Testing** and choose **Skip variables and save**. Validate and save the graph, review its execution policy, confirm the empty environment, and select **Start DevSecOps Pipeline**. Logs, Test results, and Artifacts display the recorded evidence. The catalog also includes intentional build and test failures.
@@ -71,7 +84,7 @@ npm run test:e2e
 
 For browser testing use the running HTTPS Compose stack. Tests create synthetic workspaces and accounts in the selected development database. Use a dedicated Compose project or test environment when preserving a work database matters. See [TESTING.md](TESTING.md) for screenshots and verification details.
 
-From `apps/web`, run `DEVSECOPS_LIVE_PROVIDER=1 DEVSECOPS_LIVE_WORKER=1 npm run test:e2e` to include live public repository import and actual fixture execution. Start the fixture worker before enabling its browser tests. Default CI includes fixture-based backend tests and the browser foundation suite.
+From `apps/web`, run `DEVSECOPS_LIVE_PROVIDER=1 DEVSECOPS_LIVE_WORKER=1 npm run test:e2e` (in PowerShell: `$env:DEVSECOPS_LIVE_PROVIDER='1'; $env:DEVSECOPS_LIVE_WORKER='1'; npm run test:e2e`) to include live public repository import and actual fixture execution. Start the fixture worker before enabling its browser tests. Default CI includes fixture-based backend tests and the browser foundation suite.
 
 ## Project documentation
 
@@ -95,13 +108,13 @@ From `apps/web`, run `DEVSECOPS_LIVE_PROVIDER=1 DEVSECOPS_LIVE_WORKER=1 npm run 
 
 The scanner runtime, advisory databases, synthetic security repository, and offline subject admission are documented in [SCANNERS.md](SCANNERS.md).
 
-## Local AI investigations
+## AI investigations
 
-See [Agent orchestration and local verification](AI_AGENTS.md). The private local profile can run Ollama inference and embeddings. The core pipeline and security workflows work with AI disabled.
+See [Agent orchestration and local verification](AI_AGENTS.md). Connect a hosted AI provider API key (Gemini, OpenAI, Anthropic, Groq, DeepSeek, OpenRouter, or a custom OpenAI-compatible endpoint) during workspace setup. The core pipeline and security workflows work with AI disabled.
 
 ## Private remediation
 
-Run `./infra/scripts/setup-dev.sh` to provision the private writer token and bring up the Compose application including `remediation-writer`. Start the existing isolated fixture worker and configure private Ollama. The phase report describes the demonstration commands, actual acceptance evidence and external qualifications. [Phase 6 report](docs/phase6-remediation.md)
+Run `./infra/scripts/setup-dev.sh` (or `.\infra\scripts\setup-dev.ps1` on Windows) to provision the private writer token and bring up the Compose application including `remediation-writer`. Start the isolated fixture worker and configure an AI provider. The phase report describes the demonstration commands, actual acceptance evidence and external qualifications. [Phase 6 report](docs/phase6-remediation.md)
 
 ## GitHub Actions and AI providers
 

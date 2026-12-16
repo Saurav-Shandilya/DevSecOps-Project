@@ -32,8 +32,8 @@ function useConnections() {
 export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Save and continue', projectName }:
   { initial?: Selection; onSave: (selection: Selection) => void; saving: boolean; error: unknown; primary?: string; projectName?: ReactNode }) {
   const { workspace } = useWorkspace()
-  const [provider, setProvider] = useState<Provider>(initial?.provider ?? 'github')
-  const [connectionId, setConnectionId] = useState(initial?.connection_id ?? '')
+  const [provider, setProvider] = useState<Provider | undefined>(initial?.provider)
+  const [connectionId, setConnectionId] = useState<string | undefined>(initial ? (initial.connection_id ?? '') : undefined)
   const [input, setInput] = useState(initial?.full_name ?? '')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
@@ -45,17 +45,20 @@ export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Sa
   const [branchPage, setBranchPage] = useState(1)
   const [root, setRoot] = useState(initial?.root ?? '.')
   const connections = useConnections()
-  const active = connections.data?.items.filter(item => item.provider === provider && item.status === 'connected') ?? []
+  const connectedAll = connections.data?.items.filter(item => item.status === 'connected') ?? []
+  const effectiveProvider: Provider = provider ?? connectedAll[0]?.provider ?? 'github'
+  const active = connectedAll.filter(item => item.provider === effectiveProvider)
+  const effectiveConnectionId = connectionId !== undefined ? connectionId : (active[0]?.id ?? '')
   const rootPath = scope(workspace.id)
   const repositoryQuery = useQuery({
-    enabled: search.length >= 2,
-    queryKey: ['repo-search', workspace.id, provider, connectionId, search, page],
-    queryFn: ({ signal }) => request<Items<Repo>>(`${rootPath}/repository-search?${params(provider, connectionId, { q: search, page })}`, { signal }),
+    enabled: Boolean(effectiveConnectionId) || search.length >= 2,
+    queryKey: ['repo-search', workspace.id, effectiveProvider, effectiveConnectionId, search, page],
+    queryFn: ({ signal }) => request<Items<Repo>>(`${rootPath}/repository-search?${params(effectiveProvider, effectiveConnectionId, { q: search, page })}`, { signal }),
   })
   const branches = useQuery({
     enabled: Boolean(fullName),
-    queryKey: ['repo-branches', workspace.id, provider, connectionId, fullName, branchQuery, branchPage],
-    queryFn: ({ signal }) => request<Items<Branch>>(`${rootPath}/repository-branches?${params(provider, connectionId, {
+    queryKey: ['repo-branches', workspace.id, effectiveProvider, effectiveConnectionId, fullName, branchQuery, branchPage],
+    queryFn: ({ signal }) => request<Items<Branch>>(`${rootPath}/repository-branches?${params(effectiveProvider, effectiveConnectionId, {
       full_name: fullName, q: branchQuery, page: branchPage,
     })}`, { signal }),
   })
@@ -63,8 +66,8 @@ export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Sa
   const lookupBranch = branch === (selection?.default_branch ?? initial?.branch) || branch === requestedBranch
   const exactBranch = useQuery({
     enabled: Boolean(fullName && branch && lookupBranch && branches.isSuccess && !listedBranch),
-    queryKey: ['repo-branch', workspace.id, provider, connectionId, fullName, branch],
-    queryFn: ({ signal }) => request<Branch>(`${rootPath}/repository-branch?${params(provider, connectionId, {
+    queryKey: ['repo-branch', workspace.id, effectiveProvider, effectiveConnectionId, fullName, branch],
+    queryFn: ({ signal }) => request<Branch>(`${rootPath}/repository-branch?${params(effectiveProvider, effectiveConnectionId, {
       full_name: fullName, branch,
     })}`, { signal }),
   })
@@ -88,11 +91,18 @@ export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Sa
   }
   return <div className="repository-choice">
     <div className="repo-source-row">
-      <ProviderSwitch value={provider} onChange={next => { setProvider(next); setConnectionId(''); resetSelection() }} />
+      <ProviderSwitch value={effectiveProvider} onChange={next => {
+        setProvider(next)
+        setConnectionId(undefined)
+        resetSelection()
+      }} />
       <label>Repository access
-        <select value={connectionId} onChange={event => { setConnectionId(event.target.value); resetSelection() }}>
+        <select value={effectiveConnectionId} onChange={event => {
+          setConnectionId(event.target.value)
+          resetSelection()
+        }}>
           <option value="">Public access</option>
-          {connectionId && !active.some(item => item.id === connectionId) && <option value={connectionId}>Disconnected integration</option>}
+          {effectiveConnectionId && !active.some(item => item.id === effectiveConnectionId) && <option value={effectiveConnectionId}>Disconnected integration</option>}
           {active.map(item => <option key={item.id} value={item.id}>{item.label} · Connected</option>)}
         </select>
       </label>
@@ -102,9 +112,17 @@ export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Sa
     <form className="repo-search" onSubmit={event => { event.preventDefault(); setPage(1); setSearch(input.trim()) }}>
       <label className="sr-only" htmlFor="repository-search">Repository name or path</label>
       <div className="repo-search-input"><Search size={16} /><input id="repository-search" value={input}
-        onChange={event => setInput(event.target.value)} minLength={2} maxLength={100} required
-        placeholder="Search repositories or enter owner/repository" /></div>
-      <Button type="submit" variant="outline" disabled={repositoryQuery.isFetching}>Search</Button>
+        onChange={event => {
+          const next = event.target.value
+          setInput(next)
+          if (effectiveConnectionId && !next.trim()) {
+            setPage(1)
+            setSearch('')
+          }
+        }}
+        minLength={effectiveConnectionId ? 0 : 2} maxLength={100} required={!effectiveConnectionId}
+        placeholder={effectiveConnectionId ? 'Filter your connected repositories or enter owner/repository' : 'Search repositories or enter owner/repository'} /></div>
+      <Button type="submit" variant="outline" disabled={repositoryQuery.isFetching}>{effectiveConnectionId ? 'Filter' : 'Search'}</Button>
     </form>
     {repositoryQuery.isFetching && <Skeleton />}
     {repositoryQuery.isError && <Failure error={repositoryQuery.error} retry={() => void repositoryQuery.refetch()} />}
@@ -131,7 +149,7 @@ export function RepositoryChoice({ initial, onSave, saving, error, primary = 'Sa
     </div>}
     {fullName && <form className="stack-form repository-selection" onSubmit={event => {
       event.preventDefault()
-      onSave({ provider, connection_id: connectionId || null, full_name: fullName, branch, root })
+      onSave({ provider: effectiveProvider, connection_id: effectiveConnectionId || null, full_name: fullName, branch, root })
     }}>
       <div className="selection-title"><span className="project-icon"><GitBranch size={17} /></span>
         <div><strong>{fullName}</strong><small>{selection?.default_branch ? `Default branch: ${selection.default_branch}` : 'Selected repository'}</small></div></div>
@@ -302,7 +320,7 @@ function ConnectDialog({ close, onSuccess }: { close: () => void; onSuccess: () 
         <label>App private key<input type="file" name="private_key" accept=".pem" required /></label>
         <label>App webhook secret (optional)<input type="password" name="webhook_secret" autoComplete="off" minLength={12} maxLength={256}
           placeholder="Used to verify GitHub App installation, push, PR and workflow_run events" /></label>
-        <p className="muted field-hint">Install the app on authorized repositories with Metadata and Contents read access.</p>
+        <p className="muted field-hint">Grant Repository Metadata (Read) and Contents, Workflows, Pull requests, Actions, Environments, Secrets, and Variables (Read &amp; write).</p>
       </> : <>
         <label>Scoped access token<input name="token" type="password" autoComplete="off" maxLength={1024} minLength={10} required /></label>
         <p className="muted field-hint">Use read_api for imports. GitLab requires an api token with project Maintainer access for hooks.</p>

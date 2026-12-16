@@ -13,16 +13,22 @@ branch_labels = None
 depends_on = None
 
 
+def _add_column_if_missing(table: str, column: sa.Column) -> None:
+    existing = {col["name"] for col in sa.inspect(op.get_bind()).get_columns(table)}
+    if column.name not in existing:
+        op.add_column(table, column)
+
+
 def upgrade():
-    op.add_column("provider_connections", sa.Column("webhook_secret", postgresql.JSONB(none_as_null=True), nullable=True))
-    op.add_column("provider_connections", sa.Column("installation_meta", postgresql.JSONB(), server_default="{}", nullable=False))
+    _add_column_if_missing("provider_connections", sa.Column("webhook_secret", postgresql.JSONB(none_as_null=True), nullable=True))
+    _add_column_if_missing("provider_connections", sa.Column("installation_meta", postgresql.JSONB(), server_default="{}", nullable=False))
     op.execute("GRANT UPDATE (webhook_secret, installation_meta) ON provider_connections TO devsecops_app")
 
-    op.add_column("github_executions", sa.Column("last_event_at", sa.DateTime(timezone=True), nullable=True))
-    op.add_column("github_executions", sa.Column("rate_limited_until", sa.DateTime(timezone=True), nullable=True))
+    _add_column_if_missing("github_executions", sa.Column("last_event_at", sa.DateTime(timezone=True), nullable=True))
+    _add_column_if_missing("github_executions", sa.Column("rate_limited_until", sa.DateTime(timezone=True), nullable=True))
     op.execute("GRANT UPDATE (last_event_at, rate_limited_until) ON github_executions TO devsecops_app")
 
-    op.add_column("github_variable_synchronizations", sa.Column("remote_deleted_at", sa.DateTime(timezone=True), nullable=True))
+    _add_column_if_missing("github_variable_synchronizations", sa.Column("remote_deleted_at", sa.DateTime(timezone=True), nullable=True))
     scope = "organization_id = public.app_organization() AND public.app_project_visible(organization_id, project_id)"
     op.execute("GRANT UPDATE (remote_deleted_at) ON github_variable_synchronizations TO devsecops_app")
     op.execute(f"CREATE POLICY github_sync_update ON github_variable_synchronizations FOR UPDATE TO devsecops_app "

@@ -8,8 +8,8 @@ import { label, type Profile, type ProfileView } from './data'
 import { AiStatus } from './panels'
 
 const providers = {
-  ollama: 'Ollama', openai: 'OpenAI', gemini: 'Google Gemini', anthropic: 'Anthropic Claude', deepseek: 'DeepSeek',
-  groq: 'Groq', openrouter: 'OpenRouter', 'lm-studio': 'LM Studio', 'azure-openai': 'Azure OpenAI',
+  gemini: 'Google Gemini', openai: 'OpenAI', anthropic: 'Anthropic Claude', deepseek: 'DeepSeek',
+  groq: 'Groq', openrouter: 'OpenRouter', 'azure-openai': 'Azure OpenAI',
   compatible: 'Custom OpenAI-compatible API',
 }
 const connectionModes = {
@@ -52,12 +52,12 @@ function ProviderEditor({ path, initial, entry, close }: { path: string; initial
   const { user } = useWorkspace()
   const client = useQueryClient()
   const [name, setName] = useState(entry?.label ?? '')
-  const [profile, setProfile] = useState<Profile>(entry?.profile ?? { ...initial, provider: 'ollama',
-    model: 'qwen2.5:1.5b', endpoint: '', connection_mode: 'same_host', enabled: true, external_evidence: false })
+  const [profile, setProfile] = useState<Profile>(entry?.profile ?? { ...initial, provider: 'gemini',
+    model: 'gemini-2.5-flash', endpoint: '', connection_mode: 'same_host', enabled: true, external_evidence: true })
   const [key, setKey] = useState('')
   const [clear, setClear] = useState(false)
   const [discovered, setDiscovered] = useState<string[]>(entry?.health.models ?? [])
-  const local = profile.provider === 'ollama' || profile.provider === 'lm-studio'
+  const local = false
   const mode = profile.connection_mode ?? 'same_host'
   const save = useMutation({ mutationFn: () => request<Entry>(entry ? `${path}/providers/${entry.id}` : `${path}/providers`, {
     method: entry ? 'PUT' : 'POST', csrf: user.csrf_token, body: { label: name, revision: entry?.revision ?? 0,
@@ -164,8 +164,8 @@ function RoutingForm({ path, data }: { path: string; data: Catalog }) {
       <p>Switching models reindexes eligible memory using the new vector dimensions.</p></div></header>
       <form className="panel-form ai-settings-body" onSubmit={event => { event.preventDefault(); saveEmbedding.mutate() }}>
         <div className="ai-form-grid"><label>Embedding provider<select value={embedding} onChange={event => setEmbedding(event.target.value)}>
-          <option value="">Built-in Ollama · all-minilm</option>{data.items.filter(item => item.profile.enabled &&
-            ['ollama', 'openai', 'compatible', 'azure-openai', 'lm-studio'].includes(item.profile.provider))
+          <option value="">Built-in keyword search</option>{data.items.filter(item => item.profile.enabled &&
+            ['openai', 'compatible', 'azure-openai'].includes(item.profile.provider))
             .map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
           {embedding && <label>Embedding model<input required value={embeddingModel} maxLength={120}
             onChange={event => setEmbeddingModel(event.target.value)} /></label>}</div>

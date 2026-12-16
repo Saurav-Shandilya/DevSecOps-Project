@@ -19,6 +19,7 @@ DEFAULT_ENDPOINT = {
     "openrouter": "https://openrouter.ai/api/v1", "lm-studio": "", "azure-openai": "", "compatible": "",
 }
 LIMIT = 256_000
+DISCOVERY_LIMIT = 8 * 1024 * 1024
 EMBEDDING_MODEL = "all-minilm"
 
 
@@ -147,8 +148,9 @@ async def client(profile: Profile):
     addresses = list(dict.fromkeys(entry[4][0] for entry in answers))
     if not addresses or any(not approved_address(address, local) for address in addresses):
         raise ProviderError("provider_network_denied")
-    # Use the checked address for the connection. Preserve the original HTTP host and TLS identity.
-    async with httpx.AsyncClient(base_url=target.copy_with(host=addresses[0]), timeout=profile.timeout_seconds,
+    # Use the checked address for the connection. Preserve the original HTTP host, base path, and TLS identity.
+    base = target.copy_with(host=addresses[0], path=target.path.rstrip("/") + "/")
+    async with httpx.AsyncClient(base_url=base, timeout=profile.timeout_seconds,
                                  headers={"Host": target.netloc.decode()}, follow_redirects=False, trust_env=False) as session:
         yield session, {"sni_hostname": target.host}
 
@@ -169,7 +171,7 @@ async def complete(profile: Profile, key: str | None, system: str, data: str, sc
     finished = False
     try:
         async with asyncio.timeout(profile.timeout_seconds), client(profile) as (session, tls):
-            async with session.stream("POST", path, json=body, headers=headers(profile, key), extensions=tls) as response:
+            async with session.stream("POST", path.lstrip("/"), json=body, headers=headers(profile, key), extensions=tls) as response:
                 verify_status(response)
                 pending = b""
                 async for chunk in response.aiter_bytes():
@@ -199,15 +201,15 @@ async def complete(profile: Profile, key: str | None, system: str, data: str, sc
         raise ProviderError("provider_response_invalid") from exc
 
 
-async def json_request(profile: Profile, key: str | None, path: str, body: dict | None = None) -> dict:
+async def json_request(profile: Profile, key: str | None, path: str, body: dict | None = None, *, limit: int = LIMIT) -> dict:
     try:
         async with asyncio.timeout(profile.timeout_seconds), client(profile) as (session, tls):
-            async with session.stream("POST" if body else "GET", path, json=body, headers=headers(profile, key), extensions=tls) as response:
+            async with session.stream("POST" if body else "GET", path.lstrip("/"), json=body, headers=headers(profile, key), extensions=tls) as response:
                 verify_status(response)
                 data = bytearray()
                 async for chunk in response.aiter_bytes():
                     data.extend(chunk)
-                    if len(data) > LIMIT:
+                    if len(data) > limit:
                         raise ProviderError("provider_response_too_large")
                 return json.loads(data)
     except (TimeoutError, httpx.TimeoutException) as exc:
@@ -219,8 +221,12 @@ async def json_request(profile: Profile, key: str | None, path: str, body: dict 
 
 
 async def discover(profile: Profile, key: str | None) -> list[str]:
-    path = "/api/tags" if profile.provider == "ollama" else "/models"
-    result = await json_request(profile, key, path)
+    if profile.provider == "openrouter":
+        await json_request(profile, key, "/auth/key")
+        path = "/models/user"
+    else:
+        path = "/api/tags" if profile.provider == "ollama" else "/models"
+    result = await json_request(profile, key, path, limit=DISCOVERY_LIMIT)
     models = result.get("models", result.get("data", []))
     if not isinstance(models, list):
         raise ProviderError("provider_response_invalid")

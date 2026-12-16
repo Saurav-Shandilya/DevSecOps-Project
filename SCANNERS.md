@@ -13,6 +13,8 @@ docker pull ghcr.io/zaproxy/zaproxy:2.17.0
 ./infra/scripts/run-fixture-worker.sh
 ```
 
+On Windows PowerShell, use `.\infra\scripts\setup-dev.ps1`, `.\infra\scripts\update-scanner-databases.ps1`, and `.\infra\scripts\run-fixture-worker.ps1`.
+
 In the dashboard, open **Import & deploy**, choose **Try a synthetic repository**, then select **Synthetic security coverage**. Analyze the pinned commit and approve the Python build and test configuration. The scanner stages appear in the pipeline graph with detection evidence. Check **Security** on the execution and **Security Center** in the workspace to inspect sanitized JSON reports, matched advisories, source locations, and the CycloneDX component inventory. Use the workspace policy to require specific scanners or block on a severity threshold.
 
 ```bash

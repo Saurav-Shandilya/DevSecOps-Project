@@ -2,7 +2,6 @@
 """Private, enrolled Docker delivery worker. The broker is its only control plane."""
 
 import argparse
-import fcntl
 import hashlib
 import http.client
 import ipaddress
@@ -22,11 +21,16 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from uuid import UUID
 
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
 ARCHIVE_LIMIT = 128 * 1024 * 1024
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
 KEY = re.compile(r"[a-z][a-z0-9-]{0,30}")
 ENV_KEY = re.compile(r"[A-Z][A-Z0-9_]{0,79}")
-DOCKER = ("/usr/bin/docker", "--host", "unix:///var/run/docker.sock")
+DOCKER = ("docker",) if os.name == "nt" else ("/usr/bin/docker", "--host", "unix:///var/run/docker.sock")
 MANAGED = "io.devsecops.delivery.target"
 ATTEMPT = "io.devsecops.delivery.deployment"
 PROVIDER = "io.devsecops.delivery.provider"
@@ -60,9 +64,16 @@ class Broker:
 
 
 def docker(*args, data=None, allow_missing=False, timeout=15):
+    if os.name == "nt":
+        env = {
+            "PATH": os.environ.get("PATH", ""),
+            "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
+            "USERPROFILE": str(Path.home()),
+        }
+    else:
+        env = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(Path.home())}
     result = subprocess.run([*DOCKER, *args], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            timeout=timeout, check=False, cwd="/tmp",
-                            env={"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(Path.home())})
+                            timeout=timeout, check=False, cwd=tempfile.gettempdir(), env=env)
     if result.returncode:
         if allow_missing and (b"No such container:" in result.stderr or (
             b"network " in result.stderr and result.stderr.rstrip().endswith(b" not found")
@@ -77,7 +88,10 @@ def sha(data):
 
 
 def read_bounded(path, limit):
-    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
+    if path.is_symlink():
+        raise ValueError("Refusing symlinked delivery artifact.")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
         value = stream.read(limit + 1)
     if not value or len(value) > limit:
         raise ValueError("Invalid admitted item length.")
@@ -218,7 +232,7 @@ def replace_compose(configuration, namespace, names, network, image, labels, fol
                          or existing[2].get("com.docker.compose.project") != namespace):
             raise DeliveryError("target_unavailable")
     config = {"services": services, "networks": {"default": {"name": network, "external": True}}}
-    docker("compose", "--project-name", namespace, "--project-directory", str(folder), "--env-file", "/dev/null",
+    docker("compose", "--project-name", namespace, "--project-directory", str(folder), "--env-file", os.devnull,
            "--file", "-", "up", "--detach", "--no-build", "--pull", "never", "--force-recreate",
            data=json.dumps(config).encode(), timeout=45)
 
@@ -229,7 +243,8 @@ def rollout(configuration, target, deployment, image, values):
     names = services_for(configuration, namespace)
     labels = {MANAGED: target, ATTEMPT: deployment, PROVIDER: configuration["provider"]}
     activate_network(network, target)
-    with tempfile.TemporaryDirectory(prefix="devsecops-runtime-", dir="/dev/shm") as workspace:
+    temp_root = "/dev/shm" if Path("/dev/shm").is_dir() else None
+    with tempfile.TemporaryDirectory(prefix="devsecops-runtime-", dir=temp_root) as workspace:
         folder = Path(workspace)
         for service in configuration["services"]:
             env_file(folder / (service["name"] + ".vars"), service, values)
@@ -326,7 +341,10 @@ def main():
     lock_directory = Path.home() / ".cache"
     lock_directory.mkdir(mode=0o700, exist_ok=True)
     with (lock_directory / "devsecops-delivery.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if os.name == "nt":
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         while True:
             for identity in args.target:
                 target = str(identity)

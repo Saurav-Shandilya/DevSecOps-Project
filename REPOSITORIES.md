@@ -4,7 +4,7 @@ Public GitHub and GitLab repositories can be searched or opened by exact namespa
 
 ## GitHub App
 
-1. Create a dedicated GitHub App in the test account. Grant repository metadata read and contents read. Grant repository **Webhooks: write** only if testing webhook registration.
+1. Create a dedicated GitHub App in the test account. Grant **Repository permissions**: **Metadata: Read-only**, and **Read and write** for **Contents**, **Workflows**, **Pull requests**, **Actions**, **Environments**, **Secrets**, and **Variables** (plus **Webhooks: Read and write** if registering repository webhooks).
 2. Install the App on the specific authorized test repositories. Record the App ID and numeric installation ID, and generate an App private key. An installation URL ends in the installation ID.
 3. In a DevSecOps workspace, open Repositories and choose Connect provider. Select GitHub and enter the App ID, installation ID and private key in the local HTTPS form. The platform verifies the installation by minting an installation token and checking repository access.
 4. For test webhooks use repository webhook registration from project settings. The App-level webhook setting may remain off when using per-repository hooks.

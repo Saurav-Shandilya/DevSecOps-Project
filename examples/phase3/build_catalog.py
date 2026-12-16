@@ -64,6 +64,16 @@ REMEDIATION = {
 }
 
 
+def _normalize_lf(root: Path) -> None:
+    """Ensure copied fixture files use LF line endings on all host OSes."""
+    for file in root.rglob("*"):
+        if file.is_file():
+            raw = file.read_bytes()
+            normalized = raw.replace(b"\r\n", b"\n")
+            if normalized != raw:
+                file.write_bytes(normalized)
+
+
 def run(repo: Path, *args: str) -> bytes:
     fixed = {
         "GIT_AUTHOR_NAME": "DevSecOps examples", "GIT_COMMITTER_NAME": "DevSecOps examples",
@@ -71,7 +81,10 @@ def run(repo: Path, *args: str) -> bytes:
         "GIT_AUTHOR_DATE": "2026-12-10T00:00:00Z", "GIT_COMMITTER_DATE": "2026-12-10T00:00:00Z",
         "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
     }
-    return subprocess.check_output(["git", "-C", str(repo), *args], env={**os.environ, **fixed})
+    return subprocess.check_output(
+        ["git", "-c", "core.autocrlf=false", "-c", "core.filemode=false", "-C", str(repo), *args],
+        env={**os.environ, **fixed},
+    )
 
 
 def main(destination: Path, seeds: Path | None = None):
@@ -83,6 +96,7 @@ def main(destination: Path, seeds: Path | None = None):
         with tempfile.TemporaryDirectory(prefix="devsecops-fixture-") as temporary:
             repo = Path(temporary) / "repo"
             shutil.copytree(EXAMPLES / source, repo)
+            _normalize_lf(repo)
             variants = {
                 "build-failure": ("build.js", "console.error('Controlled fixture build error'); process.exit(2);\n"),
                 "test-failure": ("app.test.js", "require('node:test')('fails', () => { throw Error('Controlled fixture test error'); });\n"),
@@ -90,7 +104,7 @@ def main(destination: Path, seeds: Path | None = None):
             }
             if key in variants:
                 name, content = variants[key]
-                (repo / name).write_text(content)
+                (repo / name).write_text(content, encoding="utf-8", newline="\n")
             run(repo, "init", "--quiet", "--initial-branch=main", "--object-format=sha1")
             run(repo, "add", ".")
             run(repo, "commit", "-qm", "Phase 3 synthetic example")
@@ -105,7 +119,7 @@ def main(destination: Path, seeds: Path | None = None):
                 path, variants = REMEDIATION[key]
                 proofs = {}
                 for content in variants:
-                    (repo / path).write_text(content)
+                    (repo / path).write_text(content, encoding="utf-8", newline="\n")
                     run(repo, "add", "--", path)
                     tree = run(repo, "write-tree").decode().strip()
                     commit = run(repo, "commit-tree", tree, "-p", sha, "-m", "Apply reviewed fixture remediation")
@@ -115,7 +129,7 @@ def main(destination: Path, seeds: Path | None = None):
                 catalog[key]["remediation_commits"] = proofs
             if key == "remediation-dependency":
                 catalog[key]["dependency_admission"] = LODASH_ADMISSION
-    (destination / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
+    (destination / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
