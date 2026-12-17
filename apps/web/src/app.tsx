@@ -31,6 +31,7 @@ const DeploymentPage = lazy(() => import('./delivery/workspace').then(module => 
 const ReleasesPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.ReleasesPage })))
 const ReleasePage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.ReleasePage })))
 const EnvironmentsPage = lazy(() => import('./delivery/workspace').then(module => ({ default: module.EnvironmentsPage })))
+const WebTerminalPage = lazy(() => import('./terminal/web-terminal').then(module => ({ default: module.WebTerminalPage })))
 
 function Frame({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return <main className="standalone"><div className="standalone-top"><Brand />{action}</div>{children}</main>
@@ -248,6 +249,7 @@ export function App() {
       <Route path="releases" element={<Suspense fallback={<Skeleton />}><ReleasesPage /></Suspense>} />
       <Route path="releases/:projectId/:releaseId" element={<Suspense fallback={<Skeleton />}><ReleasePage /></Suspense>} />
       <Route path="environments" element={<Suspense fallback={<Skeleton />}><EnvironmentsPage /></Suspense>} />
+      <Route path="terminal" element={<Suspense fallback={<Skeleton />}><WebTerminalPage /></Suspense>} />
       <Route path="*" element={<Empty title="Page unavailable" detail="Return to your workspace or use navigation to find a page."
         action={<Button asChild><Link to="/">Workspace overview</Link></Button>} />} />
     </Route>

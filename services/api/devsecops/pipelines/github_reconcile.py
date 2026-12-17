@@ -261,20 +261,31 @@ def _store_artifact(db, run, row, attempt, metadata, kind: str, filename: str, r
     return artifact
 
 
+ERROR_LOG_LINE = re.compile(r"\b(error|failed|fatal|exception|traceback)\b|##\[error\]", re.I)
+
+
+def _ingest_job_logs(db, run, workflow, detail, row, attempt, job) -> str:
+    if not job.get("id"):
+        return "unavailable"
+    try:
+        payload = remote(db, run, workflow, "job_log", run_id=detail["id"], object_id=job["id"])
+        raw = base64.b64decode(payload["content"], validate=True).decode(errors="replace")
+        for line in raw.splitlines()[-300:]:
+            safe = redact(CONTROL.sub("", line))[:4000]
+            log_level = "error" if ERROR_LOG_LINE.search(safe) else "info"
+            sequence = emit(db, run, "stage.log", stage=row.key, stage_id=str(row.id),
+                            attempt=attempt.number, attempt_id=str(attempt.id), level=log_level, text=safe)
+            db.add(Log(**scope_for(run), stage_id=row.id, attempt_id=attempt.id,
+                       sequence=sequence, level=log_level, text=safe))
+        return "available"
+    except Problem as err:
+        return "delayed" if err.code == "github_logs_delayed" else "unavailable"
+
+
 def collect(db, run, workflow, detail, row, spec, attempt, job, artifacts):
     result = {}
-    if spec.adapter in {"build", "test", "checkout", "deploy"}:
-        try:
-            payload = remote(db, run, workflow, "job_log", run_id=detail["id"], object_id=job["id"])
-            raw = base64.b64decode(payload["content"], validate=True).decode(errors="replace")
-            for line in raw.splitlines()[-300:]:
-                safe = redact(CONTROL.sub("", line))[:4000]
-                sequence = emit(db, run, "stage.log", stage=row.key, attempt=attempt.number, level="info", text=safe)
-                db.add(Log(**scope_for(run), stage_id=row.id, attempt_id=attempt.id,
-                           sequence=sequence, level="info", text=safe))
-            result["logs"] = "available"
-        except Problem as err:
-            result["logs"] = "delayed" if err.code == "github_logs_delayed" else "unavailable"
+    if spec.adapter != "unavailable":
+        result["logs"] = _ingest_job_logs(db, run, workflow, detail, row, attempt, job)
     if spec.adapter == "scan":
         scan = ScanOutput(scanner=spec.scanner, status="failed", reason="protocol")
         try:
@@ -580,7 +591,58 @@ def reconcile_missed_runs() -> int:
     return enrolled
 
 
+def backfill_missing_logs() -> int:
+    synced = 0
+    with Session(engine()) as db:
+        run_ids = list(db.scalars(
+            select(Run.id)
+            .join(GitHubExecution, GitHubExecution.run_id == Run.id)
+            .where(GitHubExecution.provider_run_id.is_not(None))
+            .order_by(Run.created_at.desc())
+            .limit(15)
+        ))
+    for run_id in run_ids:
+        with Session(engine()) as db, db.begin():
+            run = db.scalar(select(Run).where(Run.id == run_id).with_for_update())
+            tracking = db.scalar(select(GitHubExecution).where(GitHubExecution.run_id == run_id).with_for_update())
+            if not run or not tracking or not tracking.jobs or not tracking.provider_run_id:
+                continue
+            workflow = db.get(WorkflowRevision, tracking.workflow_id)
+            if not workflow:
+                continue
+            specs = {item.id: item for item in Graph.model_validate(db.get(Version, run.pipeline_version_id).graph).stages}
+            stages = stages_for(db, run)
+            detail = {"id": tracking.provider_run_id}
+            updated_evidence = dict(tracking.evidence or {})
+            changed = False
+            for key, job in tracking.jobs.items():
+                row, spec = stages.get(key), specs.get(key)
+                if not row or not spec or spec.adapter == "unavailable":
+                    continue
+                if (updated_evidence.get(key) or {}).get("logs") == "available":
+                    continue
+                existing_log = db.scalar(select(Log.id).where(Log.run_id == run.id, Log.stage_id == row.id).limit(1))
+                if existing_log:
+                    continue
+                attempt = db.scalar(select(Attempt).where(Attempt.run_id == run.id, Attempt.stage_id == row.id)
+                                    .order_by(Attempt.number.desc()).limit(1))
+                if not attempt:
+                    continue
+                status = _ingest_job_logs(db, run, workflow, detail, row, attempt, job)
+                if status == "available":
+                    updated_evidence[key] = {**(updated_evidence.get(key) or {}), "logs": "available"}
+                    changed = True
+                    synced += 1
+            if changed:
+                tracking.evidence = updated_evidence
+    return synced
+
+
 async def reconcile_loop():
+    try:
+        await asyncio.to_thread(backfill_missing_logs)
+    except Exception as error:
+        logger.warning("GitHub log backfill skipped type=%s", type(error).__name__)
     ticks = 0
     while True:
         try:

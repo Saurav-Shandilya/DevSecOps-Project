@@ -6,7 +6,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks
 from fastapi.responses import Response
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from ..agents.api import get_job
 from ..agents.contracts import redact
@@ -20,7 +20,7 @@ from ..scanning.models import Finding, Observation, ScanReport
 from ..security import DB, Principal
 from ..workspaces import BUILDERS, MANAGERS, Scope, lock_workspace_role, require_role
 from .contracts import FindingRequest, Generate, PolicyInput, Review, ReviewerAssignment
-from .governance import apply, approval_binding, approvals_required, decide, fetch, state
+from .governance import apply, approval_binding, approvals_required, decide, fetch, self_approval_permitted, state
 from .models import (
     Approval,
     Attempt,
@@ -187,8 +187,12 @@ async def generate(body: Generate, tasks: BackgroundTasks, db: DB, scope: Scope,
         lock_project(transaction, scoped)
         revision, rules = policy(transaction, scoped)
         record = transaction.scalar(rows(transaction, Proposal, scoped).where(
-            Proposal.original_run_id == original.id, Proposal.finding_id == job.finding_id,
-            Proposal.category == category,
+            or_(
+                Proposal.investigation_id == job.id,
+                (Proposal.original_run_id == original.id)
+                & (Proposal.finding_id == job.finding_id)
+                & (Proposal.category == category),
+            )
         ).order_by(Proposal.created_at.desc()).limit(1))
         if record:
             if record.state == "generating":
@@ -198,10 +202,11 @@ async def generate(body: Generate, tasks: BackgroundTasks, db: DB, scope: Scope,
                     return proposal_view(record)
             elif record.state not in {"revision_requested", "blocked", "cancelled", "unresolved", "incomplete"}:
                 return proposal_view(record)
-            if record.generation >= rules["max_attempts"]:
-                raise Problem(409, "remediation_attempt_limit", "The proposal has reached its generation limit.")
             previous = transaction.scalar(rows(transaction, Patch, scoped).where(Patch.proposal_id == record.id)
                                           .order_by(Patch.number.desc()).limit(1))
+            max_tries = rules["max_attempts"] if previous else max(rules["max_attempts"], 10)
+            if record.generation >= max_tries:
+                raise Problem(409, "remediation_attempt_limit", "The proposal has reached its generation limit.")
             if previous:
                 review = transaction.scalar(rows(transaction, Decision, scoped).join(
                     Approval, Approval.id == Decision.approval_id).where(Approval.patch_id == previous.id,
@@ -216,6 +221,7 @@ async def generate(body: Generate, tasks: BackgroundTasks, db: DB, scope: Scope,
                                 + ", ".join(outcome["failures"] + outcome["limitations"]))
             elif record.reason:
                 feedback = "The previous generation was blocked by " + record.reason + ". Use the recorded source evidence."
+            record.category, record.issue = category, issue
             record.state, record.reason, record.generation = "generating", None, record.generation + 1
         else:
             record = Proposal(**scope_for(scoped), investigation_id=job.id, original_run_id=original.id,
@@ -235,8 +241,12 @@ async def complete_generation(record, job, original, feedback, request_identity)
         with actor_scope(request_identity) as access:
             fixture, result = await generate_patch(access.db, access.project, job, original, record, feedback)
         failure = None
-    except (Problem, TimeoutError) as error:
-        failure = error.code if isinstance(error, Problem) else "remediation_generation_timed_out"
+    except TimeoutError:
+        failure = "remediation_generation_timed_out"
+    except Problem as error:
+        failure = error.code
+    except Exception as error:
+        failure = f"remediation_error:{type(error).__name__}"
     with actor_scope(request_identity) as access:
         transaction, scoped = access.db, access.project
         lock_project(transaction, scoped)
@@ -313,8 +323,9 @@ def assign_reviewer(approval_id: UUID, body: ReviewerAssignment, db: DB, scope: 
         raise Problem(409, "approval_not_pending", "Reviewer assignment requires a pending approval.")
     role = db.scalar(select(Membership.role).where(Membership.organization_id == scope.id,
                                                   Membership.user_id == body.reviewer_id))
-    if role not in MANAGERS or (body.reviewer_id == approval.requested_by and
-                                (not policy(db, target)[1]["allow_self"] or approval.kind != "apply_patch")):
+    if role not in MANAGERS or (body.reviewer_id == approval.requested_by and not self_approval_permitted(
+        db, target, approval, policy(db, target)[1],
+    )):
         raise Problem(422, "reviewer_ineligible", "Choose an eligible reviewer from this workspace.")
     previous = db.scalar(rows(db, Event, target).where(Event.approval_id == approval.id,
         Event.kind == "approval.reviewer_assigned").order_by(Event.created_at.desc(), Event.id.desc()).limit(1))

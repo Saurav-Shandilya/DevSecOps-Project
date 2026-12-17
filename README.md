@@ -35,6 +35,23 @@ docker compose down
 
 The Compose database volume persists across ordinary shutdown and restart. The API, Redis, and PostgreSQL have no published host ports. The web edge binds to localhost.
 
+## Terminal Control Plane (CLI + Interactive TUI)
+
+Manage workspaces, repositories, pipeline launches, live stage progress graphs, logs, AI root-cause investigations, security findings, remediation diffs/approvals, and releases directly from the terminal.
+
+```powershell
+# Interactive terminal control plane (PowerShell; runs locally with Python or via Compose 'api' container)
+.\devsecops-cli.ps1
+
+# Scriptable commands
+.\devsecops-cli.ps1 health
+.\devsecops-cli.ps1 runs list
+.\devsecops-cli.ps1 runs watch <run_id>
+.\devsecops-cli.ps1 logs <run_id> --level error --follow
+.\devsecops-cli.ps1 ai analyze --run <run_id>
+.\devsecops-cli.ps1 remediation launch --run <run_id>
+```
+
 ## Run the synthetic demonstration
 
 The worker also requires Git and Python 3.12 or later. Pull the runtime images before starting the network-disabled jobs.

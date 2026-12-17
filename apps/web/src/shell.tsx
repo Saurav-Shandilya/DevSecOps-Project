@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowDownUp, ArrowRight, ChevronDown, ChevronRight, Command, FolderKanban, History,
-  LayoutGrid, LockKeyhole, LogOut, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings2, Sun, Users,
+  LayoutGrid, LockKeyhole, LogOut, Menu, Moon, Package, PanelLeftClose, PanelLeftOpen, Plus, Search, Server, Settings2, Sun, Terminal, Users,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useDeferredValue, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
@@ -19,6 +19,7 @@ const groups: { label: string; links: NavItem[] }[] = [
     { name: 'Overview', path: '', icon: LayoutGrid },
     { name: 'Projects', path: '/projects', icon: FolderKanban },
     { name: 'Repositories', icon: futureModules.repositories.icon, path: '/repositories' },
+    { name: 'Terminal', path: '/terminal', icon: Terminal },
   ] },
   { label: 'Delivery', links: [
     { name: 'Pipelines', icon: futureModules.pipelines.icon, path: '/pipelines' },
@@ -195,6 +196,11 @@ export function Shell({ user, workspace, signOut, signingOut, switchTheme, theme
           <Button variant="outline" className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Search workspace">
             <Search size={15} /><span>Search workspace</span><kbd><Command size={11} /> K</kbd>
           </Button>
+          {setup.isComplete && (
+            <Button asChild variant="outline" size="small" title="Open Terminal Control Plane">
+              <Link to={root + '/terminal'}><Terminal size={14} /><span>Terminal</span></Link>
+            </Button>
+          )}
           <span className={`system-state ${health.isSuccess ? 'healthy' : ''}`} title="Control plane health">
             <span className="status-dot" />{health.isPending ? 'Checking' : health.isSuccess ? 'Operational' : 'Unavailable'}
           </span>

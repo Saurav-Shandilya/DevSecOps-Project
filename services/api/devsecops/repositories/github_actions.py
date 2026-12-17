@@ -3,7 +3,7 @@
 import base64
 import hashlib
 from typing import Literal
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from uuid import UUID
 
 from pydantic import Field
@@ -40,6 +40,7 @@ class ActionsOperation(Contract):
     environment: Literal["development", "preview", "testing", "staging", "production"] | None = None
     variable_kind: Literal["secret", "variable"] = "secret"
     replace: bool = False
+    direct_push: bool = False
     file_path: str = Field(default="", max_length=250)
     remediation: dict | None = None
     pr_number: int | None = Field(default=None, gt=0)
@@ -100,13 +101,23 @@ class Actions:
             raise Problem(409, "github_workflow_review_stale", "The GitHub target changed. Review a new workflow revision.")
         if body.branch.startswith("devsecops/workflow/"):
             raise Problem(422, "github_reserved_branch", "Choose a target branch outside the workflow review namespace.")
+        if body.direct_push:
+            parent = self.get("/git/commits/" + body.commit)
+            tree = self.request("POST", "/git/trees", json={"base_tree": parent["tree"]["sha"], "tree": [
+                {"path": WORKFLOW_PATH, "mode": "100644", "type": "blob", "content": body.workflow},
+            ]}).json()["sha"]
+            commit = self.request("POST", "/git/commits", json={"message": "Synchronize DevSecOps workflow [skip ci]",
+                                 "tree": tree, "parents": [body.commit]}).json()["sha"]
+            self.request("PATCH", "/git/refs/heads/" + quote(body.branch, safe="/"),
+                         json={"sha": commit, "force": False})
+            return {"status": "installed", "commit": commit}
         ref = self.get(ref_suffix, missing=True)
         if ref is None:
             parent = self.get("/git/commits/" + body.commit)
             tree = self.request("POST", "/git/trees", json={"base_tree": parent["tree"]["sha"], "tree": [
                 {"path": WORKFLOW_PATH, "mode": "100644", "type": "blob", "content": body.workflow},
             ]}).json()["sha"]
-            commit = self.request("POST", "/git/commits", json={"message": "Synchronize DevSecOps workflow",
+            commit = self.request("POST", "/git/commits", json={"message": "Synchronize DevSecOps workflow [skip ci]",
                                  "tree": tree, "parents": [body.commit]}).json()["sha"]
             self.request("POST", "/git/refs", json={"ref": "refs/heads/" + isolated, "sha": commit})
         else:

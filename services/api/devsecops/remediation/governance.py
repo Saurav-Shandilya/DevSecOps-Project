@@ -48,12 +48,28 @@ def approval_binding(project, proposal, patch, run, fixture, revision):
                    base_sha=patch.base_sha, checksum=patch.checksum).model_dump(mode="json")
 
 
+def self_approval_permitted(db, project, approval, rules) -> bool:
+    if approval.kind != "apply_patch":
+        return False
+    if rules.get("allow_self"):
+        return True
+    # Solo-owner/single-manager workspaces have no second manager to review patch applications.
+    other_manager = db.scalar(
+        select(Membership.user_id).where(
+            Membership.organization_id == project.organization_id,
+            Membership.role.in_(MANAGERS),
+            Membership.user_id != approval.requested_by,
+        ).limit(1)
+    )
+    return other_manager is None
+
+
 def votes(db, project, approval, rule):
     query = rows(db, Decision, project).join(Membership, (Membership.user_id == Decision.actor_id)
                                             & (Membership.organization_id == Decision.organization_id)).where(
         Decision.approval_id == approval.id, Decision.action == "approve", Membership.role.in_(MANAGERS),
     )
-    if not rule["allow_self"] or approval.kind != "apply_patch":
+    if not self_approval_permitted(db, project, approval, rule):
         query = query.where(Decision.actor_id != approval.requested_by)
     return list(db.scalars(query))
 
@@ -74,8 +90,8 @@ def decide(db, project, scope, actor, approval, body):
         raise Problem(409, "approval_not_pending", "This request is no longer eligible for the decision.")
     if attempt and (attempt.validation_run_id or attempt.operation.get("started")):
         raise Problem(409, "action_already_started", "The repository operation has already started.")
-    if body.action == "approve" and actor.id == approval.requested_by and (
-        not rules["allow_self"] or approval.kind != "apply_patch"
+    if body.action == "approve" and actor.id == approval.requested_by and not self_approval_permitted(
+        db, project, approval, rules,
     ):
         raise Problem(403, "self_approval_denied", "A different authorized reviewer must approve this request.")
     if not body.comment and body.action != "approve":

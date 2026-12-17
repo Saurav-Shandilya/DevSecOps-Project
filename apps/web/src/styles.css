@@ -503,3 +503,90 @@ input:read-only { background: var(--background); }
   .setup-stepper { flex-direction: column; align-items: stretch; }
   .setup-step-arrow { display: none; }
 }
+
+.web-terminal-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0d1117;
+  color: #e6edf3;
+  min-height: 560px;
+}
+.web-terminal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+}
+.web-terminal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8b949e;
+  margin-right: 4px;
+}
+.web-terminal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: #c9d1d9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.web-terminal-chip:hover:not(:disabled) { background: #30363d; color: #fff; }
+.web-terminal-screen {
+  padding: 14px 16px;
+  overflow: auto;
+  max-height: 520px;
+  min-height: 420px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.web-terminal-line.tone-cmd { color: #79c0ff; font-weight: 600; margin-top: 4px; }
+.web-terminal-line.tone-ok { color: #3fb950; }
+.web-terminal-line.tone-warn { color: #d29922; }
+.web-terminal-line.tone-err { color: #f85149; }
+.web-terminal-line.tone-dim { color: #8b949e; }
+.web-terminal-line.tone-accent { color: #58a6ff; font-weight: 600; }
+.web-terminal-line.tone-diff-add { color: #3fb950; background: rgba(63, 185, 80, 0.12); }
+.web-terminal-line.tone-diff-del { color: #f85149; background: rgba(248, 81, 73, 0.12); }
+.web-terminal-line.tone-diff-hunk { color: #a5d6ff; }
+.web-terminal-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+}
+.web-terminal-prompt-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3fb950;
+  white-space: nowrap;
+}
+.web-terminal-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #f0f6fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+}

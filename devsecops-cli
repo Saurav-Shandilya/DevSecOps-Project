@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+if command -v python3 >/dev/null 2>&1; then
+  PYTHONPATH="${REPO_ROOT}/services/api${PYTHONPATH:+:${PYTHONPATH}}" exec python3 -m devsecops.cli "$@"
+fi
+
+exec docker compose exec -e DEVSECOPS_CLI_SESSION=/tmp/devsecops-cli-session.json api \
+  python -m devsecops.cli --url https://web --origin https://localhost:8443 "$@"
+

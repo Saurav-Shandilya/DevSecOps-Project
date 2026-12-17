@@ -1,17 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle, ArrowLeft, ArrowRight, Check, CircleAlert, Copy, Download, GitBranch,
-  Plus, Redo2, RefreshCw, Sparkles, Undo2, Workflow,
+  GitPullRequest, Plus, Redo2, RefreshCw, Rocket, Sparkles, Undo2, Workflow,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ApiError, builder, dateLabel, manager, request, workspaceUrl } from '@/api'
+import { ApiError, builder, dateLabel, manager, request, scope, workspaceUrl } from '@/api'
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Modal } from '@/components/ui/dialog'
 import { useWorkspace } from '@/pages'
-import { environmentNames, projectPath, type Build, type Draft, type Environment, type Items, type Service, type Variables } from '@/repositories/types'
+import { environmentNames, projectPath, type Build, type Connection, type Draft, type Environment, type Items, type Service, type Variables } from '@/repositories/types'
 import { PipelineFlow, StatusPill } from './flow'
-import { GitHubWorkflowReview, useGitHubWorkflows } from './github'
+import { GitHubWorkflowReview, useGitHubWorkflows, type WorkflowReview } from './github'
 import type {
   Graph, Policy, Provider, RecommendationResponse, Run, Stage,
   StageCatalogItem, ValidationReport, Version,
@@ -52,14 +53,6 @@ function StageSettings({ stage, graph, editable, errors, projectUrl, update, onD
         {stage.scanner && <small>Scanner <code>{stage.scanner}</code> (pinned version &amp; ruleset)</small>}
         <fieldset disabled={!editable || stage.adapter === 'unavailable'} className="pipeline-stack">
           <label>Stage name<input value={stage.name} onChange={event => patch({ name: event.target.value })} maxLength={90} /></label>
-          <label>Description<input placeholder="Stage purpose or notes" value={stage.description ?? ''}
-            onChange={event => patch({ description: event.target.value })} maxLength={240} /></label>
-          <div className="form-grid">
-            <label>Stage group<input placeholder="e.g. Core CI, Security" value={stage.stage_group ?? ''}
-              onChange={event => patch({ stage_group: event.target.value })} maxLength={60} /></label>
-            <label>Working directory<input value={stage.root} disabled={!commandsEditable}
-              onChange={event => patch({ root: event.target.value })} maxLength={250} /></label>
-          </div>
           {stage.adapter !== 'checkout' && stage.adapter !== 'scan' && (
             <label>Commands {commandsEditable ? '' : <small className="muted">(locked to approved project build settings)</small>}
               {commandsEditable ? (
@@ -74,20 +67,6 @@ function StageSettings({ stage, graph, editable, errors, projectUrl, update, onD
             </label>
           )}
           <div className="form-grid">
-            <label>Runner override<select value={stage.runner?.kind ?? ''} onChange={event => {
-              const kind = event.target.value as '' | 'github-hosted' | 'self-hosted'
-              patch({ runner: kind ? { kind, group: kind === 'self-hosted' ? (stage.runner?.group ?? 'default') : null } : null })
-            }}>
-              <option value="">Workflow default</option>
-              <option value="github-hosted">GitHub-hosted Linux</option>
-              <option value="self-hosted">Self-hosted Linux</option>
-            </select></label>
-            {stage.runner?.kind === 'self-hosted' && (
-              <label>Runner group<input value={stage.runner.group ?? ''} maxLength={80}
-                onChange={event => patch({ runner: { kind: 'self-hosted', group: event.target.value } })} /></label>
-            )}
-          </div>
-          <div className="form-grid">
             <label>Timeout (seconds)<input type="number" min={5} max={3600} value={stage.timeout_seconds}
               onChange={event => patch({ timeout_seconds: Number(event.target.value) })} /></label>
             <label>Retries<input type="number" min={0} max={3} value={stage.retries}
@@ -100,36 +79,60 @@ function StageSettings({ stage, graph, editable, errors, projectUrl, update, onD
             dependencies: Array.from(event.target.selectedOptions, option => option.value),
           })}>{graph.stages.filter(item => item.id !== stage.id).map(item => <option key={item.id} value={item.id}>
             {item.name} · {item.service}</option>)}</select></label>
-          {(stage.adapter === 'build' || stage.adapter === 'test') && <>
-            <label>Environment variable references
-              <input placeholder="PORT, NODE_ENV" defaultValue={stage.variables.join(', ')}
-                key={stage.id + ':v:' + stage.variables.join(':')} onBlur={event => patch({
-                  variables: event.target.value.split(/[\s,]+/).filter(Boolean),
-                })} /><small>References only — stored plaintext secrets are never exposed.</small></label>
-            <label>Secret references (GitHub Secrets)
-              <input placeholder="API_TOKEN, REGISTRY_PASSWORD" defaultValue={(stage.secret_variables ?? []).join(', ')}
-                key={stage.id + ':s:' + (stage.secret_variables ?? []).join(':')} onBlur={event => patch({
-                  secret_variables: event.target.value.split(/[\s,]+/).filter(Boolean),
-                })} /></label>
-          </>}
-          {stage.adapter === 'build' && (
-            <label>Artifact output directory<input placeholder="dist" value={stage.output} disabled={!commandsEditable}
-              onChange={event => patch({ output: event.target.value })} maxLength={250} /></label>
-          )}
-          <div className="form-grid">
-            <label className="checkbox-field"><input type="checkbox" checked={stage.approval}
-              onChange={event => patch({ approval: event.target.checked })} /> Require approval</label>
-            {stage.optional && (
-              <label className="checkbox-field"><input type="checkbox" checked={Boolean(stage.continue_on_error)}
-                onChange={event => patch({ continue_on_error: event.target.checked })} /> Continue on error</label>
-            )}
-          </div>
-          <details><summary className="muted" style={{ cursor: 'pointer', fontSize: 12 }}>Resource bounds</summary>
-            <div className="form-grid" style={{ marginTop: 8 }}>{(Object.keys(human) as (keyof typeof human)[]).map(key =>
-              <label key={key}>{human[key]}<input type="number" min={1} step={key === 'cpus' ? .25 : 1}
-                value={stage.resources[key]} onChange={event => patch({
-                  resources: { ...stage.resources, [key]: Number(event.target.value) },
-                })} /></label>)}</div>
+          <details><summary className="muted" style={{ cursor: 'pointer', fontSize: 12 }}>Advanced stage options</summary>
+            <div className="pipeline-stack" style={{ marginTop: 8 }}>
+              <label>Description<input placeholder="Stage purpose or notes" value={stage.description ?? ''}
+                onChange={event => patch({ description: event.target.value })} maxLength={240} /></label>
+              <div className="form-grid">
+                <label>Stage group<input placeholder="e.g. Core CI, Security" value={stage.stage_group ?? ''}
+                  onChange={event => patch({ stage_group: event.target.value })} maxLength={60} /></label>
+                <label>Working directory<input value={stage.root} disabled={!commandsEditable}
+                  onChange={event => patch({ root: event.target.value })} maxLength={250} /></label>
+              </div>
+              <div className="form-grid">
+                <label>Runner override<select value={stage.runner?.kind ?? ''} onChange={event => {
+                  const kind = event.target.value as '' | 'github-hosted' | 'self-hosted'
+                  patch({ runner: kind ? { kind, group: kind === 'self-hosted' ? (stage.runner?.group ?? 'default') : null } : null })
+                }}>
+                  <option value="">Workflow default</option>
+                  <option value="github-hosted">GitHub-hosted Linux</option>
+                  <option value="self-hosted">Self-hosted Linux</option>
+                </select></label>
+                {stage.runner?.kind === 'self-hosted' && (
+                  <label>Runner group<input value={stage.runner.group ?? ''} maxLength={80}
+                    onChange={event => patch({ runner: { kind: 'self-hosted', group: event.target.value } })} /></label>
+                )}
+              </div>
+              {(stage.adapter === 'build' || stage.adapter === 'test') && <>
+                <label>Environment variable references
+                  <input placeholder="PORT, NODE_ENV" defaultValue={stage.variables.join(', ')}
+                    key={stage.id + ':v:' + stage.variables.join(':')} onBlur={event => patch({
+                      variables: event.target.value.split(/[\s,]+/).filter(Boolean),
+                    })} /><small>References only — stored plaintext secrets are never exposed.</small></label>
+                <label>Secret references (GitHub Secrets)
+                  <input placeholder="API_TOKEN, REGISTRY_PASSWORD" defaultValue={(stage.secret_variables ?? []).join(', ')}
+                    key={stage.id + ':s:' + (stage.secret_variables ?? []).join(':')} onBlur={event => patch({
+                      secret_variables: event.target.value.split(/[\s,]+/).filter(Boolean),
+                    })} /></label>
+              </>}
+              {stage.adapter === 'build' && (
+                <label>Artifact output directory<input placeholder="dist" value={stage.output} disabled={!commandsEditable}
+                  onChange={event => patch({ output: event.target.value })} maxLength={250} /></label>
+              )}
+              <div className="form-grid">
+                <label className="checkbox-field"><input type="checkbox" checked={stage.approval}
+                  onChange={event => patch({ approval: event.target.checked })} /> Require approval</label>
+                {stage.optional && (
+                  <label className="checkbox-field"><input type="checkbox" checked={Boolean(stage.continue_on_error)}
+                    onChange={event => patch({ continue_on_error: event.target.checked })} /> Continue on error</label>
+                )}
+              </div>
+              <div className="form-grid">{(Object.keys(human) as (keyof typeof human)[]).map(key =>
+                <label key={key}>{human[key]}<input type="number" min={1} step={key === 'cpus' ? .25 : 1}
+                  value={stage.resources[key]} onChange={event => patch({
+                    resources: { ...stage.resources, [key]: Number(event.target.value) },
+                  })} /></label>)}</div>
+            </div>
           </details>
           {stage.optional && <Button type="button" variant="outline" onClick={() => update({
             stages: graph.stages.filter(item => item.id !== stage.id).map(item => ({
@@ -160,11 +163,57 @@ function ServiceEditor({ service, approved, change }: { service: Service; approv
   </div>
 }
 
-function GraphWorkspace({ draft, initialServices, start, preview, refresh, showExecutions = false }: {
+async function refreshDraftAndSaveVersion(
+  base: string,
+  workspaceId: string,
+  csrf: string,
+  client: ReturnType<typeof useQueryClient>,
+  current: Draft,
+  graph: Graph,
+  services: Build[],
+  connectionOverride?: string,
+) {
+  if (!current.repository || !current.build) {
+    throw new ApiError(409, 'onboarding_incomplete', 'Complete repository and build settings first.')
+  }
+  const d1 = await request<Draft>(base + '/onboarding/repository', {
+    method: 'PUT',
+    csrf,
+    body: {
+      provider: current.repository.provider,
+      connection_id: connectionOverride ?? current.repository.connection_id,
+      full_name: current.repository.full_name,
+      branch: current.repository.branch,
+      root: current.repository.root,
+      revision: current.revision,
+    },
+  })
+  const d2 = await request<Draft>(base + '/onboarding/detect', {
+    method: 'POST',
+    csrf,
+    body: { revision: d1.revision },
+  })
+  const d3 = await request<Draft>(base + '/onboarding/build', {
+    method: 'PUT',
+    csrf,
+    body: { configuration: current.build, revision: d2.revision },
+  })
+  const newVersion = await request<Version>(base + '/pipeline/versions', {
+    method: 'POST',
+    csrf,
+    body: { revision: d3.revision, graph, services },
+  })
+  client.setQueryData(['onboarding', workspaceId, current.project_id], d3)
+  void client.invalidateQueries({ queryKey: ['pipeline-versions', base] })
+  return { activeDraft: d3, activeVersion: newVersion }
+}
+
+function GraphWorkspace({ draft, initialServices, start, preview, refresh, showExecutions = false, onboarding = false }: {
   draft: Draft; initialServices: Build[]; start: Graph; preview: { services: Service[]; primary_root: string }
-  refresh: (value: Build[]) => void; showExecutions?: boolean
+  refresh: (value: Build[]) => void; showExecutions?: boolean; onboarding?: boolean
 }) {
   const { workspace, user } = useWorkspace()
+  const navigate = useNavigate()
   const client = useQueryClient()
   const base = projectPath(workspace.id, draft.project_id)
   const onboardingConfigureUrl = workspaceUrl(workspace.id, `/projects/${draft.project_id}/onboarding?step=2`)
@@ -186,6 +235,18 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
   const [seq, setSeq] = useState(1)
   const [validation, setValidation] = useState<ValidationReport>()
   const [aiRec, setAiRec] = useState<RecommendationResponse>()
+  const [pendingPr, setPendingPr] = useState<{ id: string; url?: string; branch: string } | null>(null)
+  const [launchChoiceOpen, setLaunchChoiceOpen] = useState(false)
+  const [executionMode, setExecutionMode] = useState<'github-actions' | 'local'>('github-actions')
+  const githubConnected = draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected'
+  const connections = useQuery({
+    queryKey: ['connections', workspace.id],
+    enabled: draft.repository?.provider === 'github',
+    queryFn: () => request<Items<Connection>>(scope(workspace.id) + '/connections'),
+  })
+  const workspaceGithub = connections.data?.items.find(item => item.provider === 'github' && item.status === 'connected')
+  const githubAvailable = githubConnected || Boolean(draft.repository?.provider === 'github' && workspaceGithub)
+  const useGitHubActions = githubAvailable && executionMode === 'github-actions' && manager(workspace.role)
 
   function commitGraph(next: Graph) {
     const trimmed = history.slice(0, cursor + 1)
@@ -193,6 +254,8 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
     setCursor(trimmed.length)
     setMessage('')
     setValidation(undefined)
+    setYaml(undefined)
+    setPendingPr(null)
   }
 
   const catalog = useQuery({
@@ -227,6 +290,144 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
       setMessage(`Pipeline version ${value.number} saved.`)
       void client.invalidateQueries({ queryKey: ['pipeline-versions', base] })
       void validateMut.mutateAsync(graph)
+    },
+  })
+  const launchDirect = useMutation({
+    mutationFn: async (mode: 'direct' | 'pr' = 'direct'): Promise<Run | null> => {
+      const state = await request<Variables>(base + '/environments/testing/variables')
+      if (state.missing_required.length) {
+        throw new ApiError(422, 'variables_required', `Configure required Testing variables first: ${state.missing_required.join(', ')}`)
+      }
+      const allowSkip = !state.items.some(item => !item.deleted && (item.configured || item.required))
+
+      async function startRun(activeDraft: Draft, versionId: string, providerMode: 'local' | 'github-actions', wfId?: string) {
+        return request<Run>(base + '/executions', {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: {
+            pipeline_version_id: versionId,
+            request_id: crypto.randomUUID(),
+            revision: activeDraft.revision,
+            environment: 'testing',
+            environment_revision: state.revision,
+            skip_variables: allowSkip,
+            execution_provider: providerMode,
+            ...(providerMode === 'github-actions' && wfId ? { github_workflow_id: wfId } : {}),
+          },
+        })
+      }
+
+      async function refreshDraftAndVersion(current: Draft, connectionOverride?: string) {
+        return refreshDraftAndSaveVersion(base, workspace.id, user.csrf_token, client, current, graph, services, connectionOverride)
+      }
+
+      if (useGitHubActions) {
+        let activeDraft = draft
+        let activeVersion = latestVersion && !isDirty ? latestVersion : undefined
+        if (!githubConnected && workspaceGithub) {
+          const bound = await refreshDraftAndVersion(draft, workspaceGithub.id)
+          activeDraft = bound.activeDraft
+          activeVersion = bound.activeVersion
+        }
+        if (pendingPr) {
+          const checked = await request<WorkflowReview & { remote_commit?: string; remote_blob?: string }>(
+            `${base}/pipeline/github/workflows/${pendingPr.id}/check`,
+            { method: 'POST', csrf: user.csrf_token },
+          )
+          if (checked.sync.status !== 'installed') {
+            throw new ApiError(
+              409,
+              'github_workflow_pr_open',
+              'Merge the workflow Pull Request on GitHub first, then click Launch again.',
+            )
+          }
+          if (checked.remote_commit && checked.remote_commit !== activeDraft.repository?.commit_sha) {
+            const refreshed = await refreshDraftAndVersion(activeDraft)
+            activeDraft = refreshed.activeDraft
+            activeVersion = refreshed.activeVersion
+            const wf = await request<WorkflowReview>(base + '/pipeline/github/workflows', {
+              method: 'POST',
+              csrf: user.csrf_token,
+              body: {
+                pipeline_version_id: activeVersion.id,
+                runner: { kind: 'github-hosted', group: null },
+                environment: 'testing',
+                target_id: null,
+                snyk_enabled: false,
+              },
+            })
+            const synced = await request<WorkflowReview>(`${base}/pipeline/github/workflows/${wf.id}/synchronize`, {
+              method: 'POST',
+              csrf: user.csrf_token,
+              body: { digest: wf.digest, replace_existing: true },
+            })
+            if (synced.sync.status !== 'installed') {
+              setPendingPr({ id: wf.id, url: synced.sync.url, branch: wf.branch })
+              return null
+            }
+            return startRun(activeDraft, activeVersion.id, 'github-actions', wf.id)
+          }
+          const currentVersion = activeVersion ?? await save.mutateAsync()
+          return startRun(activeDraft, currentVersion.id, 'github-actions', pendingPr.id)
+        }
+
+        const version = activeVersion ?? await save.mutateAsync()
+        const wf = await request<WorkflowReview>(base + '/pipeline/github/workflows', {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: {
+            pipeline_version_id: version.id,
+            runner: { kind: 'github-hosted', group: null },
+            environment: 'testing',
+            target_id: null,
+            snyk_enabled: false,
+          },
+        })
+        const synced = await request<WorkflowReview>(`${base}/pipeline/github/workflows/${wf.id}/synchronize`, {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: { digest: wf.digest, replace_existing: true, direct_push: mode === 'direct' },
+        })
+        if (synced.sync.status === 'merge_required') {
+          setPendingPr({ id: wf.id, url: synced.sync.url, branch: wf.branch })
+          setLaunchChoiceOpen(false)
+          return null
+        }
+        const syncedCommit = (synced.sync as { commit?: string }).commit
+        if (syncedCommit && syncedCommit !== activeDraft.repository?.commit_sha) {
+          const refreshed = await refreshDraftAndVersion(activeDraft)
+          activeDraft = refreshed.activeDraft
+          activeVersion = refreshed.activeVersion
+          const freshWf = await request<WorkflowReview>(base + '/pipeline/github/workflows', {
+            method: 'POST',
+            csrf: user.csrf_token,
+            body: {
+              pipeline_version_id: activeVersion.id,
+              runner: { kind: 'github-hosted', group: null },
+              environment: 'testing',
+              target_id: null,
+              snyk_enabled: false,
+            },
+          })
+          await request<WorkflowReview>(`${base}/pipeline/github/workflows/${freshWf.id}/synchronize`, {
+            method: 'POST',
+            csrf: user.csrf_token,
+            body: { digest: freshWf.digest, replace_existing: true },
+          })
+          return startRun(activeDraft, activeVersion.id, 'github-actions', freshWf.id)
+        }
+        return startRun(activeDraft, version.id, 'github-actions', wf.id)
+      }
+
+      const version = latestVersion && !isDirty ? latestVersion : await save.mutateAsync()
+      return startRun(draft, version.id, 'local')
+    },
+    onSuccess: data => {
+      if (!data) return
+      setPendingPr(null)
+      setLaunchChoiceOpen(false)
+      void client.invalidateQueries({ queryKey: ['onboarding', workspace.id, draft.project_id] })
+      navigate(workspaceUrl(workspace.id, `/projects/${draft.project_id}/executions/${data.id}`))
     },
   })
   const render = useMutation({
@@ -297,11 +498,15 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
     <section className="panel">
       <div className="pipeline-toolbar">
         <div className="pipeline-tabs" role="tablist" aria-label="Pipeline workspace views" style={{ borderBottom: 0, padding: 0 }}>
-          <button type="button" role="tab" aria-selected={centerTab === 'visual'} onClick={() => setCenterTab('visual')}>Visual Builder</button>
-          <button type="button" role="tab" aria-selected={centerTab === 'yaml'} onClick={() => setCenterTab('yaml')}>YAML Editor</button>
-          <button type="button" role="tab" aria-selected={centerTab === 'versions'} onClick={() => setCenterTab('versions')}>
-            Versions {versions.data?.items.length ? `(${versions.data.items.length})` : ''}</button>
-          {(showExecutions || (projectRuns.data?.items.length ?? 0) > 0) && (
+          <button type="button" role="tab" aria-selected={centerTab === 'visual'} onClick={() => setCenterTab('visual')}>
+            {onboarding ? 'Preview & Edit' : 'Visual Builder'}</button>
+          <button type="button" role="tab" aria-selected={centerTab === 'yaml'} onClick={() => setCenterTab('yaml')}>
+            {onboarding ? 'Generated YAML' : 'YAML Editor'}</button>
+          {!onboarding && (
+            <button type="button" role="tab" aria-selected={centerTab === 'versions'} onClick={() => setCenterTab('versions')}>
+              Versions {versions.data?.items.length ? `(${versions.data.items.length})` : ''}</button>
+          )}
+          {!onboarding && (showExecutions || (projectRuns.data?.items.length ?? 0) > 0) && (
             <button type="button" role="tab" aria-selected={centerTab === 'executions'} onClick={() => setCenterTab('executions')}>Executions</button>
           )}
         </div>
@@ -309,7 +514,7 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
           {latestVersion && <span className={isDirty ? 'tag' : 'tag state-good'}>
             {isDirty ? `Draft · based on v${latestVersion.number}` : `Published v${latestVersion.number}`}
           </span>}
-          {editable && <>
+          {editable && !onboarding && <>
             <Button size="small" variant="outline" disabled={cursor <= 0} onClick={() => setCursor(c => Math.max(0, c - 1))} title="Undo">
               <Undo2 size={14} /></Button>
             <Button size="small" variant="outline" disabled={cursor >= history.length - 1} onClick={() => setCursor(c => Math.min(history.length - 1, c + 1))} title="Redo">
@@ -320,8 +525,32 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
               <Sparkles size={14} /> {recommendMut.isPending ? 'Analyzing…' : 'Recommend'}</Button>
             <Button size="small" variant="outline" disabled={validateMut.isPending} onClick={() => validateMut.mutate(graph)}>
               {validateMut.isPending ? 'Checking…' : 'Validate graph'}</Button>
-            <Button size="small" onClick={() => save.mutate()} disabled={save.isPending}>
-              <Check size={15} />{save.isPending ? 'Validating…' : 'Validate and save'}</Button>
+          </>}
+          {editable && onboarding && githubAvailable && manager(workspace.role) && (
+            <select aria-label="Execution runner" value={executionMode} onChange={event => {
+              setExecutionMode(event.target.value as 'github-actions' | 'local')
+              setPendingPr(null)
+            }}>
+              <option value="github-actions">GitHub Actions</option>
+              <option value="local">Local worker</option>
+            </select>
+          )}
+          {editable && <>
+            <Button size="small" variant={onboarding ? 'outline' : 'default'} onClick={() => save.mutate()} disabled={save.isPending || launchDirect.isPending}>
+              <Check size={15} />{save.isPending ? 'Saving…' : onboarding ? 'Save pipeline' : 'Validate and save'}</Button>
+            {onboarding && (
+              <Button size="small" onClick={() => {
+                if (pendingPr) {
+                  launchDirect.mutate('pr')
+                } else if (useGitHubActions) {
+                  launchDirect.reset()
+                  setLaunchChoiceOpen(true)
+                } else {
+                  launchDirect.mutate('direct')
+                }
+              }} disabled={launchDirect.isPending || save.isPending}>
+                {launchDirect.isPending ? 'Launching…' : pendingPr ? 'Check PR & launch' : useGitHubActions ? 'Launch on GitHub Actions' : 'Launch pipeline'}<ArrowRight size={15} /></Button>
+            )}
           </>}
         </div>
       </div>
@@ -352,6 +581,26 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
             <strong>{aiRec.ai_used ? 'AI-assisted recommendation' : 'Deterministic technology recommendations'}</strong>
             <p className="muted">{aiRec.ai_summary ?? `${aiRec.recommendations.length} stages matched your repository manifest and policy.`}</p>
           </div>
+        </div>
+      )}
+
+      {message && <p className="pipeline-tab-content" style={{ paddingBottom: 0 }} role="status">{message}</p>}
+      {pendingPr && (
+        <div className="pipeline-tab-content" style={{ paddingBottom: 0 }}>
+          <div className="pipeline-pending pipeline-toolbar" style={{ padding: '10px 14px', borderBottom: 0 }}>
+            <span>Workflow Pull Request created for <code>{pendingPr.branch}</code>. Merge it on GitHub, then click <strong>Check PR &amp; launch</strong>.</span>
+            <div className="pipeline-filters">
+              {pendingPr.url && <a className="section-link" href={pendingPr.url} target="_blank" rel="noreferrer">Open PR on GitHub</a>}
+              <Button size="small" onClick={() => launchDirect.mutate('pr')} disabled={launchDirect.isPending}>
+                {launchDirect.isPending ? 'Checking…' : 'I merged the PR — Launch'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+      {(save.error || launchDirect.error) && (
+        <div className="pipeline-tab-content" style={{ paddingBottom: 0 }}>
+          <Failure error={save.error ?? launchDirect.error} />
         </div>
       )}
 
@@ -404,8 +653,6 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
               <div className="pipeline-filters">{graph.stages.map(stage => <button type="button" className="tag" key={stage.id}
                 aria-pressed={active?.id === stage.id} onClick={() => setSelected(stage.id)}>{stage.name}{stage.service !== 'Workspace' ? ` · ${stage.service}` : ''}</button>)}</div>
             </div>
-            {message && <p className="pipeline-tab-content" role="status">{message}</p>}
-            {save.error && <Failure error={save.error} />}
           </div>
 
           {active && (
@@ -503,12 +750,39 @@ function GraphWorkspace({ draft, initialServices, start, preview, refresh, showE
       )}
     </section>
 
-    {draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected' &&
+    {!onboarding && draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected' &&
       <GitHubWorkflowReview base={base} versionId={latestVersion?.id} />}
+    {launchChoiceOpen && (
+      <Modal open onOpenChange={open => { if (!open && !launchDirect.isPending) setLaunchChoiceOpen(false) }}
+        title="Launch on GitHub Actions"
+        description={`Choose how to publish .github/workflows/devsecops.yml to ${draft.repository?.branch ?? 'main'}.`}>
+        <div className="pipeline-stack">
+          <div className="pipeline-node-detail">
+            <strong>Direct Launch</strong>
+            <p className="muted">Directly push <code>.github/workflows/devsecops.yml</code> to <code>{draft.repository?.branch ?? 'main'}</code> and trigger GitHub Actions immediately.</p>
+            <div style={{ marginTop: 10 }}>
+              <Button onClick={() => launchDirect.mutate('direct')} disabled={launchDirect.isPending}>
+                <Rocket size={15} /> {launchDirect.isPending ? 'Pushing & launching…' : 'Direct launch'}
+              </Button>
+            </div>
+          </div>
+          <div className="pipeline-node-detail">
+            <strong>Pull Request</strong>
+            <p className="muted">Open a Pull Request on GitHub to review and merge the workflow before triggering.</p>
+            <div style={{ marginTop: 10 }}>
+              <Button variant="outline" onClick={() => launchDirect.mutate('pr')} disabled={launchDirect.isPending}>
+                <GitPullRequest size={15} /> {launchDirect.isPending ? 'Creating PR…' : 'Create Pull Request'}
+              </Button>
+            </div>
+          </div>
+          {launchDirect.error != null && <Failure error={launchDirect.error} />}
+        </div>
+      </Modal>
+    )}
   </div>
 }
 
-export function PipelineBuilder({ draft, showExecutions = false }: { draft: Draft; showExecutions?: boolean }) {
+export function PipelineBuilder({ draft, showExecutions = false, onboarding = false }: { draft: Draft; showExecutions?: boolean; onboarding?: boolean }) {
   const { workspace, user } = useWorkspace()
   const base = projectPath(workspace.id, draft.project_id)
   const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
@@ -555,7 +829,7 @@ export function PipelineBuilder({ draft, showExecutions = false }: { draft: Draf
     item.runtime_image === stage.runtime_image && item.commands.join('\0') === stage.commands.join('\0')))
   return <GraphWorkspace key={JSON.stringify(override)} draft={draft} initialServices={extra}
     start={override ? preview.data.graph : matches ? first.graph : preview.data.graph} preview={preview.data}
-    refresh={value => setOverride([...value])} showExecutions={showExecutions} />
+    refresh={value => setOverride([...value])} showExecutions={showExecutions} onboarding={onboarding} />
 }
 
 const policyChecks = [
@@ -617,18 +891,28 @@ export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEdit
   const [environment, setEnvironment] = useState<Environment>('testing')
   const [versionId, setVersion] = useState('')
   const [workflowId, setWorkflow] = useState('')
-  const [executionProvider, setExecutionProvider] = useState(draft.repository?.execution_provider ?? 'local')
+  const [prBanner, setPrBanner] = useState<{ url?: string; branch: string } | null>(null)
   const githubConnected = draft.repository?.provider === 'github' && draft.repository.connection_status === 'connected'
-  const workflows = useGitHubWorkflows(base, !!githubConnected)
-  const [skip, setSkip] = useState(false)
-  const [requestId] = useState(() => crypto.randomUUID())
+  const connections = useQuery({
+    queryKey: ['connections', workspace.id],
+    enabled: draft.repository?.provider === 'github',
+    queryFn: () => request<Items<Connection>>(scope(workspace.id) + '/connections'),
+  })
+  const workspaceGithub = connections.data?.items.find(item => item.provider === 'github' && item.status === 'connected')
+  const githubAvailable = githubConnected || Boolean(draft.repository?.provider === 'github' && workspaceGithub)
+  const [executionProvider, setExecutionProvider] = useState<'github-actions' | 'local'>(
+    draft.repository?.provider === 'github' ? 'github-actions' : (draft.repository?.execution_provider ?? 'local'),
+  )
+  const workflows = useGitHubWorkflows(base, githubAvailable)
+  const [skip, setSkip] = useState(true)
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const versions = useQuery({ queryKey: ['pipeline-versions', base], queryFn: () => request<Items<Version>>(base + '/pipeline/versions') })
   const chosen = versions.data?.items.find(item => item.id === versionId) ?? versions.data?.items[0]
   const allWorkflowsForVersion = workflows.data?.items.filter(item => item.pipeline_version_id === chosen?.id) ?? []
   const synchronized = allWorkflowsForVersion.filter(item => item.sync.status !== 'review')
   const workflow = synchronized.find(item => item.id === workflowId) ?? synchronized[0]
   const latestRevision = allWorkflowsForVersion[0]
-  const managed = executionProvider === 'github-actions'
+  const managed = executionProvider === 'github-actions' && githubAvailable
   const rules = useQuery({ queryKey: ['pipeline-policy', base], queryFn: () => request<{ number: number; policy: Policy }>(base + '/pipeline/policy') })
   const variables = useQuery({ queryKey: ['pipeline-review-variables', base, environment],
     queryFn: () => request<Variables>(base + '/environments/' + environment + '/variables') })
@@ -647,12 +931,91 @@ export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEdit
     onSuccess: () => void workflows.refetch(),
   })
   const start = useMutation({
-    mutationFn: () => request<Run>(base + '/executions', {
-      method: 'POST', csrf: user.csrf_token, body: { pipeline_version_id: chosen?.id, request_id: requestId,
-        revision: draft.revision, environment, environment_revision: variables.data?.revision, skip_variables: skip,
-        execution_provider: executionProvider, ...(managed ? { github_workflow_id: workflow?.id } : {}) },
-    }),
+    mutationFn: async (mode: 'direct' | 'pr' = 'direct'): Promise<Run | null> => {
+      if (!chosen) throw new ApiError(409, 'pipeline_version_missing', 'Save a pipeline version first.')
+      const envAllowSkip = !variables.data?.items.some(item => !item.deleted && (item.configured || item.required))
+      let activeDraft = draft
+      let activeVersion = chosen
+      let targetWorkflowId = workflow?.id
+
+      if (managed && (!targetWorkflowId || mode === 'pr')) {
+        if (!githubConnected && workspaceGithub) {
+          const bound = await refreshDraftAndSaveVersion(
+            base, workspace.id, user.csrf_token, client, draft,
+            chosen.graph, chosen.service_configurations.slice(1), workspaceGithub.id,
+          )
+          activeDraft = bound.activeDraft
+          activeVersion = bound.activeVersion
+        }
+        const wf = await request<WorkflowReview>(base + '/pipeline/github/workflows', {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: {
+            pipeline_version_id: activeVersion.id,
+            runner: { kind: 'github-hosted', group: null },
+            environment,
+            target_id: null,
+            snyk_enabled: false,
+          },
+        })
+        const synced = await request<WorkflowReview>(`${base}/pipeline/github/workflows/${wf.id}/synchronize`, {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: { digest: wf.digest, replace_existing: true, direct_push: mode === 'direct' },
+        })
+        if (synced.sync.status === 'merge_required') {
+          setPrBanner({ url: synced.sync.url, branch: wf.branch })
+          void workflows.refetch()
+          return null
+        }
+        targetWorkflowId = wf.id
+        const syncedCommit = (synced.sync as { commit?: string }).commit
+        if (syncedCommit && syncedCommit !== activeDraft.repository?.commit_sha) {
+          const refreshed = await refreshDraftAndSaveVersion(
+            base, workspace.id, user.csrf_token, client, activeDraft,
+            activeVersion.graph, activeVersion.service_configurations.slice(1),
+          )
+          activeDraft = refreshed.activeDraft
+          activeVersion = refreshed.activeVersion
+          const freshWf = await request<WorkflowReview>(base + '/pipeline/github/workflows', {
+            method: 'POST',
+            csrf: user.csrf_token,
+            body: {
+              pipeline_version_id: activeVersion.id,
+              runner: { kind: 'github-hosted', group: null },
+              environment,
+              target_id: null,
+              snyk_enabled: false,
+            },
+          })
+          await request<WorkflowReview>(`${base}/pipeline/github/workflows/${freshWf.id}/synchronize`, {
+            method: 'POST',
+            csrf: user.csrf_token,
+            body: { digest: freshWf.digest, replace_existing: true },
+          })
+          targetWorkflowId = freshWf.id
+        }
+      }
+
+      return request<Run>(base + '/executions', {
+        method: 'POST',
+        csrf: user.csrf_token,
+        body: {
+          pipeline_version_id: activeVersion.id,
+          request_id: requestId,
+          revision: activeDraft.revision,
+          environment,
+          environment_revision: variables.data?.revision,
+          skip_variables: skip || envAllowSkip,
+          execution_provider: managed ? 'github-actions' : 'local',
+          ...(managed && targetWorkflowId ? { github_workflow_id: targetWorkflowId } : {}),
+        },
+      })
+    },
     onSuccess: data => {
+      setRequestId(crypto.randomUUID())
+      if (!data) return
+      setPrBanner(null)
       void client.invalidateQueries({ queryKey: ['onboarding', workspace.id, draft.project_id] })
       navigate(workspaceUrl(workspace.id, `/projects/${draft.project_id}/executions/${data.id}`))
     },
@@ -674,32 +1037,35 @@ export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEdit
       {!chosen && <p className="pipeline-pending">Save a validated pipeline version in Step 3 before launching.</p>}
       <div className="form-grid">
         <label>Execution environment<select value={environment} onChange={event => {
-          setEnvironment(event.target.value as Environment); setSkip(false); start.reset()
+          setEnvironment(event.target.value as Environment); setSkip(true); start.reset()
         }}>{Object.entries(environmentNames).filter(([name]) => name !== 'production' || manager(workspace.role))
           .map(([name, label]) => <option key={name} value={name}>{label}</option>)}</select></label>
         <label>Pipeline version<select value={chosen?.id ?? ''} onChange={event => setVersion(event.target.value)}>
           {!chosen && <option value="">No saved pipeline</option>}
           {versions.data?.items.map(item => <option key={item.id} value={item.id}>Version {item.number} ({item.digest.slice(0, 8)})</option>)}</select></label>
       </div>
-      {githubConnected && <div className="form-grid"><label>Execution provider<select value={executionProvider}
+      {githubAvailable && <div className="form-grid"><label>Execution provider<select value={executionProvider}
         onChange={event => setExecutionProvider(event.target.value as typeof executionProvider)}>
         <option value="github-actions">GitHub Actions</option><option value="local">Local isolated runner</option>
       </select></label>{managed && <label>Reviewed workflow<select value={workflow?.id ?? ''} onChange={event => setWorkflow(event.target.value)}>
-        {!workflow && <option value="">No synchronized workflow</option>}
+        {!workflow && <option value="">Auto-push workflow on launch</option>}
         {synchronized.map(item => <option value={item.id} key={item.id}>{item.digest.slice(0, 12)} · {item.branch} · {item.sync.status}</option>)}
       </select></label>}</div>}
 
-      {managed && latestRevision && latestRevision.sync.status === 'merge_required' && (
+      {managed && ((latestRevision && latestRevision.sync.status === 'merge_required') || prBanner) && (
         <div className="pipeline-pending pipeline-toolbar" style={{ padding: '10px 14px', borderBottom: 0 }}>
-          <span>Pull request awaiting merge on <code>{latestRevision.branch}</code>.</span>
+          <span>Pull request awaiting merge on <code>{prBanner?.branch ?? latestRevision?.branch}</code>.</span>
           <div className="pipeline-filters">
-            {latestRevision.sync.url && <a className="section-link" href={latestRevision.sync.url} target="_blank" rel="noreferrer">Open PR</a>}
-            <Button size="small" variant="outline" disabled={checkSync.isPending} onClick={() => checkSync.mutate(latestRevision.id)}>
-              {checkSync.isPending ? 'Checking…' : 'Refresh PR status'}</Button>
+            {(prBanner?.url ?? latestRevision?.sync.url) && (
+              <a className="section-link" href={prBanner?.url ?? latestRevision?.sync.url} target="_blank" rel="noreferrer">Open PR</a>
+            )}
+            {latestRevision && (
+              <Button size="small" variant="outline" disabled={checkSync.isPending} onClick={() => checkSync.mutate(latestRevision.id)}>
+                {checkSync.isPending ? 'Checking…' : 'Refresh PR status'}</Button>
+            )}
           </div>
         </div>
       )}
-      {managed && !workflow && <p className="pipeline-pending">Generate, approve, and synchronize a workflow from Generate Pipeline (Step 3).</p>}
 
       <div className="pipeline-review-grid">
         <div><small>Repository and branch</small><strong>{draft.repository?.full_name}</strong><br />{draft.repository?.branch} · <code>{draft.repository?.commit_sha.slice(0, 12)}</code></div>
@@ -712,7 +1078,7 @@ export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEdit
           ?? 'Checking targets'}{delivery.data && !delivery.data.items.some(t => t.environment === environment) && 'No target enrolled'}</div>
         <div><small>Security policy</small>{rules.data?.policy.require_approval || chosen?.graph.stages.some(item => item.approval)
           ? 'Administrator approval required' : 'Standard policy'} · {rules.data?.policy.severity_threshold ? `Block >= ${rules.data.policy.severity_threshold}` : 'Record findings'}</div>
-        <div><small>Runner configuration</small>{managed ? (workflow ? `${workflow.runner.kind}${workflow.runner.group ? ` (${workflow.runner.group})` : ''}` : 'GitHub Actions') : draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
+        <div><small>Runner configuration</small>{managed ? (workflow ? `${workflow.runner.kind}${workflow.runner.group ? ` (${workflow.runner.group})` : ''}` : 'GitHub Actions (auto-sync on launch)') : draft.repository?.provider === 'fixture' ? 'Trusted synthetic fixture' : 'Isolated gVisor runner'}</div>
       </div>
 
       {validate.data && (
@@ -738,9 +1104,21 @@ export function PipelineReview({ draft, onEditPipeline }: { draft: Draft; onEdit
       {start.error && <Failure error={start.error} />}
       <div className="form-actions">
         {onEditPipeline && <Button type="button" variant="outline" onClick={onEditPipeline}><ArrowLeft size={15} /> Back to Pipeline Builder</Button>}
-        <Button onClick={() => start.mutate()} disabled={
-          !chosen || (validate.data && !validate.data.valid) || managed && (!workflow || (environment === 'production' && !hasProdTarget)) || !!required.length || !state.items.some(item => !item.deleted) && !skip || start.isPending || !builder(workspace.role)
-        }>{start.isPending ? 'Queuing execution…' : 'Start DevSecOps Pipeline'}<ArrowRight size={16} /></Button>
+        {managed && manager(workspace.role) && (
+          <Button type="button" variant="outline" disabled={
+            !chosen || (validate.data && !validate.data.valid) || (environment === 'production' && !hasProdTarget) || !!required.length || start.isPending
+          } onClick={() => start.mutate('pr')}>
+            <GitPullRequest size={15} /> Create Pull Request
+          </Button>
+        )}
+        <Button onClick={() => start.mutate('direct')} disabled={
+          !chosen || (validate.data && !validate.data.valid) || (managed && environment === 'production' && !hasProdTarget) || (managed && !workflow && !manager(workspace.role)) || !!required.length || (!allowSkip && !state.items.some(item => !item.deleted) && !skip) || start.isPending || !builder(workspace.role)
+        }>
+          {start.isPending
+            ? (managed ? 'Syncing & launching on GitHub Actions…' : 'Queuing execution…')
+            : (managed ? 'Launch on GitHub Actions' : 'Start DevSecOps Pipeline')}
+          <ArrowRight size={16} />
+        </Button>
       </div>
     </div>
   </section>

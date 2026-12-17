@@ -12,9 +12,7 @@ import { ProviderIcon, RepositoryChoice } from './provider-picker'
 import { projectPath, providers, type Build, type Detection, type Draft, type Service } from './types'
 
 const PipelineBuilder = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelineBuilder })))
-const PipelinePolicy = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelinePolicy })))
 const PipelineReview = lazy(() => import('@/pipelines/builder').then(module => ({ default: module.PipelineReview })))
-const TargetSetup = lazy(() => import('@/delivery/workspace').then(module => ({ default: module.TargetSetup })))
 
 function mapBackendStep(backendStep?: number, hasBuild?: boolean): number {
   if (!backendStep || backendStep <= 1) return 1
@@ -198,23 +196,13 @@ export function RepositoryWizard() {
         </div>}
         {step === 3 && draft && <div className="pipeline-stack">
           <section className="panel pipeline-toolbar"><div><h2>3. Generate Pipeline</h2>
-            <small className="muted">Drag components from the Stage Library, connect dependencies, inspect GitHub Actions YAML, and save a validated version.</small></div>
+            <small className="muted">Preview and edit stages, inspect the generated YAML, and launch directly.</small></div>
             <div className="pipeline-filters">
               <Button size="small" variant="outline" onClick={() => go(2)}><ArrowLeft size={14} /> Project settings</Button>
-              <Button size="small" onClick={() => go(4)}>Review & Launch<ArrowRight size={15} /></Button>
+              <Button size="small" variant="outline" onClick={() => go(4)}>Review &amp; Launch<ArrowRight size={15} /></Button>
             </div>
           </section>
-          <Suspense fallback={<Skeleton />}><PipelineBuilder draft={draft} /></Suspense>
-          <details className="panel pipeline-fixtures"><summary>Execution policy & security thresholds</summary>
-            <div style={{ marginTop: 12 }}><Suspense fallback={<Skeleton />}><PipelinePolicy draft={draft} /></Suspense></div>
-          </details>
-          <details className="panel pipeline-fixtures"><summary>Deployment targets & protection boundaries</summary>
-            <div style={{ marginTop: 12 }}><Suspense fallback={<Skeleton />}><TargetSetup project={draft.project_id} /></Suspense></div>
-          </details>
-          <div className="form-actions">
-            <Button variant="outline" onClick={() => go(2)}><ArrowLeft size={15} /> Back to Configure Project</Button>
-            <Button onClick={() => go(4)}>Review & Launch<ArrowRight size={16} /></Button>
-          </div>
+          <Suspense fallback={<Skeleton />}><PipelineBuilder draft={draft} onboarding /></Suspense>
         </div>}
         {step === 4 && draft && <Suspense fallback={<Skeleton />}><PipelineReview draft={draft} onEditPipeline={() => go(3)} /></Suspense>}
       </div>

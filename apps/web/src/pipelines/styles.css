@@ -129,3 +129,38 @@
 .pipeline-breadcrumb-line .lucide, .pipeline-run-meta .lucide, .pipeline-pending .lucide { display: inline-block; vertical-align: text-bottom; }
 @media(max-width: 650px) { .pipeline-builder-layout .pipeline-node-detail fieldset { grid-template-columns: minmax(0,1fr); } }
 @media(prefers-reduced-motion: reduce) { .pipeline-canvas .react-flow__edge.animated path, .pipeline-status i { animation: none; } }
+
+.node-progress { height: 4px; border-radius: 99px; background: var(--subtle); overflow: hidden; margin: 0 0 8px; }
+.node-progress span { display: block; height: 100%; border-radius: 99px; background: var(--primary); transition: width .25s ease; }
+.node-progress span[data-status=succeeded] { background: var(--success); }
+.node-progress span[data-status=failed], .node-progress span[data-status=timed_out] { background: var(--error); }
+.node-progress span[data-status=blocked] { background: var(--warning); }
+
+.execution-progress-panel { padding: 14px 16px; display: grid; gap: 12px; }
+.execution-progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.execution-progress-head h2 { font-size: 15px; }
+.execution-progress-bar { height: 8px; border-radius: 99px; background: var(--subtle); overflow: hidden; }
+.execution-progress-fill { display: block; height: 100%; border-radius: 99px; background: var(--primary); transition: width .3s ease; }
+.execution-progress-fill[data-status=succeeded] { background: var(--success); }
+.execution-progress-fill[data-status=failed], .execution-progress-fill[data-status=timed_out] { background: var(--error); }
+.execution-progress-fill[data-status=blocked] { background: var(--warning); }
+
+.stage-tracker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.stage-tracker-card { display: grid; gap: 8px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); text-align: left; transition: border-color .15s, background-color .15s; }
+.stage-tracker-card:hover { background: var(--subtle); }
+.stage-tracker-card[data-selected=true] { border-color: var(--primary); box-shadow: 0 0 0 2px #2563eb20; }
+.stage-tracker-card[data-status=failed], .stage-tracker-card[data-status=timed_out] { border-color: color-mix(in srgb, var(--error) 60%, var(--border)); background: color-mix(in srgb, var(--error) 4%, var(--surface)); }
+.stage-tracker-card[data-status=running] { border-color: color-mix(in srgb, var(--primary) 60%, var(--border)); }
+.stage-tracker-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.stage-tracker-top strong { display: block; font-size: 13px; }
+.stage-tracker-top small { display: block; color: var(--muted); }
+.stage-tracker-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.stage-tracker-error { font-size: 12px; color: var(--error); background: var(--error-bg); padding: 6px 8px; border-radius: 5px; overflow-wrap: anywhere; }
+.stage-tracker-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+
+.execution-report-card { border-color: color-mix(in srgb, var(--error) 45%, var(--border)); }
+.execution-report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.execution-report-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: var(--background); display: grid; gap: 8px; align-content: start; }
+.execution-report-box h3 { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.execution-report-list { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 12.5px; }
+.execution-error-log { background: var(--pipeline-terminal); color: #fda4af; padding: 10px 12px; border-radius: 6px; font: 11.5px/1.5 "JetBrains Mono Variable", monospace; max-height: 170px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }

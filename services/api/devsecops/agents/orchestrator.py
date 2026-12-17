@@ -520,7 +520,14 @@ async def run_dag(job, cfg, profile):
         results.update((agent, answer) for agent, answer in zip(pending, answers, strict=True) if answer)
         graph.done(*ready)
     if not results:
-        finish(job, "failed", error="no_agent_results")
+        with transaction() as db:
+            reason = db.scalar(
+                select(Task.error)
+                .where(Task.investigation_id == job.id, Task.error.is_not(None))
+                .order_by(Task.id)
+                .limit(1)
+            )
+        finish(job, "failed", error=reason or "no_agent_results")
         return
     with actor_scope(job):
         pass

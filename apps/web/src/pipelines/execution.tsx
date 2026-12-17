@@ -1,23 +1,46 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowUpRight, Download, GitBranch, Package, ShieldAlert, Sparkles, Terminal, Workflow } from 'lucide-react'
+import {
+  AlertCircle, ArrowLeft, ArrowUpRight, Bot, CheckCircle2, Download, FileWarning,
+  GitBranch, Package, Play, RefreshCw, ShieldAlert, Sparkles, Terminal, Workflow, Wrench,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { builder, dateLabel, manager, request, scope, workspaceUrl } from '@/api'
+import { ApiError, builder, dateLabel, manager, request, scope, workspaceUrl, type Role } from '@/api'
 import { Empty, Failure, PageHeading, Skeleton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useWorkspace } from '@/pages'
 import { projectPath, type Draft, type Items } from '@/repositories/types'
 import { PipelineFlow, StatusPill, type NodeMetrics } from './flow'
-import { elapsed, terminal, type ExecutionCompare, type ExecutionEvent, type LogItem, type Results, type Run } from './types'
+import { elapsed, terminal, type ExecutionCompare, type ExecutionEvent, type LogItem, type Results, type Run, type StageRun, type Status } from './types'
 import './styles.css'
 import { ExecutionSecurity } from '@/scanning/security'
-import { InvestigateButton, RunAiAnalysis } from '@/agents/panels'
-import { aiPath, detailUrl, label as aiLabel, type Investigation } from '@/agents/data'
+import { AiStatus, RunAiAnalysis } from '@/agents/panels'
+import {
+  aiPath, detailUrl, finalStates, label as aiLabel, useInvestigation, useStartInvestigation, type Investigation,
+} from '@/agents/data'
+import { detailUrl as remediationDetailUrl, label as remediationLabel, projectPath as remediationProjectPath, type ItemList as RemediationList, type Proposal } from '@/remediation/data'
 import { PackageRelease } from '@/delivery/workspace'
 
 const tabs = ['Overview', 'Logs', 'Test results', 'Artifacts', 'Configuration', 'Execution events', 'Security', 'AI analysis', 'Compare'] as const
 type Tab = typeof tabs[number]
 type Stream = 'connecting' | 'live' | 'reconnecting' | 'closed'
+
+const githubConclusions: Record<string, Status> = {
+  success: 'succeeded',
+  failure: 'failed',
+  cancelled: 'canceled',
+  timed_out: 'timed_out',
+  skipped: 'skipped',
+}
+
+function resolveStageStatus(stage: StageRun, job?: NonNullable<Run['github']>['jobs'][string]): Status {
+  if (!job) return stage.status
+  if (job.status === 'completed' && job.conclusion) {
+    return githubConclusions[job.conclusion] ?? 'failed'
+  }
+  if (job.status === 'in_progress') return 'running'
+  return stage.status
+}
 
 function useExecutionEvents(path: string, run: Run | undefined) {
   const client = useQueryClient()
@@ -113,8 +136,19 @@ function LiveLog({ path, run, events, stream, stage, select }: {
   const [expanded, setExpanded] = useState(false)
   const [cursor, setCursor] = useState(0)
   const [older, setOlder] = useState<LogItem[]>([])
-  const history = useQuery({ queryKey: ['execution-logs', path, cursor],
-    queryFn: () => request<{ items: LogItem[]; next_cursor: number | null }>(path + '/logs?after=' + cursor) })
+  useEffect(() => {
+    setCursor(0)
+    setOlder([])
+  }, [stage, level])
+  const history = useQuery({
+    queryKey: ['execution-logs', path, stage, level, cursor],
+    queryFn: () => {
+      const params = new URLSearchParams({ after: String(cursor) })
+      if (stage) params.set('stage', stage)
+      if (level) params.set('level', level)
+      return request<{ items: LogItem[]; next_cursor: number | null }>(`${path}/logs?${params.toString()}`)
+    },
+  })
   const received: LogItem[] = events.filter(event => event.kind === 'stage.log').map(event => ({
     sequence: event.sequence, created_at: event.created_at, stage_id: String(event.data.stage_id),
     attempt_id: String(event.data.attempt_id), level: String(event.data.level), text: String(event.data.text),
@@ -198,6 +232,307 @@ function ComparePane({ base, runId }: { base: string; runId: string }) {
   </div>
 }
 
+async function ensureProjectSharing(workspaceId: string, role: Role, projectId: string, csrf: string) {
+  if (!manager(role)) return
+  await request(aiPath(workspaceId, projectId) + '/sharing', {
+    method: 'PUT',
+    csrf,
+    body: { allow_external: true },
+  })
+}
+
+function FailureDiagnosticReport({
+  projectId, run, path, failedStages, activeInvestigationId, onLaunchAgent, launchingAgent, agentError,
+  onSelectLogs, onAction, actionPending,
+}: {
+  projectId: string
+  run: Run
+  path: string
+  failedStages: { stage: StageRun; name: string; failedSteps: string[] }[]
+  activeInvestigationId: string
+  onLaunchAgent: (stageName: string, detail?: string) => void
+  launchingAgent: boolean
+  agentError: unknown
+  onSelectLogs: (stageId: string) => void
+  onAction: (kind: 'retry' | 'rerun') => void
+  actionPending: boolean
+}) {
+  const { workspace, user } = useWorkspace()
+  const client = useQueryClient()
+  const canBuild = builder(workspace.role)
+  const primaryFailed = failedStages[0]
+
+  const logs = useQuery({
+    queryKey: ['execution-error-logs', path, primaryFailed?.stage.id],
+    enabled: failedStages.length > 0,
+    queryFn: () => request<{ items: LogItem[] }>(
+      path + '/logs?after=0' + (primaryFailed ? '&stage=' + encodeURIComponent(primaryFailed.stage.id) : ''),
+    ),
+  })
+
+  const investigation = useInvestigation(projectId, activeInvestigationId)
+  const invData = investigation.query.data
+
+  const proposals = useQuery({
+    queryKey: ['remediation', workspace.id, 'related', projectId, run.id],
+    queryFn: () => request<RemediationList<Proposal>>(
+      scope(workspace.id) + `/remediation/proposals?project_id=${projectId}&run_id=${run.id}`,
+    ),
+    refetchInterval: 6000,
+  })
+
+  const launchRemediation = useMutation({
+    mutationFn: async () => {
+      await ensureProjectSharing(workspace.id, workspace.role, projectId, user.csrf_token)
+      let targetInvId = invData?.state === 'completed' ? invData.id : ''
+      if (!targetInvId) {
+        const question = primaryFailed
+          ? `Analyze why the ${primaryFailed.name} stage failed${primaryFailed.failedSteps.length ? ` (failed step: ${primaryFailed.failedSteps.join(', ')})` : ''} and propose a fix.`
+          : 'Analyze why this pipeline execution failed and propose a fix.'
+        const started = await request<Investigation>(aiPath(workspace.id, projectId) + '/investigations', {
+          method: 'POST',
+          csrf: user.csrf_token,
+          body: { request_id: crypto.randomUUID(), run_id: run.id, intent: 'manual', question },
+        })
+        void client.invalidateQueries({ queryKey: ['ai', workspace.id, projectId, 'run', run.id] })
+        const deadline = Date.now() + 90_000
+        let current = started
+        while (!finalStates.includes(current.state) && Date.now() < deadline) {
+          await new Promise(resolve => setTimeout(resolve, 2000))
+          current = await request<Investigation>(aiPath(workspace.id, projectId) + '/investigations/' + started.id)
+        }
+        if (current.state !== 'completed') {
+          const taskError = current.tasks?.find(task => task.error)?.error
+          const reason = taskError ?? current.error
+          throw new ApiError(
+            409,
+            'investigation_incomplete',
+            reason
+              ? `${aiLabel(reason)} (${reason})`
+              : `Stage investigation ended with status "${current.state}". Review the AI report for details.`,
+          )
+        }
+        targetInvId = current.id
+      }
+      const created = await request<Proposal>(remediationProjectPath(workspace.id, projectId) + '/proposals', {
+        method: 'POST',
+        csrf: user.csrf_token,
+        body: { investigation_id: targetInvId },
+      })
+      void client.invalidateQueries({ queryKey: ['remediation', workspace.id] })
+      let latest = created
+      const patchDeadline = Date.now() + 60_000
+      while (latest.state === 'generating' && Date.now() < patchDeadline) {
+        await new Promise(resolve => setTimeout(resolve, 1500))
+        latest = await request<Proposal>(remediationProjectPath(workspace.id, projectId) + '/proposals/' + created.id)
+      }
+      void client.invalidateQueries({ queryKey: ['remediation', workspace.id] })
+      if (latest.state === 'blocked') {
+        throw new ApiError(
+          409,
+          latest.reason || 'remediation_blocked',
+          latest.reason
+            ? `Remediation blocked: ${remediationLabel(latest.reason)} (${latest.reason})`
+            : 'Remediation generation was blocked. Check the proposal details.',
+        )
+      }
+      return latest
+    },
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['remediation', workspace.id] })
+    },
+  })
+
+  const errorLines = useMemo(() => {
+    const items = logs.data?.items ?? []
+    const stageIds = new Set(failedStages.map(item => item.stage.id))
+    const matching = items.filter(line => (!stageIds.size || stageIds.has(line.stage_id)) &&
+      (line.level === 'error' || /\b(error|failed|exception|fatal|denied)\b/i.test(line.text)))
+    const fallback = items.filter(line => stageIds.has(line.stage_id)).slice(-12)
+    return (matching.length ? matching : fallback).slice(-14)
+  }, [logs.data, failedStages])
+
+  const sections = invData?.result?.sections ?? []
+  const latestProposal = proposals.data?.items[0]
+
+  if (!failedStages.length && !activeInvestigationId && !latestProposal) return null
+
+  return <section className="panel execution-report-card" aria-label="Failure analysis and remediation report">
+    <header className="panel-header">
+      <div>
+        <h2>{failedStages.length ? 'Stage Failure Analysis & Action Report' : 'AI Diagnostic & Remediation Report'}</h2>
+        <p>{failedStages.length
+          ? `${failedStages.length} failed stage(s) detected. Inspect the exact error, run the stage-fix agent, or generate a remediation patch.`
+          : 'Live agent diagnostic report and remediation actions for this execution.'}</p>
+      </div>
+      <div className="pipeline-filters">
+        {invData && <AiStatus status={invData.state} />}
+        {canBuild && primaryFailed && (
+          <Button size="small" variant="outline" disabled={launchingAgent}
+            onClick={() => onLaunchAgent(primaryFailed.name, primaryFailed.failedSteps[0] ?? primaryFailed.stage.failure ?? undefined)}>
+            <Bot size={14} /> {launchingAgent ? 'Launching agent…' : `Launch Agent (${primaryFailed.name})`}
+          </Button>
+        )}
+        {canBuild && (
+          <Button size="small" disabled={launchRemediation.isPending} onClick={() => launchRemediation.mutate()}>
+            <Wrench size={14} /> {launchRemediation.isPending ? 'Running remediation…' : 'Launch Remediation'}
+          </Button>
+        )}
+      </div>
+    </header>
+
+    <div className="panel-form pipeline-stack">
+      {(agentError != null || launchRemediation.error != null) && (
+        <Failure error={agentError ?? launchRemediation.error} />
+      )}
+
+      <div className="execution-report-grid">
+        {failedStages.length > 0 && (
+          <div className="execution-report-box">
+            <h3><FileWarning size={15} /> Stage Error &amp; Why It Failed</h3>
+            {failedStages.map(({ stage, name, failedSteps }) => (
+              <div key={stage.id} className="pipeline-stack" style={{ gap: 6 }}>
+                <div className="pipeline-toolbar" style={{ padding: 0, border: 0 }}>
+                  <strong>{name}</strong>
+                  <StatusPill status={stage.status} />
+                </div>
+                {failedSteps.length > 0 && (
+                  <small className="muted">Failed GitHub step(s): <strong>{failedSteps.join(', ')}</strong></small>
+                )}
+                {(stage.failure || run.failure) && (
+                  <p className="stage-tracker-error">{stage.failure || run.failure}</p>
+                )}
+                <div className="pipeline-filters">
+                  <Button size="small" variant="outline" onClick={() => onSelectLogs(stage.id)}>
+                    <Terminal size={13} /> Inspect stage logs
+                  </Button>
+                </div>
+              </div>
+            ))}
+            {errorLines.length > 0 && (
+              <pre className="execution-error-log">{errorLines.map(line => line.text).join('\n')}</pre>
+            )}
+          </div>
+        )}
+
+        <div className="execution-report-box">
+          <h3><Sparkles size={15} /> Stage-Fix Agent Analysis</h3>
+          {!activeInvestigationId && (
+            <p className="muted">
+              Click <strong>Launch Agent</strong> on a failed stage to analyze logs, identify the root cause, and generate recommended actions directly here.
+            </p>
+          )}
+          {activeInvestigationId && investigation.query.isPending && <Skeleton />}
+          {invData && !finalStates.includes(invData.state) && (
+            <div className="ai-callout">
+              <Bot size={15} />
+              <span>Agents are analyzing execution evidence ({aiLabel(invData.state)})…</span>
+            </div>
+          )}
+          {invData?.error && (
+            <p className="stage-tracker-error">
+              {aiLabel(invData.error)} <code>({invData.error})</code>
+            </p>
+          )}
+          {(invData?.tasks ?? []).map((task, idx) => task.error ? (
+            <div key={`${task.agent}-${idx}`} className="stage-tracker-error">
+              <strong>{aiLabel(task.agent)}</strong>: {aiLabel(task.error)} <code>({task.error})</code>
+            </div>
+          ) : null)}
+          {sections.map(section => (
+            <div key={section.agent} className="pipeline-stack" style={{ gap: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+              <strong>{aiLabel(section.agent)} agent · {section.problem}</strong>
+              {section.hypotheses.length > 0 && (
+                <div>
+                  <small className="muted">Why it happened</small>
+                  <ul className="execution-report-list">
+                    {section.hypotheses.map((item, idx) => <li key={idx}>{item.description}</li>)}
+                  </ul>
+                </div>
+              )}
+              {section.recommendations.length > 0 && (
+                <div>
+                  <small className="muted">Recommended actions</small>
+                  <ul className="execution-report-list">
+                    {section.recommendations.map((rec, idx) => (
+                      <li key={idx}>
+                        <strong>{rec.action}</strong>
+                        {rec.affected_files.length > 0 && <> (<code>{rec.affected_files.join(', ')}</code>)</>}
+                        {rec.expected_outcome && <> — {rec.expected_outcome}</>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {section.missing_information.length > 0 && (
+                <small className="muted">Missing evidence: {section.missing_information.join(' · ')}</small>
+              )}
+            </div>
+          ))}
+          {invData && (
+            <div>
+              <Link className="section-link" to={detailUrl(workspace.id, invData)}>
+                Open full agent report <ArrowUpRight size={13} />
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div className="execution-report-box">
+          <h3><Wrench size={15} /> Remediation &amp; Direct Actions</h3>
+          {latestProposal ? (
+            <div className="pipeline-stack" style={{ gap: 8 }}>
+              <div className="pipeline-toolbar" style={{ padding: 0, border: 0 }}>
+                <strong>{remediationLabel(latestProposal.category)} remediation</strong>
+                <span className="tag">{remediationLabel(latestProposal.state)}</span>
+              </div>
+              {latestProposal.issue?.path && <small>Target file: <code>{latestProposal.issue.path}</code></small>}
+              {latestProposal.reason && (
+                <p className="stage-tracker-error">
+                  {remediationLabel(latestProposal.reason)} <code>({latestProposal.reason})</code>
+                </p>
+              )}
+              <div className="pipeline-filters">
+                <Button size="small" asChild>
+                  <Link to={remediationDetailUrl(workspace.id, projectId, latestProposal.id)}>
+                    Review patch &amp; approve <ArrowUpRight size={14} />
+                  </Link>
+                </Button>
+                {canBuild && ['blocked', 'cancelled', 'incomplete', 'unresolved'].includes(latestProposal.state) && (
+                  <Button size="small" variant="outline" disabled={launchRemediation.isPending} onClick={() => launchRemediation.mutate()}>
+                    <Wrench size={13} /> {launchRemediation.isPending ? 'Retrying…' : 'Retry Remediation'}
+                  </Button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="muted">
+              Click <strong>Launch Remediation</strong> to generate an evidence-grounded code or config fix proposal and verify it with a pipeline rerun.
+            </p>
+          )}
+          <div className="pipeline-filters" style={{ paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+            {canBuild && ['failed', 'timed_out', 'blocked'].includes(run.status) && (
+              <Button size="small" variant="outline" disabled={actionPending} onClick={() => onAction('retry')}>
+                <RefreshCw size={13} /> {run.github ? 'Rerun failed jobs' : 'Retry failed stages'}
+              </Button>
+            )}
+            {canBuild && terminal.has(run.status) && (
+              <Button size="small" variant="outline" disabled={actionPending} onClick={() => onAction('rerun')}>
+                <Play size={13} /> Rerun workflow
+              </Button>
+            )}
+            {canBuild && (
+              <Button size="small" variant="outline" asChild>
+                <Link to={workspaceUrl(workspace.id, `/projects/${projectId}/onboarding?step=3`)}>Edit pipeline</Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+}
+
 function ExecutionDetail({ projectId, runId }: { projectId: string; runId: string }) {
   const { workspace, user } = useWorkspace()
   const client = useQueryClient()
@@ -205,13 +540,14 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
   const requestedTab = parameters.get('tab') as Tab | null
   const [tab, setTab] = useState<Tab>(requestedTab && tabs.includes(requestedTab) ? requestedTab : 'Overview')
   const [stage, setStage] = useState('')
+  const [launchedInvId, setLaunchedInvId] = useState('')
   const base = projectPath(workspace.id, projectId)
   const path = base + '/executions/' + runId
   const project = useQuery({ queryKey: ['onboarding', workspace.id, projectId], queryFn: () => request<Draft>(base + '/onboarding') })
   const query = useQuery({
     queryKey: ['execution', path],
     queryFn: () => request<Run>(path),
-    refetchInterval: res => res.state.data && !terminal.has(res.state.data.status) ? 8000 : false,
+    refetchInterval: res => res.state.data && !terminal.has(res.state.data.status) ? 6000 : false,
   })
   const run = query.data
   const stream = useExecutionEvents(path, run)
@@ -224,7 +560,10 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
   const investigations = useQuery({
     queryKey: ['ai', workspace.id, projectId, 'run', runId], enabled: !!run,
     queryFn: () => request<Items<Investigation>>(aiPath(workspace.id, projectId) + '/investigations?run_id=' + runId),
+    refetchInterval: 5000,
   })
+  const startInvestigation = useStartInvestigation()
+
   const action = useMutation({
     mutationFn: (kind: 'cancel' | 'retry' | 'rerun' | 'approve') => request<Run>(path + '/' + kind, {
       method: 'POST', csrf: user.csrf_token, body: { request_id: crypto.randomUUID() },
@@ -235,13 +574,45 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
     },
   })
 
+  const launchAgent = useMutation({
+    mutationFn: async ({ stageName, detail }: { stageName: string; detail?: string }) => {
+      await ensureProjectSharing(workspace.id, workspace.role, projectId, user.csrf_token)
+      const question = `Analyze why the "${stageName}" stage failed${detail ? ` (${detail})` : ''}, explain the root cause from logs/evidence, and give exact steps to fix it.`
+      return startInvestigation.mutateAsync({ projectId, run_id: runId, intent: 'manual', question })
+    },
+    onSuccess: result => setLaunchedInvId(result.id),
+  })
+
+  const resolvedStages = useMemo(() => {
+    const list = run?.stages ?? []
+    const specs = run?.graph?.stages ?? []
+    return list
+      .map(s => {
+        const spec = specs.find(g => g.id === s.key)
+        const job = run?.github?.jobs?.[s.key]
+        const status = resolveStageStatus(s, job)
+        const totalSteps = job?.steps.length ?? 0
+        const completedSteps = job?.steps.filter(st => st.status === 'completed').length ?? 0
+        const failedSteps = job?.steps.filter(st => st.conclusion === 'failure' || st.conclusion === 'timed_out').map(st => st.name) ?? []
+        return {
+          ...s,
+          status,
+          spec,
+          job,
+          totalSteps,
+          completedSteps,
+          failedSteps,
+        }
+      })
+      .sort((a, b) => (a.spec?.phase ?? 99) - (b.spec?.phase ?? 99))
+  }, [run])
+
   const metricsByStage = useMemo<Record<string, NodeMetrics>>(() => {
     const out: Record<string, NodeMetrics> = {}
-    for (const s of run?.stages ?? []) {
+    for (const s of resolvedStages) {
       const stageTests = results.data?.tests.filter(t => t.stage_id === s.id) ?? []
       const stageArtifacts = results.data?.artifacts.filter(a => a.stage_id === s.id) ?? []
-      const spec = run?.graph?.stages.find(g => g.id === s.key)
-      const scanReport = spec?.scanner ? security.data?.items.find(r => r.scanner === spec.scanner) : undefined
+      const scanReport = s.spec?.scanner ? security.data?.items.find(r => r.scanner === s.spec?.scanner) : undefined
       const findings = scanReport ? Object.values(scanReport.counts ?? {}).reduce((a, b) => a + b, 0) : 0
       out[s.id] = {
         tests: stageTests.length ? {
@@ -251,69 +622,168 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
         } : undefined,
         artifacts: stageArtifacts.length,
         findings,
+        ...(s.totalSteps > 0 ? { progress: { completed: s.completedSteps, total: s.totalSteps } } : {}),
       }
     }
     return out
-  }, [run, results.data, security.data])
+  }, [resolvedStages, results.data, security.data])
 
   if (query.error) return <Failure error={query.error} retry={() => void query.refetch()} />
   if (!run) return <Skeleton />
-  const stages = run.stages ?? []
-  const selected = stages.find(item => item.id === stage) ?? stages[0]
-  const selectedSpec = run.graph?.stages.find(item => item.id === selected?.key)
+
+  const selected = resolvedStages.find(item => item.id === stage) ?? resolvedStages[0]
+  const selectedSpec = selected?.spec
   const selectedMetrics = selected ? metricsByStage[selected.id] : undefined
-  const selectedJob = selectedSpec && run.github?.jobs ? run.github.jobs[selectedSpec.id] : undefined
+  const selectedJob = selected?.job
   const ended = terminal.has(run.status)
   const actions = builder(workspace.role) && !project.data?.archived_at
   const latestInv = investigations.data?.items[0]
+  const activeInvestigationId = launchedInvId || latestInv?.id || ''
   const caps = run.capabilities
+
+  const executableStages = resolvedStages.filter(s => s.spec?.adapter !== 'unavailable')
+  const finishedStages = executableStages.filter(s => terminal.has(s.status))
+  const failedStages = executableStages
+    .filter(s => s.status === 'failed' || s.status === 'timed_out' || s.status === 'blocked')
+    .map(s => ({ stage: s, name: s.spec?.name ?? s.key, failedSteps: s.failedSteps }))
+  const passedCount = executableStages.filter(s => s.status === 'succeeded').length
+  const runningCount = executableStages.filter(s => s.status === 'running' || s.status === 'preparing' || s.status === 'queued').length
+  const progressPercent = executableStages.length ? Math.round((finishedStages.length / executableStages.length) * 100) : 0
+
+  function handleLaunchAgent(stageName: string, detail?: string) {
+    launchAgent.mutate({ stageName, detail })
+  }
 
   return <>
     <PageHeading title={project.data?.project_name ?? run.source.repository}
       description={`Execution ${run.id.slice(0, 12)} · ${run.source.environment}`}
       actions={<div className="pipeline-heading-actions">
         <Button asChild size="small" variant="outline"><Link to={workspaceUrl(workspace.id, '/pipelines')}><ArrowLeft size={15} /> Runs</Link></Button>
+        <Button asChild size="small" variant="outline">
+          <Link to={workspaceUrl(workspace.id, `/terminal?cmd=${encodeURIComponent('watch ' + runId)}`)}>
+            <Terminal size={14} /> Open in Terminal
+          </Link>
+        </Button>
         {run.github?.url && <Button asChild size="small" variant="outline"><a href={run.github.url} target="_blank" rel="noreferrer">
           Open in GitHub <ArrowUpRight size={14} /></a></Button>}
         {actions && (caps ? caps.cancel : !ended) && <Button size="small" variant="outline" onClick={() => action.mutate('cancel')} disabled={action.isPending}>Cancel execution</Button>}
         {actions && (caps ? caps.rerun : ended) && <Button size="small" variant="outline" onClick={() => action.mutate('rerun')} disabled={action.isPending}>Rerun workflow</Button>}
-        {actions && (caps ? caps.retry_failed : ['failed', 'timed_out', 'blocked'].includes(run.status) && stages.some(item => item.attempt_count > 0)) &&
+        {actions && (caps ? caps.retry_failed : ['failed', 'timed_out', 'blocked'].includes(run.status) && resolvedStages.some(item => item.attempt_count > 0)) &&
           <Button size="small" onClick={() => action.mutate('retry')} disabled={action.isPending}>
             {run.github ? 'Rerun failed jobs' : 'Retry failed stages'}</Button>}
         {manager(workspace.role) && run.status === 'waiting_for_approval' &&
           <Button size="small" onClick={() => action.mutate('approve')} disabled={action.isPending}>Approve execution</Button>}
       </div>} />
-    <div className="pipeline-run-meta"><StatusPill status={run.status} /><span><GitBranch size={14} /> {run.source.branch}</span>
-      <code title={run.source.commit_sha}>{run.source.commit_sha.slice(0, 12)}</code><span>{run.trigger}</span>
-      <span>Duration {elapsed(run.started_at, run.completed_at)}</span><span>Stream {stream.stream}</span>
+
+    <div className="pipeline-run-meta">
+      <StatusPill status={run.status} />
+      <span><GitBranch size={14} /> {run.source.branch}</span>
+      <code title={run.source.commit_sha}>{run.source.commit_sha.slice(0, 12)}</code>
+      <span>{run.trigger}</span>
+      <span>Duration {elapsed(run.started_at, run.completed_at)}</span>
+      <span>Stream {stream.stream}</span>
       {!ended && <span className="tag">Execution active</span>}
       {ended && (results.data?.artifacts.length || results.data?.tests.length) ? <span className="tag state-good">Reports available</span> : null}
-      {run.status === 'waiting_for_approval' && <span className="tag">Approval required</span>}
-      {run.status === 'blocked' && <span className="tag">Deployment blocked</span>}</div>
-    {run.github && <section className="panel pipeline-tab-content pipeline-stack"><header>
-      <h2>GitHub Actions</h2><p className="muted">
-        {run.github.logs_status === 'available' ? 'Available logs synchronized from GitHub Actions.'
-          : run.github.logs_status === 'delayed' ? 'Delayed logs: GitHub Actions provides job logs only after the attempt completes.'
-          : run.github.logs_status === 'unavailable' ? 'Unavailable provider information: GitHub job logs could not be retrieved or have expired.'
-          : 'Awaiting GitHub Actions job status and delayed log collection.'}
-        {run.github.rate_limited_until ? ` · Rate-limit backoff until ${dateLabel(run.github.rate_limited_until)}` : ''}
-      </p>
-      {run.github.url ? <a className="section-link" href={run.github.url} target="_blank" rel="noreferrer">
-        Run {run.github.run_id} · Attempt {run.github.attempt ?? 'pending'}</a> : <p>Awaiting a GitHub run ID.</p>}</header>
-      {Object.entries(run.github.jobs).map(([key, job]) => <details key={key}><summary>
-        <strong>{run.graph?.stages.find(item => item.id === key)?.name ?? key}</strong> · {job.conclusion ?? job.status}
-      </summary><small>Runner {job.runner_name ?? 'pending'}{job.runner_group_name && ` · ${job.runner_group_name}`}
-        {' · '}{elapsed(job.started_at, job.completed_at)}</small><ul>{job.steps.map(step => <li key={step.number}>
-          {step.name} · {step.conclusion ?? step.status}</li>)}</ul></details>)}
-    </section>}
+    </div>
+
     {action.error && <Failure error={action.error} />}
-    {run.failure && <p className="pipeline-pending">{run.failure}</p>}
+    {run.failure && <p className="pipeline-pending" style={{ marginBottom: 12 }}>{run.failure}</p>}
+
     <div className="pipeline-stack">
+      <section className="panel execution-progress-panel" aria-label="Pipeline stage progress">
+        <div className="execution-progress-head">
+          <div>
+            <h2>Stage-by-Stage Progress · {progressPercent}%</h2>
+            <small className="muted">
+              {finishedStages.length} of {executableStages.length} stages completed · {passedCount} passed · {failedStages.length} failed · {runningCount} active
+              {run.github?.url ? <> · <a className="section-link" href={run.github.url} target="_blank" rel="noreferrer">GitHub Run #{run.github.run_id} (Attempt {run.github.attempt ?? 1})</a></> : ''}
+            </small>
+          </div>
+          <div className="pipeline-filters">
+            {run.github && <span className="tag">{run.github.logs_status === 'available' ? 'Logs synced' : `Logs: ${run.github.logs_status ?? 'pending'}`}</span>}
+            {failedStages.length > 0 && <span className="tag" style={{ color: 'var(--error)', background: 'var(--error-bg)' }}>
+              <AlertCircle size={12} /> {failedStages.length} stage failed
+            </span>}
+            {failedStages.length === 0 && ended && run.status === 'succeeded' && (
+              <span className="tag state-good"><CheckCircle2 size={12} /> All stages passed</span>
+            )}
+          </div>
+        </div>
+
+        <div className="execution-progress-bar" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
+          <span className="execution-progress-fill" data-status={failedStages.length ? 'failed' : run.status} style={{ width: `${progressPercent}%` }} />
+        </div>
+
+        <div className="stage-tracker">
+          {resolvedStages.map(item => {
+            const name = item.spec?.name ?? item.key
+            const isFailed = item.status === 'failed' || item.status === 'timed_out' || item.status === 'blocked'
+            const stepPct = item.totalSteps > 0 ? Math.round((item.completedSteps / item.totalSteps) * 100) : (
+              terminal.has(item.status) ? 100 : item.status === 'running' ? 50 : 0
+            )
+            return (
+              <div key={item.id} className="stage-tracker-card" data-status={item.status} data-selected={selected?.id === item.id}
+                role="button" tabIndex={0} onClick={() => setStage(item.id)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setStage(item.id) } }}>
+                <div className="stage-tracker-top">
+                  <div className="min-w-0">
+                    <strong>{name}</strong>
+                    <small>Phase {item.spec?.phase ?? '—'} · {item.spec?.service ?? 'Workspace'}</small>
+                  </div>
+                  <StatusPill status={item.status} unavailable={item.spec?.adapter === 'unavailable'} findings={metricsByStage[item.id]?.findings ?? 0} />
+                </div>
+
+                <div className="node-progress" style={{ margin: 0 }}>
+                  <span data-status={item.status} style={{ width: `${stepPct}%` }} />
+                </div>
+
+                <div className="stage-tracker-meta">
+                  <span>{item.totalSteps > 0 ? `${item.completedSteps}/${item.totalSteps} steps` : `${item.attempt_count} attempt(s)`}</span>
+                  <span>{elapsed(item.started_at ?? item.job?.started_at ?? null, item.completed_at ?? item.job?.completed_at ?? null)}</span>
+                </div>
+
+                {isFailed && (item.failedSteps.length > 0 || item.failure) && (
+                  <div className="stage-tracker-error">
+                    {item.failedSteps.length > 0 ? `Failed step: ${item.failedSteps.join(', ')}` : item.failure}
+                  </div>
+                )}
+
+                {isFailed && actions && (
+                  <div className="stage-tracker-actions" onClick={e => e.stopPropagation()}>
+                    <Button size="small" variant="outline" disabled={launchAgent.isPending}
+                      onClick={() => handleLaunchAgent(name, item.failedSteps[0] ?? item.failure ?? undefined)}>
+                      <Bot size={13} /> Fix with Agent
+                    </Button>
+                    <Button size="small" variant="outline" onClick={() => { setStage(item.id); setTab('Logs') }}>
+                      <Terminal size={13} /> Logs
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      </section>
+
+      <FailureDiagnosticReport
+        projectId={projectId}
+        run={run}
+        path={path}
+        failedStages={failedStages}
+        activeInvestigationId={activeInvestigationId}
+        onLaunchAgent={handleLaunchAgent}
+        launchingAgent={launchAgent.isPending}
+        agentError={launchAgent.error}
+        onSelectLogs={stageId => { setStage(stageId); setTab('Logs') }}
+        onAction={kind => action.mutate(kind)}
+        actionPending={action.isPending}
+      />
+
       <section className="panel"><header className="panel-header"><div><h2>Execution graph</h2>
-        <p>Immutable graph captured at execution time (v{run.pipeline_version_id.slice(0, 8)}). Click any node to inspect details.</p></div></header>
+        <p>Live stage dependency graph (v{run.pipeline_version_id.slice(0, 8)}). Click any node to inspect steps, logs, or launch an agent.</p></div></header>
         <div className="execution-monitor-grid">
-          {run.graph && <PipelineFlow graph={run.graph} runs={stages} metricsByStage={metricsByStage}
-            opened={selected?.key} select={key => setStage(stages.find(item => item.key === key)?.id ?? '')} />}
+          {run.graph && <PipelineFlow graph={run.graph} runs={resolvedStages} metricsByStage={metricsByStage}
+            opened={selected?.key} select={key => setStage(resolvedStages.find(item => item.key === key)?.id ?? '')} />}
           {selected && selectedSpec && (
             <aside className="panel-form pipeline-node-detail" aria-label="Selected stage execution details">
               <div className="pipeline-details-title">
@@ -322,8 +792,8 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
                 <StatusPill status={selected.status} unavailable={selectedSpec.adapter === 'unavailable'} findings={selectedMetrics?.findings ?? 0} />
               </div>
               <dl className="property-list" style={{ marginBottom: 10 }}>
-                <div><dt>Duration</dt><dd>{elapsed(selected.started_at, selected.completed_at)}</dd></div>
-                <div><dt>Attempts</dt><dd>{selected.attempt_count}</dd></div>
+                <div><dt>Duration</dt><dd>{elapsed(selected.started_at ?? selectedJob?.started_at ?? null, selected.completed_at ?? selectedJob?.completed_at ?? null)}</dd></div>
+                <div><dt>Progress</dt><dd>{selected.totalSteps > 0 ? `${selected.completedSteps}/${selected.totalSteps} steps` : `${selected.attempt_count} attempt(s)`}</dd></div>
                 <div><dt>Runner</dt><dd>{selectedJob?.runner_name ?? (run.github ? 'GitHub Actions' : 'Isolated worker')}</dd></div>
                 <div><dt>Dependencies</dt><dd>{selectedSpec.dependencies.join(', ') || 'None'}</dd></div>
               </dl>
@@ -344,24 +814,17 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
                   <ShieldAlert size={13} /> {selectedMetrics?.findings} security finding(s) recorded
                 </p>
               )}
-              {latestInv && (
-                <p style={{ fontSize: 12, marginBottom: 8 }}>
-                  AI investigation: <Link className="section-link" to={detailUrl(workspace.id, latestInv)}>
-                    {aiLabel(latestInv.state)} <ArrowUpRight size={13} /></Link>
-                </p>
-              )}
               <div className="pipeline-filters" style={{ marginTop: 8 }}>
                 <Button size="small" variant="outline" onClick={() => { setStage(selected.id); setTab('Logs') }}><Terminal size={13} /> View logs</Button>
                 {selectedSpec.adapter === 'test' && <Button size="small" variant="outline" onClick={() => setTab('Test results')}>View test report</Button>}
                 {selectedSpec.adapter === 'scan' && <Button size="small" variant="outline" onClick={() => setTab('Security')}>View findings</Button>}
                 {(selectedMetrics?.artifacts ?? 0) > 0 && <Button size="small" variant="outline" onClick={() => setTab('Artifacts')}>View artifacts</Button>}
                 {(['failed', 'blocked', 'timed_out'].includes(selected.status) || selectedSpec.adapter === 'scan' || (selectedMetrics?.findings ?? 0) > 0) && (
-                  <InvestigateButton projectId={projectId} runId={runId} question={`Investigate the ${selectedSpec.name} stage.`} />
+                  <Button size="small" variant="outline" disabled={startInvestigation.isPending}
+                    onClick={() => handleLaunchAgent(selectedSpec.name, selected.failedSteps[0] ?? selected.failure ?? undefined)}>
+                    <Sparkles size={13} /> {startInvestigation.isPending ? 'Launching…' : 'Launch Agent'}
+                  </Button>
                 )}
-                {manager(workspace.role) && run.status === 'waiting_for_approval' && (
-                  <Button size="small" onClick={() => action.mutate('approve')} disabled={action.isPending}>Request / Approve</Button>
-                )}
-                <Button size="small" variant="outline" onClick={() => setTab('AI analysis')}><Sparkles size={13} /> Remediation</Button>
               </div>
               {caps?.rerun_stage_reason && (
                 <p className="muted" style={{ fontSize: 11, marginTop: 10 }}>{caps.rerun_stage_reason}</p>
@@ -369,25 +832,17 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
             </aside>
           )}
         </div>
-        <div className="pipeline-toolbar"><div className="pipeline-filters">
-          <Button size="small" variant="outline" onClick={() => { setStage(''); setTab('Logs') }}><Terminal size={15} /> Open logs</Button>
-          {selectedSpec && <Button size="small" variant="outline" onClick={() => setTab('Logs')}>{selectedSpec.name} logs</Button>}
-          {selectedSpec && selected && (['failed', 'blocked', 'timed_out'].includes(selected.status) ||
-            selectedSpec.adapter === 'scan' && selected.status === 'skipped') &&
-            <InvestigateButton projectId={projectId} runId={runId}
-              question={`Investigate the ${selectedSpec.name} stage.`} />}
-        </div>{selected && <span>{selected.failure ?? `${selected.attempt_count} attempts · ${elapsed(selected.started_at, selected.completed_at)}`}</span>}</div>
       </section>
+
       <section className="panel"><nav className="pipeline-tabs" aria-label="Execution details" role="tablist">
         {tabs.map(label => <button key={label} type="button" role="tab" aria-selected={tab === label}
           onClick={() => setTab(label)}>{label}</button>)}</nav>
         <div className="pipeline-tab-content" role="tabpanel" aria-label={tab}>
           {tab === 'Overview' && <div className="pipeline-stages-list">
-            {stages.map(item => {
-              const spec = run.graph?.stages.find(value => value.id === item.key)
+            {resolvedStages.map(item => {
               return <button key={item.id} type="button" onClick={() => setStage(item.id)} aria-pressed={item.id === stage}>
-                <strong>{spec?.name ?? item.key}</strong><small>{spec?.service} · {item.attempt_count} attempts</small>
-                <StatusPill status={item.status} unavailable={spec?.adapter === 'unavailable'} findings={metricsByStage[item.id]?.findings ?? 0} /></button>
+                <strong>{item.spec?.name ?? item.key}</strong><small>{item.spec?.service} · {item.totalSteps > 0 ? `${item.completedSteps}/${item.totalSteps} steps` : `${item.attempt_count} attempts`}</small>
+                <StatusPill status={item.status} unavailable={item.spec?.adapter === 'unavailable'} findings={metricsByStage[item.id]?.findings ?? 0} /></button>
             })}
           </div>}
           {tab === 'Logs' && <LiveLog path={path} run={run} events={stream.events} stream={stream.stream} stage={stage} select={setStage} />}
@@ -420,7 +875,7 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
             <div key={item.sequence} className="pipeline-list-row"><div><strong>{item.kind}</strong><small>#{item.sequence}</small></div>
               <div>{String(item.data.stage ?? '')}</div><div>{String(item.data.status ?? '')}</div><span>{dateLabel(item.created_at)}</span></div>)}
             <h3>Worker attempts</h3>{results.data?.attempts.map(item => <div className="pipeline-list-row" key={item.id}>
-              <div>Attempt {item.number}<small>{stages.find(row => row.id === item.stage_id)?.key}</small></div>
+              <div>Attempt {item.number}<small>{resolvedStages.find(row => row.id === item.stage_id)?.key}</small></div>
               <div><StatusPill status={item.status} /></div><div>{item.reason}</div><span>{dateLabel(item.created_at)}</span></div>)}</>}
           {tab === 'Security' && <ExecutionSecurity path={path} />}
           {tab === 'AI analysis' && <RunAiAnalysis projectId={projectId} runId={runId} />}

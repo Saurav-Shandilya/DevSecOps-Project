@@ -322,7 +322,7 @@ def render(
         "request_id": {"description": "Platform execution identifier", "required": False, "type": "string"},
         "run_environment": {"description": "Platform CI environment", "type": "choice", "default": environment or "testing",
                             "options": ["development", "preview", "testing", "staging", "production"]},
-    }}, "push": {"branches": [branch]}}
+    }}, "push": {"branches": [branch], "paths-ignore": [".github/workflows/devsecops.yml"]}}
     if runner.kind == "github-hosted":
         triggers["pull_request"] = {"branches": [branch]}
     document = {

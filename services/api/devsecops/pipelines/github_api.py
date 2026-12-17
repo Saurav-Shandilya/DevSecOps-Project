@@ -40,6 +40,7 @@ class Prepare(Contract):
 class Approve(Contract):
     digest: str
     replace_existing: bool = False
+    direct_push: bool = False
 
 
 def attached(db, project):
@@ -173,7 +174,7 @@ def synchronize(revision_id: UUID, body: Approve, db: DB, project: ScopedProject
         raise Problem(409, "github_workflow_replacement_requires_approval", "Approve the exact existing workflow replacement.")
     if row.sync_result["status"] == "review":
         result = source(db, scope, repo, "sync", commit=row.base_commit, blob=row.base_blob,
-                        workflow=row.yaml, request_id=str(row.id))
+                        workflow=row.yaml, request_id=str(row.id), direct_push=body.direct_push)
         if result.get("pull_request"):
             result["url"] = f"https://github.com/{repo.full_name}/pull/{result['pull_request']}"
         row.sync_result = result

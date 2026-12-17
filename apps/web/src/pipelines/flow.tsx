@@ -17,6 +17,7 @@ export interface NodeMetrics {
   tests?: { passed: number; failed: number; skipped: number }
   findings?: number
   artifacts?: number
+  progress?: { completed: number; total: number }
 }
 
 export function StatusPill({ status, unavailable = false, findings = 0 }: { status: Status; unavailable?: boolean; findings?: number }) {
@@ -45,14 +46,22 @@ function StageCard({ data, selected }: NodeProps<PipelineNode>) {
       {hasErrors && <span className="node-error-badge" title={errors?.map(e => e.message).join('; ')}><AlertCircle size={14} /></span>}
     </div>
     <p>{stage.description || stage.tools.join(' · ') || stage.reason || stage.stage_kind || 'Configured stage'}</p>
-    {(metrics?.tests || (metrics?.artifacts ?? 0) > 0 || findings > 0 || stage.approval || run?.started_at) && (
+    {(metrics?.tests || (metrics?.artifacts ?? 0) > 0 || findings > 0 || stage.approval || run?.started_at || metrics?.progress) && (
       <div className="pipeline-node-telemetry">
+        {metrics?.progress && metrics.progress.total > 0 && (
+          <span>{metrics.progress.completed}/{metrics.progress.total} steps</span>
+        )}
         {metrics?.tests && <span>{metrics.tests.passed}✓{metrics.tests.failed ? ` ${metrics.tests.failed}✕` : ''}</span>}
         {findings > 0 && <span className="telemetry-warn"><ShieldAlert size={11} /> {findings}</span>}
         {(metrics?.artifacts ?? 0) > 0 && <span>{metrics?.artifacts} artifact{metrics?.artifacts === 1 ? '' : 's'}</span>}
         {stage.approval && <span>Approval</span>}
         {run?.started_at && <span title={new Date(run.started_at).toLocaleString()}>
           {new Date(run.started_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+      </div>
+    )}
+    {metrics?.progress && metrics.progress.total > 0 && (
+      <div className="node-progress" aria-label={`${metrics.progress.completed} of ${metrics.progress.total} steps completed`}>
+        <span data-status={status} style={{ width: `${Math.round((metrics.progress.completed / metrics.progress.total) * 100)}%` }} />
       </div>
     )}
     <footer><StatusPill status={status} unavailable={stage.adapter === 'unavailable'} findings={findings} />
