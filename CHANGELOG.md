@@ -1,45 +1,47 @@
 # Changelog
 
-## Unreleased
+All notable changes and phase milestones implemented in **DevSecOps Project** are documented in this file.
 
-- Prepared the architecture, database schema, API contracts, delivery roadmap, design system, security model, pipeline model, AI design and verification strategy for planning approval.
-- Recorded light mode as the default and incorporated eight-step onboarding, write-only environment variable management and immutable configuration history.
-- Implemented the Phase 1 workspace foundation with HTTPS Compose, migrations, PostgreSQL row-level security, Redis-backed rate limits, browser sessions, project records, team access controls, and persisted light/dark preferences.
-- Added a responsive dashboard driven by real workspace data, scoped search, an eight-step onboarding preview, and planned-module routes.
-- Added backend integration, frontend component, and Playwright coverage with a CI workflow.
-- Added real public GitHub and GitLab imports, GitHub App and scoped GitLab credential enrollment, commit-pinned static detection, and signed webhook receipt with replay deduplication.
-- Implemented persistent onboarding through environment configuration, an isolated secrets broker, write-only variable versioning, and immutable snapshots.
-- Added project permissions, repository and build settings, configuration history, and a live-public-provider Playwright journey.
+## Unreleased (Platform Operationalization, Live GitHub Actions, BYO AI & Terminal Control Plane)
 
-## Phase 3
+### Added
+- **Terminal Control Plane & Web Terminal:** Added CLI/TUI client and interactive controller under `services/api/devsecops/cli/` (`devsecops-cli`, `devsecops-cli.ps1`) and embedded browser terminal page at `/workspaces/:id/terminal` (`apps/web/src/terminal/web-terminal.tsx`), accessible from workspace navigation and execution views.
+- **Direct Push & Pull Request Workflow Sync Options:** Pipeline Builder **Review & Launch** now supports both Pull Request review and Direct Push + immediate workflow dispatch (`[skip ci]` commit marker + workflow `paths-ignore` to prevent duplicate CI runs).
+- **AWS EC2 CI/CD Pipeline:** Added `.github/workflows/deploy-ec2.yml` verifying frontend ESLint/Vitest/TypeScript/Vite build and Python compile/Ruff lint before deploying over SSH to EC2.
+- **Redesigned Execution Analysis & Remediation Experience:** Added stage-level failure report panel (`Stage Failure Analysis & Action Report`), direct stage-fix agent trigger, automatic GitHub Actions job log backfill (`_ingest_job_logs`, `backfill_missing_logs`), GitHub failed-stage remediation support, and sole-workspace-manager approval fallback in `remediation/governance.py`.
+- **Comprehensive Project Documentation:** Added full architectural, user, AI, pipeline, integration, deployment, governance, developer, and example documentation in `docs/`, `CONTRIBUTING.md`, [docs/COMPLETE_PROJECT_HANDBOOK.md](docs/COMPLETE_PROJECT_HANDBOOK.md), and 30 validated Mermaid diagrams in [docs/diagrams/ARCHITECTURE_DIAGRAMS.md](docs/diagrams/ARCHITECTURE_DIAGRAMS.md).
 
-- Added deterministic, versioned pipeline plans with eight logical phases and executable initialization, build, testing, and local artifact inventory.
-- Added a separate execution broker, worker enrollment and stage leases, durable job state, retry history, scoped vault redemption, genuine logs and artifacts, and SSE replay.
-- Added the interactive pipeline builder, native workflow export, execution detail and metrics, onboarding steps 5, 6 and 8, and reproducible synthetic Git repositories.
-- Preserved the delivery gates for security scanning, remote execution qualification, and production deployment.
+### Changed
+- **Windows Setup Compatibility:** Added PowerShell parity scripts (`infra/scripts/setup-dev.ps1`, `infra/scripts/run-fixture-worker.ps1`, `infra/scripts/update-scanner-databases.ps1`) with LF line endings and OpenSSL/.NET TLS cert generation.
+- **AI Provider Streamlining:** Removed the bundled `ollama` container from `compose.yaml` while retaining the `ollama`, `lm-studio`, `openrouter`, `openai`, `gemini`, `anthropic`, `deepseek`, `groq`, `azure-openai`, and SSRF-allowlisted `compatible` protocol adapters in `services/api/devsecops/agents/providers.py`.
+- **Workspace Onboarding Gate:** Enforced setup wizard guidance on dashboard until at least one repository provider (GitHub/GitLab) and enabled AI provider are connected.
 
-## Phase 4
+---
 
-- Added isolated defensive scanner stages, tool metadata, and real advisory and SBOM reporting.
-- Added normalized project-scoped findings, cross-scanner observations, sanitized exports, and audited triage.
-- Added Security Center, run report views, workspace policy controls, and fail-closed packaging gates.
-- Verified all supported scanner adapters with the private fixture, including passive ZAP on recorded loopback traffic. Retained repeated finding locations and verified that unresolved critical findings and missing required coverage block packaging.
+## Historical Phase Milestones (Approved Phases 1–6 & GitHub BYO Migration)
 
-## Phase 5
+### GitHub Actions & BYO AI Migration (Migration `20261210_15`)
+- Added native 8-phase GitHub Actions YAML compiler and `actionlint 1.7.12` validation (`services/api/devsecops/pipelines/github_workflow.py`).
+- Added immutable workflow revisions, installation-scoped dispatch, webhook delivery deduplication (`github_app_deliveries`), artifact zip ingestion, and reconciliation workers.
+- Added multi-provider AI catalog (`ai_model_providers`), per-agent overrides, project external-sharing flags (`ai_project_sharing`), usage/cost ledgers, and versioned embedding reindexing (`pgvector`).
 
-- Added a durable, project-scoped investigation ledger, specialized agent task graphs, scoped evidence, provider budgets and a private model gateway.
-- Added local Ollama and hosted protocol adapters, authenticated MCP evidence tools, pgvector retrieval and versioned memory.
-- Added AI Agents, investigation workspaces, a contextual assistant, model settings and pipeline and Security Center investigation actions.
+### Phase 7 Foundation (`20261210_10` – `20261210_11`)
+- Implemented Release provenance ledgers (`delivery_releases`) and Deployment targets/rollouts/OIDC authorizations (`delivery_targets`, `delivery_deployments`, `delivery_approvals`, `delivery_events`, `delivery_authorizations`), plus optional `delivery-broker` profile.
 
-## Phase 6
+### Phase 6 — Governed Remediation & Independent Verification (`20261210_09`)
+- Added proposal generation, deterministic Git diff validation, isolated `remediation-writer` bare Git store, immutable SHA-256 approval digests, and post-apply re-verification loops.
 
-Added the private remediation workspace, bounded Ollama patch generation, project-scoped approval ledger, isolated local Git writer, immutable pipeline validation, independent outcome verification and reviewed finding dispositions. External qualifications remain linked from the [Phase 6 report](docs/phase6-remediation.md).
+### Phase 5 — Multi-Agent AI & RAG (`20261210_08`)
+- Added async `ai_tasks` orchestration queue, 8 read-only agents, 17 MCP tools at `/ai/mcp`, `pgvector` hybrid semantic/keyword RAG memory, and scoped streaming assistant.
 
-## GitHub Actions and BYO model architecture migration
+### Phase 4 — Unified Security Center (`20261210_05` – `20261210_06`)
+- Added 10 offline/container scanners + Snyk adapter, canonical findings deduplication, secret redaction, missing-coverage gating, and organization scan policies.
 
-- Completed `20261210_15` migration covering full 8-phase / 10-scanner (`semgrep`, `bandit`, `gosec`, `gitleaks`, `trivy`, `grype`, `hadolint`, `syft`, `zap`, optional `snyk`) GitHub Actions workflow generation validated with `actionlint`, plus approved Go runtime series `1.20`–`1.26`.
-- Added signed GitHub App webhooks (`/webhooks/github/app/{connection_id}`), delivery deduplication (`github_app_deliveries`), event ordering & API rate-limit backoff, missed-run reconciliation, and automatic remote execution enrollment (`github_enroll_remote_run`).
-- Added SARIF 2.1.0, Snyk JSON, SPDX SBOM, Cobertura/Istanbul/Go coverage, container image metadata, and deployment verification ingestion with hardened ZIP extraction (traversal/symlink/compression-ratio checks) and delayed vs available log distinction.
-- Implemented GitHub-based remediation (pinned commit file retrieval, isolated PR creation & status sync, GitHub Actions validation run, before/after verification) and backend-enforced GitHub OIDC deployment authorization (`/deployments/github/{authorize,report}`) bound to 13 fields with `jti` anti-replay.
-- Added 3 local AI connection modes (`same_host`, `private_network`, `remote_tunnel`), non-mutating model discovery, live `/v1/probe-model` verification states, explicit per-agent model overrides, and per-variable GitHub secret/variable sync status & deletion.
-- Carried forward external live-GitHub acceptance gates pending an authorized GitHub App installation and private demo repository. See [verification report](docs/github-actions-byo-report.md).
+### Phase 3 — Visual Pipeline Builder & Fixture Runtime (`20261210_04`)
+- Added DAG stage graph, `execution_policies`, `executor` lease broker, `xterm.js` streaming logs, and GitHub/GitLab YAML exporters.
+
+### Phase 2 — Repository Providers & Project Onboarding (`20261210_02`)
+- Added GitHub/GitLab encrypted connections, repository detector v2.0.0, versioned environment variables, and secret audit logs.
+
+### Phase 1 — Multi-Tenant Foundation (`20261210_01`)
+- Added Argon2id auth, cookie sessions, RBAC workspaces, PostgreSQL forced Row-Level Security, and audited governance logs.

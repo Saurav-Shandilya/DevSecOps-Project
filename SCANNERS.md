@@ -1,69 +1,31 @@
-# Scanner operations
+# Security Scanners and Governance Rules — DevSecOps Project
 
-## Local verification
+DevSecOps Project integrates ten containerized static, secret, dependency, container, SBOM, and passive dynamic analysis scanners plus optional external Snyk support. All findings are normalized into a canonical schema (`security_findings`) scoped strictly to `(organization_id, project_id)` with automated secret redaction and coverage enforcement.
 
-The scanner image is separate from the API and its worker broker. Build it on the runner host and prepare public advisory data before starting the network-disabled fixture jobs.
+For complete guides, see [docs/pipelines/SECURITY_SCANNERS.md](docs/pipelines/SECURITY_SCANNERS.md), [docs/user-guide/SECURITY_CENTER.md](docs/user-guide/SECURITY_CENTER.md), and [docs/developer-guide/ADDING_SCANNERS.md](docs/developer-guide/ADDING_SCANNERS.md).
 
-```bash
-./infra/scripts/setup-dev.sh
-docker compose up --build --wait
-docker build -f services/worker/Dockerfile.scanners -t devsecops-scanners:phase4 .
-docker pull ghcr.io/zaproxy/zaproxy:2.17.0
-./infra/scripts/update-scanner-databases.sh
-./infra/scripts/run-fixture-worker.sh
-```
+## Inventory & Pinned Versions
 
-On Windows PowerShell, use `.\infra\scripts\setup-dev.ps1`, `.\infra\scripts\update-scanner-databases.ps1`, and `.\infra\scripts\run-fixture-worker.ps1`.
+Verified from [services/api/devsecops/pipelines/github_workflow.py](services/api/devsecops/pipelines/github_workflow.py), [services/worker/Dockerfile.scanners](services/worker/Dockerfile.scanners), and [services/worker/runner.py](services/worker/runner.py):
 
-In the dashboard, open **Import & deploy**, choose **Try a synthetic repository**, then select **Synthetic security coverage**. Analyze the pinned commit and approve the Python build and test configuration. The scanner stages appear in the pipeline graph with detection evidence. Check **Security** on the execution and **Security Center** in the workspace to inspect sanitized JSON reports, matched advisories, source locations, and the CycloneDX component inventory. Use the workspace policy to require specific scanners or block on a severity threshold.
+| Scanner Key | Category | Pinned Version | Native GitHub Actions Image | Purpose |
+| --- | --- | --- | --- | --- |
+| `semgrep` | Source SAST | `1.145.0` | `semgrep/semgrep:1.145.0` | Multi-language static application security rules (`p/default` in GH / `local-sast.yml` offline) |
+| `bandit` | Python SAST | `1.9.2` | `python:3.12-slim-bookworm` + `bandit==1.9.2` | Python AST vulnerability checks (`--ignore-nosec`) |
+| `gosec` | Go SAST | `2.22.11` | `securego/gosec:2.22.11` | Go AST security inspection (`-nosec=true`) |
+| `gitleaks` | Secret Detection | `8.24.3` | `ghcr.io/gitleaks/gitleaks:v8.24.3` | Regex/entropy secret detection with `--redact=100` |
+| `trivy` | SCA & Config | `0.67.2` | `aquasec/trivy:0.67.2` | Filesystem dependencies (`vuln`) & IaC (`misconfig`) |
+| `trivy-image` | Container Image | `0.67.2` | `aquasec/trivy:0.67.2` | OCI image vulnerability inspection bound to `subject_digest` |
+| `grype` | Filesystem SCA | `0.121.3` | `anchore/grype:v0.121.3` | Secondary dependency CVE cross-check against `dir:/src` |
+| `grype-image` | Container Image | `0.121.3` | `anchore/grype:v0.121.3` | OCI image vulnerability cross-check |
+| `hadolint` | Container Lint | `v2.14.0` | `hadolint/hadolint:v2.14.0` | Dockerfile best-practice & security lint (`--disable-ignore-pragma`) |
+| `syft` | SBOM | `v1.54.1` | `anchore/syft:v1.54.1` | Generates CycloneDX (`sbom.cdx.json`) & SPDX (`sbom.spdx.json`) |
+| `zap` | Passive DAST | `2.16.1` (GH) / `2.17.0` (Worker) | `ghcr.io/zaproxy/zaproxy:2.16.1` | Passive HTTP security header/cookie/info checks against preview container |
+| `snyk` | Optional External SCA | `1.1296.2` | `snyk/snyk:linux` | Enabled only when `snyk_enabled=true` and `SNYK_TOKEN` is provisioned |
 
-```bash
-python3 examples/phase4/verify_scans.py --destination /tmp/phase4-source-evidence
-```
+## Normalization, Redaction & Coverage Enforcement
 
-To verify image and passive HTTP coverage, use a clean private fixture worker with both catalogs configured. Prepare a directory and an archive of an approved fixture image already present on the host.
-
-```bash
-scan_fixture_dir=$(mktemp -d)
-printf '%s\n' "$scan_fixture_dir"
-mkdir "$scan_fixture_dir/oci" "$scan_fixture_dir/har"
-docker image save -o "$scan_fixture_dir/image.tar" alpine:3.20
-DEVSECOPS_OCI_CATALOG="$scan_fixture_dir/oci" \
-DEVSECOPS_HAR_CATALOG="$scan_fixture_dir/har" \
-  ./infra/scripts/run-fixture-worker.sh
-```
-
-Run the matching verification in a second terminal using the same directory path. The script records an ordinary GET to a loopback-only preview and binds the captured traffic and image archive to the selected project and commit. The image archive is scanned offline. ZAP imports recorded exchanges in safe mode with `sendRequests=false`. [ZAP Import/Export documentation](https://www.zaproxy.org/docs/desktop/addons/import-export/)
-
-```bash
-scan_fixture_dir=/tmp/replace-with-the-printed-directory
-python3 examples/phase4/verify_scans.py --destination docs/evidence/phase4 \
-  --oci-catalog "$scan_fixture_dir/oci" --fixture-image "$scan_fixture_dir/image.tar" \
-  --har-catalog "$scan_fixture_dir/har"
-```
-
-## Coverage and qualification
-
-| Scanner | Local adapter | Inputs |
-| --- | --- | --- |
-| Semgrep | Source JSON | Pinned local rule set and bounded repository snapshot |
-| Bandit | Source JSON | Snapshot with Python source |
-| Gosec | Source JSON | Go modules with locally available dependencies |
-| Gitleaks | Redacted directory JSON | Pinned source tree and centrally configured rules |
-| Trivy | Filesystem JSON | Manifest or lockfile and a current offline advisory database |
-| Grype | Filesystem JSON | Cataloged source dependencies and a current offline advisory database |
-| Hadolint | Dockerfile JSON | Detected Dockerfile path inside the snapshot |
-| Syft | CycloneDX JSON | Source tree and detected dependency manifests |
-| Trivy and Grype image modes | Offline archive JSON | Operator-approved image archive bound to the organization, project and commit |
-| OWASP ZAP | Passive JSON | Operator-approved capture of ordinary HTTP traffic from one private preview origin |
-| Snyk | Optional connector pending | Operator-approved external integration and scoped credentials |
-
-Scanner tags are pinned in the Dockerfile. Available registry digests are pinned for the fetched image layers, and report provenance records the runtime image ID. Dependency scans with missing, invalid, or old advisory metadata cannot satisfy a required check. The host refreshes the public database cache separately from repository jobs. The sandbox accesses that cache read-only and has no network.
-
-The scanner JSON is accepted only from the fenced worker attempt. Stored results are a field-allowlisted projection linked to the raw input's checksum. Raw match strings, source excerpts, remediation payloads, HTTP evidence bodies, and integration credentials are kept out of the database, logs, exports and UI. Exported JSON retains normalized findings, version and ruleset information, and the SBOM component inventory. The platform never closes a finding simply because it disappears from a subsequent run.
-
-The production runner, remote provider execution, OCI artifact delivery, and passive preview integration retain their own qualification requirements. Scanner evidence can inform future proposals. Security scanning performs no automatic code changes or risk suppression.
-
-## GitHub Actions reports
-
-Managed workflows select Semgrep, Bandit, Gosec, Gitleaks, Trivy filesystem, Grype, Hadolint and Syft from the approved graph. The runner uploads attempt-named artifacts. The reconciler checks the workflow blob at the recorded commit, job conclusion, artifact checksum where present, bounded archive members and scanner provenance before invoking the existing parser. Vulnerability advisory metadata must be fresh to satisfy mandatory coverage. Check the [migration report](docs/github-actions-byo-report.md) for image scan, dynamic scan, SARIF, coverage and external qualification status.
+1. **Allowlisted Projection Only (`parsers.py`):** Raw source code snippets and secret payloads are stripped before persistence. Only structured identifiers (`scanner`, `category`, `rule`, `severity`, `file`, `line`, `cwe`, `advisories`, `package`, `installed`, `fixed`, `purl`) are stored.
+2. **Inline Ignore Directives Disabled:** `--ignore-nosec` (Bandit), `-nosec=true` (Gosec), `--disable-nosem` (Semgrep), `--ignore-gitleaks-allow` (Gitleaks), and `--disable-ignore-pragma` (Hadolint) prevent silent suppression inside source code. Finding exceptions must go through governed review in `remediation_finding_reviews` with expiration timestamps.
+3. **Provenance & Database Freshness:** Every report persists `image_digest`, `scanner` version, `ruleset` SHA-256 (offline), and `database_updated_at` (with max database age guards of `72h` for Trivy and `120h` for Grype in fixture execution).
+4. **Missing Coverage Blocks False Green Signals:** If a mandatory scanner is unavailable, timed out, or lacks comparable coverage before/after remediation, policy gates mark the run blocked rather than passing silently.

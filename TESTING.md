@@ -263,3 +263,13 @@ The [migration report](docs/github-actions-byo-report.md) records M1–M10 accep
 - Native 8-phase / 10-scanner workflow sample (`docs/generated-workflow-sample.yml`, 450 lines): validated cleanly with `actionlint 1.7.12`.
 - Frontend (`apps/web`): `npm run check`, `npm run lint`, `npm test -- --run` (**4 passed** Vitest tests), and `npm run build` all exited `0`.
 - Browser regression (`apps/web` `npx playwright test --reporter=list` against `https://localhost:8443`): **6 passed, 7 skipped** (the 7 skipped tests require optional `DEVSECOPS_LIVE_AI=1` / `DEVSECOPS_LIVE_WORKER=1` / public GitLab live env flags), including live Chromium verification of Go `1.22` (`golang:1.22-bookworm`) in Pipeline Builder, live Ollama connection/probe & 3 local AI connection modes in AI Providers, Agent routing, and Environments governance, with PNG captures in `docs/screenshots/github-byo/`.
+
+
+## Continuous Integration & Terminal Control Plane Verification
+
+The repository's GitHub Actions CI/CD workflow ([.github/workflows/deploy-ec2.yml](.github/workflows/deploy-ec2.yml)) runs automated verification on every push to `main`:
+
+- **Web Quality Gate (`apps/web`):** `npm ci`, `npm run lint` (`ESLint 9.39.2`), `npm test` (`Vitest 4.1.12` — 4 tests in `src/components/shared.test.tsx`), and `npm run build` (`tsc --noEmit` + `vite build`).
+- **Backend Quality Gate (`services/api` and `migrations`):** `python -m compileall -q services/api migrations` and `ruff check services/api migrations`.
+- **Additional Test Suites Observed in Repository:** Backend pytest suite (`services/api/tests/`: 57 `def test_` functions across `test_foundation.py`, `test_github_byo.py`, `test_phase2.py`, `test_phase3.py`, `test_phase4.py`, `test_phase5.py`, `test_phase6.py`) and Playwright E2E specs (`apps/web/tests/`: 13 tests across 7 `.spec.ts` files).
+- **Documentation Validation:** Automated static checks covering internal Markdown links, screenshot asset references, Mermaid block syntax, `.env.example` variable names, API paths, and credential redaction are recorded in [docs/DOCUMENTATION_VALIDATION_REPORT.md](docs/DOCUMENTATION_VALIDATION_REPORT.md).
