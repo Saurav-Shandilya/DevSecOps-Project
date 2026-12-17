@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DevSecOps Project — Team Presentation Deck</title>
+  <style>
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 13.333in;
+      background: #0F172A;
+      font-family: "Segoe UI", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #0F172A;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      padding: 0.48in 0.58in 0.42in 0.58in;
+      background: #F8FAFC;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .slide.dark {
+      background: linear-gradient(135deg, #0B1324 0%, #111C31 55%, #0F172A 100%);
+      color: #F8FAFC;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .slide.dark .topbar {
+      border-bottom-color: #1E293B;
+    }
+    .kicker {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #2563EB;
+    }
+    .slide.dark .kicker {
+      color: #60A5FA;
+    }
+    .slide-meta {
+      font-size: 9.5pt;
+      color: #64748B;
+      font-family: "Cascadia Mono", "Consolas", monospace;
+    }
+    .slide.dark .slide-meta {
+      color: #94A3B8;
+    }
+    h1 {
+      font-size: 32pt;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 21pt;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #0F172A;
+      margin-bottom: 6px;
+    }
+    .slide.dark h2 {
+      color: #F8FAFC;
+    }
+    h3 {
+      font-size: 12.5pt;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #1E293B;
+    }
+    .slide.dark h3 {
+      color: #E2E8F0;
+    }
+    p.lead {
+      font-size: 12.5pt;
+      color: #475569;
+      line-height: 1.42;
+      margin-bottom: 12px;
+    }
+    .slide.dark p.lead {
+      color: #CBD5E1;
+    }
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .grid-2-right {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 13px 15px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .slide.dark .card {
+      background: rgba(30, 41, 59, 0.72);
+      border-color: #334155;
+    }
+    .card.accent-left {
+      border-left: 4px solid #2563EB;
+    }
+    .card.green-left {
+      border-left: 4px solid #16A34A;
+    }
+    .card.amber-left {
+      border-left: 4px solid #D97706;
+    }
+    .card.red-left {
+      border-left: 4px solid #DC2626;
+    }
+    ul {
+      padding-left: 16px;
+      font-size: 10.5pt;
+      line-height: 1.44;
+      color: #334155;
+    }
+    .slide.dark ul {
+      color: #CBD5E1;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    strong {
+      color: #0F172A;
+    }
+    .slide.dark strong {
+      color: #FFFFFF;
+    }
+    code {
+      font-family: "Cascadia Mono", "Consolas", monospace;
+      font-size: 9.2pt;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .slide.dark code {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93C5FD;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 9.2pt;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .badge.green {
+      background: #DCFCE7;
+      color: #166534;
+      border-color: #BBF7D0;
+    }
+    .badge.amber {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+    .badge.slate {
+      background: #E2E8F0;
+      color: #334155;
+      border-color: #CBD5E1;
+    }
+    .slide.dark .badge {
+      background: rgba(37, 99, 235, 0.25);
+      color: #93C5FD;
+      border-color: rgba(96, 165, 250, 0.4);
+    }
+    .slide.dark .badge.green {
+      background: rgba(22, 163, 74, 0.22);
+      color: #86EFAC;
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.6pt;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th {
+      background: #F1F5F9;
+      text-align: left;
+      padding: 7px 10px;
+      font-weight: 700;
+      color: #0F172A;
+      border-bottom: 1.5px solid #CBD5E1;
+    }
+    td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      color: #334155;
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .shot-box {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .shot-box img {
+      width: 100%;
+      max-height: 3.9in;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto;
+    }
+    .shot-caption {
+      font-size: 8.8pt;
+      color: #64748B;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+    .two-shots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .two-shots img {
+      max-height: 2.3in;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #E2E8F0;
+      padding-top: 7px;
+      font-size: 8.8pt;
+      color: #64748B;
+    }
+    .slide.dark .footer {
+      border-top-color: #1E293B;
+      color: #94A3B8;
+    }
+    .mono {
+      font-family: "Cascadia Mono", "Consolas", monospace;
+    }
+    .svg-wrap {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .stat-card {
+      text-align: center;
+      padding: 12px 10px;
+    }
+    .stat-num {
+      font-size: 24pt;
+      font-weight: 800;
+      color: #2563EB;
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 9.5pt;
+      color: #475569;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide dark">
+    <div class="topbar">
+      <span class="kicker">Team Architecture &amp; Engineering Briefing</span>
+      <span class="slide-meta">Commit 96bd9fe · Schema 20261210_15</span>
+    </div>
+    <div class="content" style="justify-content: center; gap: 18px;">
+      <div class="badge-row">
+        <span class="badge">React 19 + TypeScript</span>
+        <span class="badge">FastAPI 0.166 + PostgreSQL 18 + pgvector</span>
+        <span class="badge green">Native GitHub Actions + 10 OSS Scanners</span>
+        <span class="badge">8 AI Agents + 17 MCP Tools</span>
+      </div>
+      <h1 style="font-size: 40pt; margin-top: 6px;">DevSecOps Project</h1>
+      <p class="lead" style="font-size: 16pt; max-width: 10.5in; color: #E2E8F0;">
+        Agentic AI-powered DevSecOps control plane combining deterministic repository analysis, visual DAG pipeline construction, native GitHub Actions execution, multi-scanner security normalization, evidence-cited AI triage, and human-governed remediation verification.
+      </p>
+      <div class="grid-3" style="margin-top: 10px;">
+        <div class="card">
+          <h3>Closed-Loop Lifecycle</h3>
+          <p style="font-size: 10pt; color: #CBD5E1; line-height: 1.45;">
+            <strong style="color:#60A5FA;">Detect &rarr; Analyze &rarr; Plan &rarr; Remediate &rarr; Verify &rarr; Learn</strong><br/>
+            No AI claim without MCP evidence IDs. No fix closes without human approval &amp; fresh rerun verification.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Repository &amp; Live Demo</h3>
+          <p style="font-size: 9.8pt; color: #CBD5E1; line-height: 1.5;">
+            <strong>GitHub:</strong> <code>Saurav-Shandilya/DevSecOps-Project</code><br/>
+            <strong>AWS Live URL:</strong> <code>https://3.108.172.154:8443/</code><br/>
+            <strong>CLI &amp; Web Terminal:</strong> <code>./devsecops-cli</code> &amp; <code>/terminal</code>
+          </p>
+        </div>
+        <div class="card">
+          <h3>Engineering Discipline</h3>
+          <p style="font-size: 9.8pt; color: #CBD5E1; line-height: 1.5;">
+            <strong>10</strong> isolated Docker Compose containers<br/>
+            <strong>67</strong> PostgreSQL tables with forced RLS<br/>
+            <strong>License:</strong> None configured yet (explicit notice)
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Presentation Deck for Team Preparation</span>
+      <span>Slide 1 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM STATEMENT -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">01 · Problem Statement</span>
+      <span class="slide-meta">Why Traditional CI/CD &amp; AppSec Workflows Stall Teams</span>
+    </div>
+    <div class="content">
+      <div>
+        <h2>Challenges Solved by DevSecOps Project</h2>
+        <p class="lead">Engineering teams already have CI runners and open-source scanners—what breaks is the disconnected orchestration, triage, governance, and verification loop between them.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card red-left">
+          <h3>1. Repetitive YAML Boilerplate</h3>
+          <ul>
+            <li>Developers write and debug fragile workflow YAML repeatedly per repo.</li>
+            <li>Missing static checks lead to broken CI pushes and slow feedback loops.</li>
+            <li>Different teams reinvent build, test, and container steps inconsistently.</li>
+          </ul>
+        </div>
+        <div class="card red-left">
+          <h3>2. Fragmented Security Scanners</h3>
+          <ul>
+            <li><code>Semgrep</code>, <code>Bandit</code>, <code>Gosec</code>, <code>Gitleaks</code>, <code>Trivy</code>, <code>Grype</code>, <code>Hadolint</code>, <code>Syft</code>, and <code>ZAP</code> emit incompatible schemas.</li>
+            <li>Developers misuse inline suppressions (<code># nosec</code>) hiding real risks.</li>
+            <li>Broken scanners or stale CVE DBs silently produce false-green builds.</li>
+          </ul>
+        </div>
+        <div class="card red-left">
+          <h3>3. Blind Manual Triage</h3>
+          <ul>
+            <li>Failed builds force manual digging through long raw console logs.</li>
+            <li>No cross-run linkage connecting recent commits, dependencies, and prior fixes.</li>
+            <li>Teams repeat debugging of recurring build, Dockerfile, and CVE failures.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card amber-left">
+          <h3>4. Unsafe AI Coding Assistants</h3>
+          <ul>
+            <li>Passing raw source repos or unredacted logs to external LLMs risks credential leaks.</li>
+            <li>Unconstrained AI assistants can hallucinate root causes without evidence citations or push untested code.</li>
+          </ul>
+        </div>
+        <div class="card amber-left">
+          <h3>5. Missing Verification &amp; Tenant Governance</h3>
+          <ul>
+            <li>Patch bots open PRs without confirming whether unchanged tests pass or scanner coverage stayed intact.</li>
+            <li>Placing PATs, DB credentials, and AI keys inside one monolith breaks least-privilege isolation.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Problem Analysis</span>
+      <span>Slide 2 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: PROPOSED SOLUTION & CLOSED LOOP -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">02 · Proposed Solution &amp; Differentiation</span>
+      <span class="slide-meta">Control Plane Intelligence + Human-Governed Verification</span>
+    </div>
+    <div class="content">
+      <div>
+        <h2>Closed-Loop, Evidence-Driven DevSecOps Control Plane</h2>
+        <p class="lead">Instead of replacing GitHub Actions, <strong>DevSecOps Project</strong> acts as the intelligent governance control plane above it.</p>
+      </div>
+      <div class="svg-wrap" style="padding: 14px 12px;">
+        <svg viewBox="0 0 1120 135" width="100%" height="118">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+            </marker>
+          </defs>
+          <!-- 6 Steps -->
+          <rect x="10" y="18" width="155" height="92" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <text x="87" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1E40AF">1. DETECT</text>
+          <text x="87" y="65" text-anchor="middle" font-size="10.5" fill="#334155">Repo Detector v2.0</text>
+          <text x="87" y="81" text-anchor="middle" font-size="10.5" fill="#334155">10 OSS Scanners</text>
+          <text x="87" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Job Logs &amp; SBOMs</text>
+
+          <line x1="165" y1="64" x2="195" y2="64" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="198" y="18" width="155" height="92" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <text x="275" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1E40AF">2. ANALYZE</text>
+          <text x="275" y="65" text-anchor="middle" font-size="10.5" fill="#334155">8 AI Agents</text>
+          <text x="275" y="81" text-anchor="middle" font-size="10.5" fill="#334155">17 Read-Only MCP</text>
+          <text x="275" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Cited Observations</text>
+
+          <line x1="353" y1="64" x2="383" y2="64" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="386" y="18" width="155" height="92" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+          <text x="463" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#1E40AF">3. PLAN</text>
+          <text x="463" y="65" text-anchor="middle" font-size="10.5" fill="#334155">8-Phase DAG Builder</text>
+          <text x="463" y="81" text-anchor="middle" font-size="10.5" fill="#334155">actionlint Verified</text>
+          <text x="463" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Org Scan Policy Gates</text>
+
+          <line x1="541" y1="64" x2="571" y2="64" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="574" y="18" width="160" height="92" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+          <text x="654" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">4. REMEDIATE</text>
+          <text x="654" y="65" text-anchor="middle" font-size="10.5" fill="#334155">Unified Diff + Git Tree</text>
+          <text x="654" y="81" text-anchor="middle" font-size="10.5" fill="#334155">SHA-256 Human Gate</text>
+          <text x="654" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Isolated PR Branch</text>
+
+          <line x1="734" y1="64" x2="764" y2="64" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="767" y="18" width="160" height="92" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+          <text x="847" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#166534">5. VERIFY</text>
+          <text x="847" y="65" text-anchor="middle" font-size="10.5" fill="#334155">Fresh CI Rerun</text>
+          <text x="847" y="81" text-anchor="middle" font-size="10.5" fill="#334155">Before vs After Diff</text>
+          <text x="847" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Coverage Integrity</text>
+
+          <line x1="927" y1="64" x2="957" y2="64" stroke="#2563EB" stroke-width="2.5" marker-end="url(#arr)"/>
+
+          <rect x="960" y="18" width="150" height="92" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+          <text x="1035" y="44" text-anchor="middle" font-size="13" font-weight="800" fill="#5B21B6">6. LEARN</text>
+          <text x="1035" y="65" text-anchor="middle" font-size="10.5" fill="#334155">Verified Outcome Only</text>
+          <text x="1035" y="81" text-anchor="middle" font-size="10.5" fill="#334155">pgvector + FTS Index</text>
+          <text x="1035" y="97" text-anchor="middle" font-size="10.5" fill="#334155">Project-Scoped RAG</text>
+        </svg>
+      </div>
+      <div class="grid-3">
+        <div class="card accent-left">
+          <h3>Zero-Trust Secret Isolation</h3>
+          <p style="font-size: 9.8pt; color: #334155; line-height: 1.4;">Dedicated <code>vault</code> container applies AES-256-GCM AAD sealing. Plaintext PATs, env secrets, and AI keys never reach browser UI, logs, or LLM prompts.</p>
+        </div>
+        <div class="card green-left">
+          <h3>Bring Your Own AI (BYO AI)</h3>
+          <p style="font-size: 9.8pt; color: #334155; line-height: 1.4;">10 adapters (<code>OpenRouter</code>, <code>OpenAI</code>, <code>Gemini</code>, <code>Anthropic</code>, <code>DeepSeek</code>, <code>Groq</code>, <code>Azure</code>, <code>Ollama</code>, <code>LM Studio</code>, <code>Compatible</code>) with per-agent overrides &amp; fallbacks.</p>
+        </div>
+        <div class="card accent-left">
+          <h3>Dual Interface Control</h3>
+          <p style="font-size: 9.8pt; color: #334155; line-height: 1.4;">Operate seamlessly via React 19 UI (visual DAG + Monaco + charts) or Terminal Control Plane (<code>./devsecops-cli</code> &amp; Web <code>/terminal</code>).</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Solution Overview</span>
+      <span>Slide 3 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SYSTEM ARCHITECTURE & NETWORK ZONES -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">03 · System Architecture &amp; Trust Boundaries</span>
+      <span class="slide-meta">10 Runtime Services · 5 Segmented Docker Compose Networks</span>
+    </div>
+    <div class="content">
+      <h2>Microservice Control Plane Topology</h2>
+      <div class="svg-wrap" style="padding: 12px;">
+        <svg viewBox="0 0 1140 345" width="100%" height="325">
+          <defs>
+            <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <!-- Network Zones -->
+          <rect x="8" y="10" width="180" height="325" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-dasharray="5,4"/>
+          <text x="98" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">ZONE 1: EDGE NETWORK</text>
+
+          <rect x="200" y="10" width="510" height="325" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-dasharray="5,4"/>
+          <text x="455" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#1D4ED8">ZONE 2: INTERNAL SERVICES (internal: true)</text>
+
+          <rect x="722" y="10" width="195" height="325" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-dasharray="5,4"/>
+          <text x="819" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">ZONE 3: DATA (internal)</text>
+
+          <rect x="930" y="10" width="200" height="325" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-dasharray="5,4"/>
+          <text x="1030" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">ZONES 4–5: EGRESS</text>
+
+          <!-- Edge Boxes -->
+          <rect x="26" y="65" width="144" height="58" rx="8" fill="#0F172A"/>
+          <text x="98" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">User / CLI</text>
+          <text x="98" y="107" text-anchor="middle" font-size="9.5" fill="#93C5FD">Browser or devsecops-cli</text>
+
+          <rect x="26" y="175" width="144" height="72" rx="8" fill="#2563EB"/>
+          <text x="98" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">web (Nginx 1.28)</text>
+          <text x="98" y="218" text-anchor="middle" font-size="9.5" fill="#DBEAFE">HTTPS :8443 + Strict CSP</text>
+          <text x="98" y="233" text-anchor="middle" font-size="9.5" fill="#DBEAFE">React 19 SPA + SSE Proxy</text>
+
+          <line x1="98" y1="123" x2="98" y2="173" stroke="#475569" stroke-width="2" marker-end="url(#arw)"/>
+
+          <!-- Control Plane Services -->
+          <rect x="220" y="60" width="210" height="70" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+          <text x="325" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#1E40AF">api (FastAPI 0.166)</text>
+          <text x="325" y="101" text-anchor="middle" font-size="9.5" fill="#475569">Auth, Projects, Pipelines, Security</text>
+          <text x="325" y="116" text-anchor="middle" font-size="9.5" fill="#475569">Webhooks, MCP Server, Reconciler</text>
+
+          <rect x="465" y="55" width="220" height="55" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+          <text x="575" y="77" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5B21B6">vault (AES-256-GCM)</text>
+          <text x="575" y="94" text-anchor="middle" font-size="9.5" fill="#475569">Sole holder of VAULT_MASTER_KEY · Zero DB</text>
+
+          <rect x="465" y="128" width="220" height="55" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+          <text x="575" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E40AF">source (SCM Broker)</text>
+          <text x="575" y="167" text-anchor="middle" font-size="9.5" fill="#475569">Detector v2 Tarballs · Sync · Dispatch</text>
+
+          <rect x="220" y="160" width="210" height="60" rx="8" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>
+          <text x="325" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F766E">executor (Worker Broker)</text>
+          <text x="325" y="201" text-anchor="middle" font-size="9.5" fill="#475569">45s Worker &amp; 35s Secret Leases</text>
+
+          <rect x="220" y="245" width="210" height="68" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+          <text x="325" y="270" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5B21B6">ai-worker (Async Agents)</text>
+          <text x="325" y="287" text-anchor="middle" font-size="9.5" fill="#475569">8 Agents · MCP · pgvector Indexer</text>
+
+          <rect x="465" y="200" width="220" height="54" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="575" y="222" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400E">remediation-writer</text>
+          <text x="575" y="239" text-anchor="middle" font-size="9.5" fill="#475569">Isolated Bare Git Index &amp; Tree Checks</text>
+
+          <rect x="465" y="268" width="220" height="54" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+          <text x="575" y="290" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5B21B6">ai-gateway (LLM Proxy)</text>
+          <text x="575" y="307" text-anchor="middle" font-size="9.5" fill="#475569">SSRF Guard · Only Redeems AI Keys</text>
+
+          <!-- Data Boxes -->
+          <rect x="738" y="80" width="164" height="82" rx="8" fill="#065F46"/>
+          <text x="820" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">PostgreSQL 18</text>
+          <text x="820" y="123" text-anchor="middle" font-size="10" fill="#A7F3D0">pgvector 0.8.2 + FTS</text>
+          <text x="820" y="139" text-anchor="middle" font-size="9.5" fill="#A7F3D0">67 Tables · Forced RLS</text>
+
+          <rect x="738" y="195" width="164" height="68" rx="8" fill="#047857"/>
+          <text x="820" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Redis 7.4</text>
+          <text x="820" y="238" text-anchor="middle" font-size="9.5" fill="#D1FAE5">Rate Limits + SSE Wakeup</text>
+
+          <!-- Egress Boxes -->
+          <rect x="948" y="95" width="164" height="72" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="1030" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">GitHub &amp; GitLab</text>
+          <text x="1030" y="137" text-anchor="middle" font-size="9.5" fill="#475569">Actions Runners, Webhooks,</text>
+          <text x="1030" y="151" text-anchor="middle" font-size="9.5" fill="#475569">PRs, Logs, ZIP Artifacts</text>
+
+          <rect x="948" y="245" width="164" height="68" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <text x="1030" y="268" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">BYO AI Models</text>
+          <text x="1030" y="285" text-anchor="middle" font-size="9.5" fill="#475569">OpenRouter, OpenAI, Gemini,</text>
+          <text x="1030" y="299" text-anchor="middle" font-size="9.5" fill="#475569">Anthropic, Groq, Local</text>
+
+          <!-- Clean Orthogonal / Channel Arrows (Never crossing text) -->
+          <line x1="170" y1="210" x2="218" y2="95" stroke="#475569" stroke-width="2" marker-end="url(#arw)"/>
+          <!-- api -> vault & source -->
+          <line x1="430" y1="80" x2="463" y2="80" stroke="#475569" stroke-width="1.8" marker-end="url(#arw)"/>
+          <line x1="430" y1="115" x2="463" y2="152" stroke="#475569" stroke-width="1.8" marker-end="url(#arw)"/>
+          <!-- ai-worker -> ai-gateway -->
+          <line x1="430" y1="292" x2="463" y2="292" stroke="#475569" stroke-width="1.8" marker-end="url(#arw)"/>
+          <!-- ai-gateway & source -> vault (along clean channel x=702) -->
+          <polyline points="685,78 702,78" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+          <polyline points="685,152 702,152" fill="none" stroke="#7C3AED" stroke-width="1.6"/>
+          <polyline points="685,286 702,286 702,78" fill="none" stroke="#7C3AED" stroke-width="1.6" stroke-dasharray="4,2"/>
+          <!-- source & ai-gateway -> External Egress -->
+          <line x1="685" y1="142" x2="946" y2="132" stroke="#D97706" stroke-width="2" marker-end="url(#arw)"/>
+          <line x1="685" y1="300" x2="946" y2="286" stroke="#D97706" stroke-width="2" marker-end="url(#arw)"/>
+          <!-- api / executor / ai-worker -> Data Zone along horizontal corridors (y=44 top, y=190 mid, y=260 lower) -->
+          <polyline points="325,60 325,44 736,44 736,96" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arw)"/>
+          <polyline points="430,190 736,190 736,162" fill="none" stroke="#047857" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <polyline points="430,262 736,262 736,246" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#arw)"/>
+        </svg>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <strong>Least-Privilege Containers</strong>: Backend containers apply <code>cap_drop: [ALL]</code>, <code>no-new-privileges:true</code>, and non-root UIDs (<code>10001</code> / <code>65532</code>).
+        </div>
+        <div class="card">
+          <strong>Zero DB Bypass</strong>: Neither <code>vault</code>, <code>source</code>, <code>ai-gateway</code>, nor <code>remediation-writer</code> holds PostgreSQL credentials.
+        </div>
+        <div class="card">
+          <strong>Idempotent Migrations</strong>: One-shot <code>migrate</code> runs Alembic upgrades cleanly to <code>20261210_15</code> before <code>api</code> starts.
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Container &amp; Network Segmentation</span>
+      <span>Slide 4 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: VERIFIED TECH STACK -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">04 · Verified Technology Stack</span>
+      <span class="slide-meta">Pinned From package.json · requirements.txt · Dockerfiles · compose.yaml</span>
+    </div>
+    <div class="content">
+      <h2>Modern Production Stack (Zero Unverified Versions)</h2>
+      <div class="grid-4">
+        <div class="card accent-left">
+          <h3>Frontend UI</h3>
+          <ul>
+            <li><strong>React:</strong> <code>19.2.3</code></li>
+            <li><strong>TypeScript:</strong> <code>5.9.3</code></li>
+            <li><strong>Vite:</strong> <code>7.3.8</code></li>
+            <li><strong>Router:</strong> <code>7.18.7</code></li>
+            <li><strong>TanStack Query:</strong> <code>5.90.12</code></li>
+            <li><strong>Tailwind CSS:</strong> <code>4.1.18</code></li>
+            <li><strong>React Flow:</strong> <code>13.0.3</code></li>
+            <li><strong>Monaco Editor:</strong> <code>0.53.0</code></li>
+            <li><strong>Recharts:</strong> <code>3.11.3</code></li>
+            <li><strong>Fonts:</strong> Geist &amp; JetBrains Mono <code>5.2.8</code></li>
+          </ul>
+        </div>
+        <div class="card green-left">
+          <h3>Backend &amp; Crypto</h3>
+          <ul>
+            <li><strong>Python:</strong> <code>3.12-slim</code></li>
+            <li><strong>FastAPI:</strong> <code>0.166.0</code></li>
+            <li><strong>Uvicorn:</strong> <code>0.38.0</code></li>
+            <li><strong>SQLAlchemy:</strong> <code>2.0.45</code></li>
+            <li><strong>Alembic:</strong> <code>1.17.2</code></li>
+            <li><strong>psycopg:</strong> <code>3.3.2</code></li>
+            <li><strong>Argon2id:</strong> <code>25.1.0</code></li>
+            <li><strong>Cryptography:</strong> <code>51.0.1</code></li>
+            <li><strong>PyNaCl:</strong> <code>1.6.2</code></li>
+            <li><strong>actionlint:</strong> <code>1.7.12</code></li>
+          </ul>
+        </div>
+        <div class="card accent-left">
+          <h3>Data &amp; Infra</h3>
+          <ul>
+            <li><strong>PostgreSQL:</strong> <code>18</code></li>
+            <li><strong>pgvector:</strong> <code>0.8.2</code></li>
+            <li><strong>Redis:</strong> <code>7.4-alpine</code></li>
+            <li><strong>Nginx:</strong> <code>1.28-alpine</code></li>
+            <li><strong>Node Build:</strong> <code>22-bookworm</code></li>
+            <li><strong>AI Catalog:</strong> 10 provider protocols (OpenRouter, OpenAI, Gemini, Claude, DeepSeek, Groq, Azure, Ollama, LM Studio, Compatible)</li>
+          </ul>
+        </div>
+        <div class="card amber-left">
+          <h3>Scanners &amp; QA</h3>
+          <ul>
+            <li><strong>Semgrep:</strong> <code>1.145.0</code></li>
+            <li><strong>Bandit:</strong> <code>1.9.2</code></li>
+            <li><strong>Gosec:</strong> <code>2.22.11</code></li>
+            <li><strong>Gitleaks:</strong> <code>8.24.3</code></li>
+            <li><strong>Trivy:</strong> <code>0.67.2</code></li>
+            <li><strong>Grype:</strong> <code>0.121.3</code></li>
+            <li><strong>Hadolint:</strong> <code>v2.14.0</code></li>
+            <li><strong>Syft:</strong> <code>v1.54.1</code></li>
+            <li><strong>OWASP ZAP:</strong> <code>2.16.1 / 2.17.0</code></li>
+            <li><strong>QA:</strong> Pytest <code>9.0.2</code> · Ruff · Vitest <code>4.1</code> · Playwright <code>1.65</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Verified Dependency Matrix</span>
+      <span>Slide 5 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: WORKSPACE & ONBOARDING -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">05 · Multi-Tenant Workspaces &amp; Repository Onboarding</span>
+      <span class="slide-meta">Setup Gate · GitHub/GitLab Vault · Detector v2.0.0</span>
+    </div>
+    <div class="content">
+      <h2>Guided Onboarding &amp; Bounded Repository Detection</h2>
+      <div class="grid-2-wide">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>Mandatory Workspace Setup Gate</h3>
+            <ul>
+              <li>Workspaces enforce RBAC roles (<code>owner</code>, <code>admin</code>, <code>developer</code>, <code>viewer</code>).</li>
+              <li>Dashboard prompts users cleanly to connect <strong>GitHub / GitLab</strong> and configure an <strong>AI Provider</strong> before unlocking workflows.</li>
+              <li>Step-by-step token scope instructions prevent partial read-only errors.</li>
+            </ul>
+          </div>
+          <div class="card green-left">
+            <h3>Detector v2.0.0 (In-Memory Bounded Inspection)</h3>
+            <ul>
+              <li>Streams repository archives cleanly in memory (<code>24 MiB</code> compressed, <code>96 MiB</code> expanded, <code>8000</code> entries max) inside <code>source</code>.</li>
+              <li>Detects <strong>Go</strong>, <strong>JS/TS</strong>, <strong>Python</strong>, <strong>Java</strong>, <strong>Dockerfiles</strong>, <strong>Compose</strong>, and env references (<code>.env.example</code>, <code>os.Getenv</code>, <code>process.env</code>) without running untrusted code.</li>
+              <li>Masked secrets use AES-256-GCM versioning and bulk <code>.env</code> validation.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="two-shots">
+          <div class="shot-box">
+            <img src="../screenshots/phase1/overview-desktop.png" alt="Workspace Overview" />
+            <div class="shot-caption">Multi-Tenant Workspace Overview</div>
+          </div>
+          <div class="shot-box">
+            <img src="../screenshots/phase2/project-detection.png" alt="Project Detection" />
+            <div class="shot-caption">Detector v2.0 Stack Evidence</div>
+          </div>
+          <div class="shot-box" style="grid-column: span 2;">
+            <img src="../screenshots/phase2/repository-selection.png" alt="Repository Picker" style="max-height: 1.9in;" />
+            <div class="shot-caption">Live Connected Repository &amp; Branch Selection</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Phase 1 &amp; Phase 2 Surfaces</span>
+      <span>Slide 6 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: VISUAL PIPELINE BUILDER & 8 PHASES -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">06 · Visual Pipeline Builder &amp; 8 Logical Phases</span>
+      <span class="slide-meta">React Flow DAG · Monaco YAML · actionlint 1.7.12</span>
+    </div>
+    <div class="content">
+      <h2>Declarative DAG Authoring &amp; Native GitHub Export</h2>
+      <div class="grid-2-right">
+        <div class="shot-box">
+          <img src="../screenshots/github-byo/pipeline-go-122-builder.png" alt="Go 1.22 Pipeline Builder" style="max-height: 3.3in;" />
+          <div class="shot-caption">Step 3: Interactive React Flow DAG + Stage Inspector + Launch</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>8 Standardized Logical Phases</h3>
+            <ul>
+              <li><strong>1. Initialization:</strong> Mandatory pinned commit checkout &amp; dependencies</li>
+              <li><strong>2. Build &amp; 3. Test:</strong> Auto-selected runtime build &amp; test runners (e.g., <code>golang:1.22</code>)</li>
+              <li><strong>4. Source Security:</strong> Parallel <code>Gitleaks</code>, <code>Semgrep</code>, <code>Bandit</code>, <code>Gosec</code>, <code>Trivy</code>, <code>Grype</code></li>
+              <li><strong>5. Container &amp; 6. Dynamic Security:</strong> <code>Hadolint</code>, Image scans, <code>OWASP ZAP</code></li>
+              <li><strong>7. Packaging &amp; 8. Deploy:</strong> <code>Syft</code> CycloneDX/SPDX SBOM &amp; OIDC gated deploy</li>
+            </ul>
+          </div>
+          <div class="card green-left">
+            <h3>Direct Push vs. Pull Request Synchronization</h3>
+            <ul>
+              <li><strong>Review YAML:</strong> Live Monaco tab checked statically by <code>actionlint 1.7.12</code>.</li>
+              <li><strong>Direct Push &amp; Run:</strong> Commits <code>.github/workflows/devsecops.yml</code> with <code>[skip ci]</code> + triggers <code>workflow_dispatch</code> (zero duplicate runs!).</li>
+              <li><strong>Pull Request:</strong> Opens branch PR when team workflow review is required.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Phase 3 &amp; Native GitHub Actions Compilation</span>
+      <span>Slide 7 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: EXECUTION MONITORING & TERMINAL CONTROL PLANE -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">07 · Live Execution Tracking &amp; Terminal Control Plane</span>
+      <span class="slide-meta">SSE Streams · Job Log Backfill · ./devsecops-cli &amp; Web /terminal</span>
+    </div>
+    <div class="content">
+      <h2>Unified Telemetry Across Browser Dashboard &amp; CLI</h2>
+      <div class="grid-2-wide">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>Redesigned Execution Tracking Interface</h3>
+            <ul>
+              <li>Real-time stage progress counts &amp; animated React Flow run DAG.</li>
+              <li><strong>Stage Failure Analysis &amp; Action Report:</strong> Displays failing GitHub step names, triggers one-click <strong>Stage-Fix AI Agent</strong> &amp; <strong>Launch Remediation</strong> directly from the error card.</li>
+              <li>Automatic GitHub Actions console log backfill (<code>backfill_missing_logs</code>) ensures failed steps always show logs cleanly.</li>
+            </ul>
+          </div>
+          <div class="card green-left">
+            <h3>Full Terminal Control Plane (CLI/TUI &amp; Web Terminal)</h3>
+            <ul>
+              <li>Host launcher for macOS/Linux (<code>./devsecops-cli</code>) and Windows (<code>.\devsecops-cli.ps1</code>) plus browser <code>/workspaces/:id/terminal</code>.</li>
+              <li>Manage entire platform from terminal: <code>status</code>, <code>onboard</code>, <code>sync</code>, <code>run</code>, <code>logs</code>, <code>security</code>, <code>ai analyze</code>, <code>remediate</code>, <code>approve</code>, <code>apply</code>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="shot-box">
+          <img src="../screenshots/phase3/execution-logs-desktop.png" alt="Execution Logs" style="max-height: 3.5in;" />
+          <div class="shot-caption">Filterable Stage Logs, Progress Bar &amp; Execution Telemetry</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Real-Time Monitoring &amp; Terminal Operations</span>
+      <span>Slide 8 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: SECURITY CENTER & 10 SCANNERS -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">08 · Unified Security Center &amp; 10 Containerized Scanners</span>
+      <span class="slide-meta">SAST · Secrets · SCA · Containers · SBOM · Passive DAST · Coverage Gates</span>
+    </div>
+    <div class="content">
+      <h2>Normalized Findings Without Blind Spots or Secret Leaks</h2>
+      <div class="grid-2-right">
+        <div class="two-shots" style="grid-template-columns: 1fr;">
+          <div class="shot-box">
+            <img src="../screenshots/phase4/security-center.png" alt="Security Center" style="max-height: 2.3in;" />
+            <div class="shot-caption">Unified Multi-Scanner Security Center &amp; Policy Gates</div>
+          </div>
+          <div class="shot-box">
+            <img src="../screenshots/phase4/secret-finding-redacted.png" alt="Secret Finding Redacted" style="max-height: 1.5in;" />
+            <div class="shot-caption">Gitleaks Match With Mandatory Redacted Summaries</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>10 Containerized OSS Scanners + Optional Snyk</h3>
+            <table>
+              <thead>
+                <tr><th>Domain</th><th>Tools &amp; Pinned Versions</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>SAST</strong></td><td><code>Semgrep 1.145.0</code> · <code>Bandit 1.9.2</code> · <code>Gosec 2.22.11</code></td></tr>
+                <tr><td><strong>Secrets</strong></td><td><code>Gitleaks 8.24.3</code> (<code>--redact=100 --ignore-gitleaks-allow</code>)</td></tr>
+                <tr><td><strong>SCA / Container</strong></td><td><code>Trivy 0.67.2</code> · <code>Grype 0.121.3</code> · <code>Hadolint v2.14.0</code> · <code>Snyk</code> (opt.)</td></tr>
+                <tr><td><strong>SBOM &amp; DAST</strong></td><td><code>Syft v1.54.1</code> (CycloneDX/SPDX) · <code>OWASP ZAP 2.16.1</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card amber-left">
+            <h3>Strict Integrity &amp; Non-Bypass Controls</h3>
+            <ul>
+              <li>Disables inline ignores (<code>--ignore-nosec</code>, <code>--disable-nosem</code>); exceptions require time-bounded human review.</li>
+              <li>Tracks SHA-256 <code>image_digest</code> &amp; <code>subject_digest</code> provenance; missing scanner coverage blocks false-green sign-offs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Phase 4 Security Normalization &amp; Provenance</span>
+      <span>Slide 9 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: MULTI-AGENT AI & MCP -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">09 · Multi-Agent AI &amp; Model Context Protocol (MCP)</span>
+      <span class="slide-meta">8 Investigation Agents · 17 Read-Only MCP Tools · Level 2 Autonomy</span>
+    </div>
+    <div class="content">
+      <h2>Evidence-Grounded Multi-Agent Investigation</h2>
+      <div class="grid-2-wide">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>8 Specialized Investigation Agents (Async <code>ai_tasks</code> Queue)</h3>
+            <table style="font-size: 9pt;">
+              <thead><tr><th>Agent</th><th>Focus &amp; Sample Granted MCP Tools</th></tr></thead>
+              <tbody>
+                <tr><td><code>planner</code></td><td>Triage coordination (<code>project_metadata</code>, <code>policy_evaluation</code>, <code>search_memory</code>)</td></tr>
+                <tr><td><code>code</code> &amp; <code>build</code></td><td>Build/bundler/source errors (<code>pipeline_logs</code>, <code>build_results</code>, <code>pinned_repository_file</code>)</td></tr>
+                <tr><td><code>test</code></td><td>Assertion failures &amp; regressions (<code>test_reports</code>, <code>compare_executions</code>)</td></tr>
+                <tr><td><code>security</code></td><td>CVEs, CWEs &amp; SBOMs (<code>security_findings</code>, <code>scanner_reports</code>, <code>sbom_components</code>)</td></tr>
+                <tr><td><code>release</code> &amp; <code>deployment</code></td><td>Gate blockers &amp; health probes (<code>release_readiness</code>, <code>deployment_evidence</code>)</td></tr>
+                <tr><td><code>incident-response</code></td><td>Timeline &amp; cross-run spikes (<code>execution_events</code>, <code>search_memory</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card green-left">
+            <h3>MCP Streamable HTTP Server (<code>/ai/mcp</code>)</h3>
+            <ul>
+              <li>17 registered read-only tools (<code>readOnlyHint: True</code>) capped at <code>3s</code> SQL timeout &amp; <code>20</code> rows, automatically scrubbed via <code>redact()</code>.</li>
+              <li><code>source_exists()</code> validates every cited observation ID against real PostgreSQL rows, separating verified facts from hypotheses.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="shot-box">
+          <img src="../screenshots/phase5/investigation-orchestration.png" alt="AI Investigation Graph" style="max-height: 3.5in;" />
+          <div class="shot-caption">Multi-Agent Investigation Flow, Citations &amp; Hypotheses</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Phase 5 Multi-Agent Diagnostics</span>
+      <span>Slide 10 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: BYO AI PROVIDERS & PGVECTOR RAG -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">10 · Bring Your Own AI (BYO AI) &amp; Hybrid pgvector RAG</span>
+      <span class="slide-meta">10 Model Adapters · Per-Agent Routing · 14 Scoped Memory Collections</span>
+    </div>
+    <div class="content">
+      <h2>Flexible Model Routing &amp; Persistent Engineering Memory</h2>
+      <div class="grid-2-right">
+        <div class="shot-box">
+          <img src="../screenshots/github-byo/ai-providers.png" alt="AI Providers Catalog" style="max-height: 3.3in;" />
+          <div class="shot-caption">BYO AI Provider Catalog, Health Probe &amp; Agent Routing</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card accent-left">
+            <h3>Enterprise BYO AI Gateway (<code>ai-gateway</code>)</h3>
+            <ul>
+              <li>Supports <strong>OpenRouter, OpenAI, Gemini, Anthropic, DeepSeek, Groq, Azure OpenAI, Ollama, LM Studio, &amp; SSRF-checked Compatible</strong> endpoints.</li>
+              <li>Per-agent overrides &amp; automatic fallback on transient rate limits (<code>429/502</code>).</li>
+              <li>Requires explicit <strong>workspace + per-project sharing opt-in</strong> before bounded redacted excerpts leave on-premise networks.</li>
+            </ul>
+          </div>
+          <div class="card green-left">
+            <h3>Hybrid Lexical + Semantic RAG (<code>ai_documents</code>)</h3>
+            <ul>
+              <li>Combines PostgreSQL <code>ts_rank_cd</code> keyword score with <code>pgvector 0.8.2</code> cosine similarity inside tenant RLS transactions.</li>
+              <li><strong>14 collections</strong> (<code>1050</code>-char chunks, configurable retention <code>1..90d</code>), including 6 <code>verified_*</code> collections populated <strong>only</strong> after fixes pass re-verification!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — BYO Model Gateway &amp; Knowledge Loop</span>
+      <span>Slide 11 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: REMEDIATION, APPROVALS & VERIFICATION -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">11 · Governed Remediation &amp; Independent Verification</span>
+      <span class="slide-meta">Unified Diffs · SHA-256 Approval Binding · Isolated PR &amp; Coverage Check</span>
+    </div>
+    <div class="content">
+      <h2>Safe Patch Synthesis That Proves Fixes Work</h2>
+      <div class="grid-2-wide">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card amber-left">
+            <h3>1. Deterministic Patch &amp; Isolated Write</h3>
+            <ul>
+              <li>Generates exact line-replacement diffs checked against pinned Git trees (<code>remediation-writer</code> / GitHub contents).</li>
+              <li>Applies strictly to isolated branch <code>remediation-&lt;id&gt;</code> with <code>[skip ci]</code> + opens Pull Request; <code>main</code> stays untouched.</li>
+            </ul>
+          </div>
+          <div class="card accent-left">
+            <h3>2. Cryptographic Approval Center</h3>
+            <ul>
+              <li>Signs immutable SHA-256 <code>approval_binding</code> over diff, base SHA, config, pipeline, and policy revisions + expiration.</li>
+              <li>Enforces four-eyes separation on teams; cleanly allows sole-manager approval on single-manager workspaces.</li>
+            </ul>
+          </div>
+          <div class="card green-left">
+            <h3>3. Independent Rerun Verification</h3>
+            <ul>
+              <li>Triggers commit-pinned verification pipeline; verifies unchanged tests pass and comparable scanner coverage remains intact.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="two-shots" style="grid-template-columns: 1fr;">
+          <div class="shot-box">
+            <img src="../screenshots/phase6/monaco-diff.png" alt="Monaco Remediation Diff" style="max-height: 1.95in;" />
+            <div class="shot-caption">Read-Only Monaco Before/After Unified Diff</div>
+          </div>
+          <div class="shot-box">
+            <img src="../screenshots/phase6/approval-center.png" alt="Approval Center" style="max-height: 1.95in;" />
+            <div class="shot-caption">Approval Center Governance &amp; Audit Decision Flow</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Phase 6 Closed-Loop Remediation</span>
+      <span>Slide 12 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: SECURITY & TENANT ISOLATION -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">12 · Defense-in-Depth Security &amp; Multi-Tenancy</span>
+      <span class="slide-meta">PostgreSQL Forced RLS · Vault AAD · SSRF &amp; Archive Protections</span>
+    </div>
+    <div class="content">
+      <h2>Security Architecture Built for Multi-Tenant Teams</h2>
+      <div class="grid-4">
+        <div class="card stat-card"><div class="stat-num">67</div><div class="stat-label">PostgreSQL Tables (15 Migrations)</div></div>
+        <div class="card stat-card"><div class="stat-num">4</div><div class="stat-label">Tenant Isolation Layers</div></div>
+        <div class="card stat-card"><div class="stat-num">0</div><div class="stat-label">Plaintext Secrets Stored in DB</div></div>
+        <div class="card stat-card"><div class="stat-num">35s</div><div class="stat-label">Max Secret Execution Lease</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card accent-left">
+          <h3>Tenant &amp; Identity Protections</h3>
+          <ul>
+            <li><strong>Passwords &amp; Sessions:</strong> <code>Argon2id</code> hashing, SHA-256 opaque cookie digests, CSRF validation, Redis sliding-window login throttling.</li>
+            <li><strong>SQL Engine Enforcement:</strong> Non-owner DB role <code>app_runtime</code> connects under PostgreSQL <code>FORCE ROW LEVEL SECURITY</code> bound via <code>SET LOCAL app.organization_id</code>.</li>
+            <li><strong>Vault Purpose Binding:</strong> AES-256-GCM AAD ties every secret to <code>(purpose, organization_id, subject_id)</code>; GitHub vars re-sealed via PyNaCl SealedBox.</li>
+          </ul>
+        </div>
+        <div class="card red-left">
+          <h3>Attack Surface Mitigations</h3>
+          <ul>
+            <li><strong>SSRF Defense:</strong> Validates LLM endpoints &amp; blocks loopback/IMDS metadata IPs (<code>168.63.129.16</code>, <code>100.100.100.200</code>).</li>
+            <li><strong>Archive Bombs &amp; Zip-Slip:</strong> Bounded in-memory tarballs (<code>24/96 MiB</code>), strict filename regex, path-traversal checks on artifact ZIPs.</li>
+            <li><strong>Strict Edge CSP &amp; Webhooks:</strong> Self-hosted Geist/JetBrains fonts (<code>font-src 'self'</code>), HMAC-SHA256 &amp; delivery replay dedup.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Security Model &amp; Compliance Governance</span>
+      <span>Slide 13 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: AWS DEPLOYMENT, CI/CD & PROJECT STATUS -->
+  <section class="slide">
+    <div class="topbar">
+      <span class="kicker">13 · AWS EC2 Deployment, CI/CD &amp; Implementation Status</span>
+      <span class="slide-meta">.github/workflows/deploy-ec2.yml · Honest Feature Classification</span>
+    </div>
+    <div class="content">
+      <h2>Production Hosting, Automation &amp; Honest Maturity Matrix</h2>
+      <div class="grid-2">
+        <div class="card accent-left">
+          <h3>AWS EC2 &amp; Automated CI/CD (<code>deploy-ec2.yml</code>)</h3>
+          <ul>
+            <li><strong>Live EC2 URL:</strong> <code>https://3.108.172.154:8443/</code> (Ubuntu 24.04, <code>t3.medium</code> + 2 GB swap / <code>t3.large</code> recommended).</li>
+            <li><strong>Every Push to <code>main</code>:</strong> Runs Web gates (<code>npm ci</code>, <code>eslint</code>, <code>vitest</code>, <code>tsc</code>, <code>vite build</code>) + Python gates (<code>compileall</code>, <code>ruff check</code>).</li>
+            <li><strong>Zero-Drift Deploy:</strong> SSHes to EC2, runs <code>git pull</code>, <code>docker compose up -d --build --wait</code>, and checks <code>/api/v1/health/ready</code>.</li>
+            <li><strong>Test Coverage in Repo:</strong> <code>57</code> backend <code>pytest</code> functions (real Postgres), <code>4</code> Vitest UI unit tests, <code>13</code> Playwright E2E tests.</li>
+          </ul>
+        </div>
+        <div class="card green-left">
+          <h3>Transparent Implementation Status</h3>
+          <table>
+            <thead><tr><th>Subsystem</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Phases 1–6 Core Platform, GitHub BYO Actions, 10 Scanners, 8 AI Agents, MCP &amp; RAG</td><td><span class="badge green">Implemented &amp; Verified</span></td></tr>
+              <tr><td>Terminal Control Plane (CLI &amp; Web <code>/terminal</code>), AWS EC2 CI/CD</td><td><span class="badge">Local / CI Verified</span></td></tr>
+              <tr><td>Phase 7 Delivery Cloud Deployers &amp; GitLab Live Runner Reconciliation</td><td><span class="badge amber">Partially Implemented</span></td></tr>
+              <tr><td>Kubernetes Helm Charts &amp; Formal OSS <code>LICENSE</code> File</td><td><span class="badge slate">Planned</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>DevSecOps Project — Operations &amp; Delivery Governance</span>
+      <span>Slide 14 / 15</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: DEMO SCRIPT & TAKEAWAYS -->
+  <section class="slide dark">
+    <div class="topbar">
+      <span class="kicker">14 · Live Presentation Demo Script &amp; Summary</span>
+      <span class="slide-meta">Ready for Live Walkthrough · Q&amp;A Preparation</span>
+    </div>
+    <div class="content">
+      <h2>5-Minute Team Live Demo Flow (<code>GoTask-API</code>)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Recommended Live Demo Sequence</h3>
+          <ol style="padding-left: 18px; font-size: 10.2pt; line-height: 1.5; color: #E2E8F0;">
+            <li><strong>Sign In &amp; Workspace Setup:</strong> Show live AWS instance (<code>https://3.108.172.154:8443/</code>) with GitHub + OpenRouter connected.</li>
+            <li><strong>Auto-Detect Go Repo:</strong> Import <code>Saurav-Shandilya/GoTask-API</code> &rarr; Detector v2 infers Go 1.22, Dockerfile &amp; commands.</li>
+            <li><strong>Visual DAG &amp; Launch:</strong> Inspect 8-phase React Flow + <code>actionlint</code> YAML tab &rarr; click <strong>Direct Push &amp; Run</strong>.</li>
+            <li><strong>Track &amp; AI Triage:</strong> Watch stage progress &amp; job logs; on failure, click <strong>Launch Agent</strong> &rarr; show cited MCP observations.</li>
+            <li><strong>Governed Fix &amp; Terminal:</strong> Click <strong>Launch Remediation</strong> &rarr; Monaco diff &rarr; Approval Center &rarr; PR + switch to <strong>Web Terminal</strong> (<code>status</code>).</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Key Takeaways for Evaluators</h3>
+          <ul>
+            <li><strong>Never Replaces GitHub Actions:</strong> Adds visual synthesis, unified 10-scanner normalization, and closed-loop governance on top.</li>
+            <li><strong>Strict Zero-Trust Engineering:</strong> Dedicated Vault, isolated egress networks, forced PostgreSQL RLS, and read-only MCP evidence tools.</li>
+            <li><strong>Accountable AI Remediation:</strong> Every claim links to persisted evidence; every fix requires SHA-256 human approval and fresh CI re-verification.</li>
+            <li><strong>Complete Docs &amp; Diagrams:</strong> Full handbook, 30 Mermaid diagrams, and API/DB specs available under <code>docs/</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>github.com/Saurav-Shandilya/DevSecOps-Project · Documentation Hub: docs/README.md</span>
+      <span>Slide 15 / 15</span>
+    </div>
+  </section>
+
+</body>
+</html>
