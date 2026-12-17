@@ -129,76 +129,76 @@ export function WebTerminalPage() {
     setBusy(false)
   }
 
-  function requireProjectId(): string {
-    const id = activeProjectId || projectsQuery.data?.[0]?.id || ''
-    if (!id) throw new Error('No project found in this workspace. Create or import a project first.')
-    return id
-  }
-
-  async function ensureSharing(pid: string) {
-    if (!manager(workspace.role)) return
-    await request(aiPath(workspace.id, pid) + '/sharing', {
-      method: 'PUT',
-      csrf: user.csrf_token,
-      body: { allow_external: true },
-    })
-  }
-
-  async function printRunSnapshot(pid: string, runId: string, replaceWatchFrame = false) {
-    const pp = projectPath(workspace.id, pid)
-    const [run, results, security] = await Promise.all([
-      request<Run>(`${pp}/executions/${runId}`),
-      request<Results>(`${pp}/executions/${runId}/results`),
-      request<{ items: { scanner: string; counts: Record<string, number> }[] }>(`${pp}/executions/${runId}/security`),
-    ])
-
-    const specs = new Map((run.graph?.stages ?? []).map(s => [s.id, s]))
-    const stages = [...(run.stages ?? [])].sort((a, b) => (specs.get(a.key)?.phase ?? 99) - (specs.get(b.key)?.phase ?? 99))
-    const resolved = stages.map(st => ({ st, spec: specs.get(st.key), info: resolveStageState(st, run) }))
-    const executable = resolved.filter(r => r.spec?.adapter !== 'unavailable')
-    const finished = executable.filter(r => terminalRunStates.has(r.info.status))
-    const findingsByScanner = new Map<string, number>()
-    for (const item of security.items ?? []) {
-      findingsByScanner.set(item.scanner, Object.values(item.counts ?? {}).reduce((a, b) => a + b, 0))
-    }
-
-    if (replaceWatchFrame) {
-      append('────────────────────────────────────────────────────────────────────────────', 'dim')
-    }
-    const tone: LineTone = run.status === 'succeeded' ? 'ok'
-      : ['failed', 'timed_out', 'blocked'].includes(run.status) ? 'err' : 'accent'
-    append(`EXECUTION ${run.id.slice(0, 12)} [${run.status.toUpperCase()}]  ${run.source.repository}@${run.source.branch} (${run.source.environment})`, tone)
-    if (run.github?.url) append(`GitHub: ${run.github.url}`, 'dim')
-    if (run.failure) append(`Failure: ${run.failure}`, 'err')
-    append(`Progress: ${progressAscii(finished.length, executable.length)}`, 'accent')
-
-    let currentPhase = -1
-    for (const { st, spec, info } of resolved) {
-      const phase = spec?.phase ?? 99
-      if (phase !== currentPhase) {
-        currentPhase = phase
-        append(`  Phase ${phase}`, 'accent')
-      }
-      const deps = spec?.dependencies?.length ? ` <- [${spec.dependencies.join(', ')}]` : ''
-      const fCount = spec?.scanner ? (findingsByScanner.get(spec.scanner) ?? 0) : 0
-      const extras = [
-        fCount > 0 ? `${fCount} finding(s)` : '',
-        info.failedSteps.length ? `failed step: ${info.failedSteps.join(', ')}` : '',
-        st.failure ? st.failure : '',
-      ].filter(Boolean).join(' · ')
-      const rowTone: LineTone = info.status === 'succeeded' ? 'ok'
-        : ['failed', 'timed_out', 'blocked'].includes(info.status) ? 'err'
-        : ['running', 'preparing', 'queued'].includes(info.status) ? 'accent' : 'dim'
-      const name = (spec?.name ?? st.key).padEnd(24)
-      append(`    +-> ${name} [${info.status.toUpperCase().padEnd(9)}] ${info.steps.padEnd(11)}${deps}${extras ? ' | ' + extras : ''}`, rowTone)
-    }
-    if (results.tests.length || results.artifacts.length) {
-      append(`  Tests: ${results.tests.length} report(s) · Artifacts: ${results.artifacts.length}`, 'dim')
-    }
-    return run
-  }
-
   const runCommand = useCallback(async (rawInput: string) => {
+    function requireProjectId(): string {
+      const id = activeProjectId || projectsQuery.data?.[0]?.id || ''
+      if (!id) throw new Error('No project found in this workspace. Create or import a project first.')
+      return id
+    }
+
+    async function ensureSharing(pid: string) {
+      if (!manager(workspace.role)) return
+      await request(aiPath(workspace.id, pid) + '/sharing', {
+        method: 'PUT',
+        csrf: user.csrf_token,
+        body: { allow_external: true },
+      })
+    }
+
+    async function printRunSnapshot(pid: string, runId: string, replaceWatchFrame = false) {
+      const pp = projectPath(workspace.id, pid)
+      const [run, results, security] = await Promise.all([
+        request<Run>(`${pp}/executions/${runId}`),
+        request<Results>(`${pp}/executions/${runId}/results`),
+        request<{ items: { scanner: string; counts: Record<string, number> }[] }>(`${pp}/executions/${runId}/security`),
+      ])
+
+      const specs = new Map((run.graph?.stages ?? []).map(s => [s.id, s]))
+      const stages = [...(run.stages ?? [])].sort((a, b) => (specs.get(a.key)?.phase ?? 99) - (specs.get(b.key)?.phase ?? 99))
+      const resolved = stages.map(st => ({ st, spec: specs.get(st.key), info: resolveStageState(st, run) }))
+      const executable = resolved.filter(r => r.spec?.adapter !== 'unavailable')
+      const finished = executable.filter(r => terminalRunStates.has(r.info.status))
+      const findingsByScanner = new Map<string, number>()
+      for (const item of security.items ?? []) {
+        findingsByScanner.set(item.scanner, Object.values(item.counts ?? {}).reduce((a, b) => a + b, 0))
+      }
+
+      if (replaceWatchFrame) {
+        append('────────────────────────────────────────────────────────────────────────────', 'dim')
+      }
+      const tone: LineTone = run.status === 'succeeded' ? 'ok'
+        : ['failed', 'timed_out', 'blocked'].includes(run.status) ? 'err' : 'accent'
+      append(`EXECUTION ${run.id.slice(0, 12)} [${run.status.toUpperCase()}]  ${run.source.repository}@${run.source.branch} (${run.source.environment})`, tone)
+      if (run.github?.url) append(`GitHub: ${run.github.url}`, 'dim')
+      if (run.failure) append(`Failure: ${run.failure}`, 'err')
+      append(`Progress: ${progressAscii(finished.length, executable.length)}`, 'accent')
+
+      let currentPhase = -1
+      for (const { st, spec, info } of resolved) {
+        const phase = spec?.phase ?? 99
+        if (phase !== currentPhase) {
+          currentPhase = phase
+          append(`  Phase ${phase}`, 'accent')
+        }
+        const deps = spec?.dependencies?.length ? ` <- [${spec.dependencies.join(', ')}]` : ''
+        const fCount = spec?.scanner ? (findingsByScanner.get(spec.scanner) ?? 0) : 0
+        const extras = [
+          fCount > 0 ? `${fCount} finding(s)` : '',
+          info.failedSteps.length ? `failed step: ${info.failedSteps.join(', ')}` : '',
+          st.failure ? st.failure : '',
+        ].filter(Boolean).join(' · ')
+        const rowTone: LineTone = info.status === 'succeeded' ? 'ok'
+          : ['failed', 'timed_out', 'blocked'].includes(info.status) ? 'err'
+          : ['running', 'preparing', 'queued'].includes(info.status) ? 'accent' : 'dim'
+        const name = (spec?.name ?? st.key).padEnd(24)
+        append(`    +-> ${name} [${info.status.toUpperCase().padEnd(9)}] ${info.steps.padEnd(11)}${deps}${extras ? ' | ' + extras : ''}`, rowTone)
+      }
+      if (results.tests.length || results.artifacts.length) {
+        append(`  Tests: ${results.tests.length} report(s) · Artifacts: ${results.artifacts.length}`, 'dim')
+      }
+      return run
+    }
+
     const trimmed = rawInput.trim()
     if (!trimmed) return
 

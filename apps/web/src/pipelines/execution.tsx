@@ -134,12 +134,14 @@ function LiveLog({ path, run, events, stream, stage, select }: {
   const [level, setLevel] = useState('')
   const [scroll, setScroll] = useState(true)
   const [expanded, setExpanded] = useState(false)
-  const [cursor, setCursor] = useState(0)
-  const [older, setOlder] = useState<LogItem[]>([])
-  useEffect(() => {
-    setCursor(0)
-    setOlder([])
-  }, [stage, level])
+  const filterKey = `${stage}|${level}`
+  const [logPage, setLogPage] = useState<{ key: string; cursor: number; older: LogItem[] }>({
+    key: filterKey,
+    cursor: 0,
+    older: [],
+  })
+  const cursor = logPage.key === filterKey ? logPage.cursor : 0
+  const older = logPage.key === filterKey ? logPage.older : []
   const history = useQuery({
     queryKey: ['execution-logs', path, stage, level, cursor],
     queryFn: () => {
@@ -184,7 +186,11 @@ function LiveLog({ path, run, events, stream, stage, select }: {
     <div className="pipeline-toolbar"><small className="muted">Stream {stream} · {lines.length} visible lines</small>
       {history.data?.next_cursor && <Button size="small" variant="outline" onClick={() => {
         if (!history.data?.next_cursor) return
-        setOlder([...older, ...history.data.items]); setCursor(history.data.next_cursor)
+        setLogPage({
+          key: filterKey,
+          cursor: history.data.next_cursor,
+          older: [...older, ...history.data.items],
+        })
       }}>Load next log page</Button>}</div>
   </div>
 }
