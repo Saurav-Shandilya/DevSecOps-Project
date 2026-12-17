@@ -32,7 +32,16 @@ from .github_models import GitHubExecution
 from .github_workflow import Runner
 from .github_workflow import lint as lint_github_workflow
 from .github_workflow import render as render_github_workflow
-from .graph import Contract, Graph, Policy, enforce_graph, generate, stage_catalog, topological, validate_graph
+from .graph import (
+    Contract,
+    Graph,
+    Policy,
+    enforce_graph,
+    generate,
+    stage_catalog,
+    topological,
+    validate_graph,
+)
 from .models import Artifact, Attempt, Event, ExecutionPolicy, Log, Result, Run, StageRun, Version
 from .service import (
     assert_concurrency,

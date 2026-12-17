@@ -20,7 +20,15 @@ from ..scanning.models import Finding, Observation, ScanReport
 from ..security import DB, Principal
 from ..workspaces import BUILDERS, MANAGERS, Scope, lock_workspace_role, require_role
 from .contracts import FindingRequest, Generate, PolicyInput, Review, ReviewerAssignment
-from .governance import apply, approval_binding, approvals_required, decide, fetch, self_approval_permitted, state
+from .governance import (
+    apply,
+    approval_binding,
+    approvals_required,
+    decide,
+    fetch,
+    self_approval_permitted,
+    state,
+)
 from .models import (
     Approval,
     Attempt,

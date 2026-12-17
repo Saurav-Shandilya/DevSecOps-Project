@@ -319,7 +319,6 @@ class TerminalControlPlane:
                     safe_print(paint("  No saved pipeline version. Generate & save one first.", C.YELLOW))
                     pause()
                     continue
-                ob = self.client.get(f"{pp}/onboarding")
                 configs = (self.client.get(f"{pp}/configuration-versions") or {}).get("items") or []
                 latest_cfg = configs[0] if configs else None
                 env_name = prompt("Environment (development/preview/testing/staging/production)", (latest_cfg or {}).get("environment", "testing"))

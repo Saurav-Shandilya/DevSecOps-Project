@@ -80,11 +80,11 @@ def scan_new_events():
                 ~exists(select(Investigation.id).where(Investigation.organization_id == org,
                                                        Investigation.request_key == event_key)),
             ).order_by(ExecutionEvent.created_at, ExecutionEvent.sequence).limit(30)).all()
-            for event, run in events:
-                routed = route_event(event)
+            for ev, run in events:
+                routed = route_event(ev)
                 if routed:
                     trigger, topic = routed
-                    items.append((run.project_id, run.id, f"event:{run.id}:{event.sequence}", trigger, topic))
+                    items.append((run.project_id, run.id, f"event:{run.id}:{ev.sequence}", trigger, topic))
             detection_key = "detection:" + Detection.id.cast(Investigation.request_key.type)
             detections = db.scalars(select(Detection).where(
                 Detection.organization_id == org, Detection.created_at >= floor,
