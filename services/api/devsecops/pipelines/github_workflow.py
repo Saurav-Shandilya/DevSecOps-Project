@@ -4,6 +4,7 @@ import os
 import shlex
 import shutil
 import subprocess
+from collections import defaultdict
 from typing import Literal
 
 import yaml
@@ -236,9 +237,13 @@ def render(
     if not branch or len(branch) > 250 or any(c in branch for c in "\r\n*?[]!+${}") or branch.startswith("-"):
         raise Problem(422, "workflow_branch_unsupported", "Use a literal branch without GitHub filter syntax.")
     specs = {stage.id: stage for stage in graph.stages}
+    topo_order = topological(graph)
+    topo_index = {key: idx for idx, key in enumerate(topo_order)}
+    ordered_keys = sorted(topo_order, key=lambda key: (specs[key].phase, topo_index[key]))
     jobs, unavailable = {}, {}
+    jobs_by_phase: dict[int, list[str]] = defaultdict(list)
     kinds = variable_kinds or {}
-    for key in topological(graph):
+    for key in ordered_keys:
         stage = specs[key]
         if any("${{" in item or redact(item) != item for item in (
             stage.name, stage.root, stage.output, stage.runtime_image, *stage.commands,
@@ -310,6 +315,12 @@ def render(
         needs = [dependency for dependency in stage.dependencies if dependency in jobs]
         if set(stage.dependencies) - set(needs):
             raise Problem(422, "github_dependency_unavailable", f"{stage.name} depends on an unavailable stage.")
+        # Enforce strict sequential phase gating so failures stop all downstream phases.
+        prev_phase = max((p for p in jobs_by_phase if p < stage.phase and jobs_by_phase[p]), default=None)
+        if prev_phase is not None:
+            for upstream_job in jobs_by_phase[prev_phase]:
+                if upstream_job not in needs:
+                    needs.append(upstream_job)
         if stage.adapter == "package":
             needs.extend(other for other in jobs if specs[other].adapter == "scan" and other not in needs)
         if needs:
@@ -318,6 +329,7 @@ def render(
             job["if"] = "${{ !cancelled() }}"
         job["steps"] = [checkout, *steps] if checkout else steps
         jobs[key] = job
+        jobs_by_phase[stage.phase].append(key)
     triggers = {"workflow_dispatch": {"inputs": {
         "request_id": {"description": "Platform execution identifier", "required": False, "type": "string"},
         "run_environment": {"description": "Platform CI environment", "type": "choice", "default": environment or "testing",

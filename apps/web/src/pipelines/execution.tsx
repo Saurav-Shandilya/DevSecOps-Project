@@ -166,8 +166,11 @@ function LiveLog({ path, run, events, stream, stage, select }: {
     <div className="pipeline-filters">
       <input aria-label="Search logs" placeholder="Search logs" value={search} onChange={event => setSearch(event.target.value)} />
       <select aria-label="Stage logs" value={stage} onChange={event => select(event.target.value)}>
-        <option value="">All stages</option>{run.stages?.map(item => <option key={item.id} value={item.id}>
-          {run.graph?.stages.find(spec => spec.id === item.key)?.name ?? item.key}</option>)}</select>
+        <option value="">All stages</option>{run.stages?.filter(item =>
+          run.graph?.stages.find(spec => spec.id === item.key)?.adapter !== 'unavailable').map(item =>
+          <option key={item.id} value={item.id}>
+            {run.graph?.stages.find(spec => spec.id === item.key)?.name ?? item.key}
+          </option>)}</select>
       <select aria-label="Log level" value={level} onChange={event => setLevel(event.target.value)}>
         <option value="">All levels</option><option value="info">Info</option><option value="error">Error</option></select>
       <Button size="small" variant="outline" onClick={() => setScroll(!scroll)}>{scroll ? 'Pause scrolling' : 'Resume scrolling'}</Button>
@@ -637,22 +640,31 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
   if (query.error) return <Failure error={query.error} retry={() => void query.refetch()} />
   if (!run) return <Skeleton />
 
-  const selected = resolvedStages.find(item => item.id === stage) ?? resolvedStages[0]
-  const selectedSpec = selected?.spec
-  const selectedMetrics = selected ? metricsByStage[selected.id] : undefined
-  const selectedJob = selected?.job
   const ended = terminal.has(run.status)
   const actions = builder(workspace.role) && !project.data?.archived_at
   const latestInv = investigations.data?.items[0]
   const activeInvestigationId = launchedInvId || latestInv?.id || ''
   const caps = run.capabilities
 
-  const executableStages = resolvedStages.filter(s => s.spec?.adapter !== 'unavailable')
+  const executableStages = resolvedStages.filter((s, index, arr) =>
+    s.spec?.adapter !== 'unavailable' && arr.findIndex(other => other.key === s.key) === index,
+  )
+  const executableIds = new Set(executableStages.map(s => s.key))
+  const executableGraph = run.graph ? {
+    stages: run.graph.stages
+      .filter(s => s.adapter !== 'unavailable' && executableIds.has(s.id))
+      .map(s => ({ ...s, dependencies: s.dependencies.filter(dep => executableIds.has(dep)) })),
+  } : undefined
+  const activeSelected = executableStages.find(item => item.id === stage) ?? executableStages[0]
+  const activeSelectedSpec = activeSelected?.spec
+  const activeSelectedMetrics = activeSelected ? metricsByStage[activeSelected.id] : undefined
+  const activeSelectedJob = activeSelected?.job
   const finishedStages = executableStages.filter(s => terminal.has(s.status))
   const failedStages = executableStages
     .filter(s => s.status === 'failed' || s.status === 'timed_out' || s.status === 'blocked')
     .map(s => ({ stage: s, name: s.spec?.name ?? s.key, failedSteps: s.failedSteps }))
   const passedCount = executableStages.filter(s => s.status === 'succeeded').length
+  const skippedCount = executableStages.filter(s => s.status === 'skipped' || s.status === 'canceled').length
   const runningCount = executableStages.filter(s => s.status === 'running' || s.status === 'preparing' || s.status === 'queued').length
   const progressPercent = executableStages.length ? Math.round((finishedStages.length / executableStages.length) * 100) : 0
 
@@ -701,7 +713,7 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
           <div>
             <h2>Stage-by-Stage Progress · {progressPercent}%</h2>
             <small className="muted">
-              {finishedStages.length} of {executableStages.length} stages completed · {passedCount} passed · {failedStages.length} failed · {runningCount} active
+              {finishedStages.length} of {executableStages.length} stages completed · {passedCount} passed · {failedStages.length} failed{skippedCount > 0 ? ` · ${skippedCount} skipped` : ''} · {runningCount} active
               {run.github?.url ? <> · <a className="section-link" href={run.github.url} target="_blank" rel="noreferrer">GitHub Run #{run.github.run_id} (Attempt {run.github.attempt ?? 1})</a></> : ''}
             </small>
           </div>
@@ -721,14 +733,14 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
         </div>
 
         <div className="stage-tracker">
-          {resolvedStages.map(item => {
+          {executableStages.map(item => {
             const name = item.spec?.name ?? item.key
             const isFailed = item.status === 'failed' || item.status === 'timed_out' || item.status === 'blocked'
             const stepPct = item.totalSteps > 0 ? Math.round((item.completedSteps / item.totalSteps) * 100) : (
               terminal.has(item.status) ? 100 : item.status === 'running' ? 50 : 0
             )
             return (
-              <div key={item.id} className="stage-tracker-card" data-status={item.status} data-selected={selected?.id === item.id}
+              <div key={item.id} className="stage-tracker-card" data-status={item.status} data-selected={activeSelected?.id === item.id}
                 role="button" tabIndex={0} onClick={() => setStage(item.id)}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setStage(item.id) } }}>
                 <div className="stage-tracker-top">
@@ -736,7 +748,7 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
                     <strong>{name}</strong>
                     <small>Phase {item.spec?.phase ?? '—'} · {item.spec?.service ?? 'Workspace'}</small>
                   </div>
-                  <StatusPill status={item.status} unavailable={item.spec?.adapter === 'unavailable'} findings={metricsByStage[item.id]?.findings ?? 0} />
+                  <StatusPill status={item.status} findings={metricsByStage[item.id]?.findings ?? 0} />
                 </div>
 
                 <div className="node-progress" style={{ margin: 0 }}>
@@ -788,46 +800,46 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
       <section className="panel"><header className="panel-header"><div><h2>Execution graph</h2>
         <p>Live stage dependency graph (v{run.pipeline_version_id.slice(0, 8)}). Click any node to inspect steps, logs, or launch an agent.</p></div></header>
         <div className="execution-monitor-grid">
-          {run.graph && <PipelineFlow graph={run.graph} runs={resolvedStages} metricsByStage={metricsByStage}
-            opened={selected?.key} select={key => setStage(resolvedStages.find(item => item.key === key)?.id ?? '')} />}
-          {selected && selectedSpec && (
+          {executableGraph && <PipelineFlow graph={executableGraph} runs={executableStages} metricsByStage={metricsByStage}
+            opened={activeSelected?.key} select={key => setStage(executableStages.find(item => item.key === key)?.id ?? '')} />}
+          {activeSelected && activeSelectedSpec && (
             <aside className="panel-form pipeline-node-detail" aria-label="Selected stage execution details">
               <div className="pipeline-details-title">
-                <div><h3>{selectedSpec.name}</h3>
-                  <small className="muted">{selectedSpec.service} · Phase {selectedSpec.phase}</small></div>
-                <StatusPill status={selected.status} unavailable={selectedSpec.adapter === 'unavailable'} findings={selectedMetrics?.findings ?? 0} />
+                <div><h3>{activeSelectedSpec.name}</h3>
+                  <small className="muted">{activeSelectedSpec.service} · Phase {activeSelectedSpec.phase}</small></div>
+                <StatusPill status={activeSelected.status} findings={activeSelectedMetrics?.findings ?? 0} />
               </div>
               <dl className="property-list" style={{ marginBottom: 10 }}>
-                <div><dt>Duration</dt><dd>{elapsed(selected.started_at ?? selectedJob?.started_at ?? null, selected.completed_at ?? selectedJob?.completed_at ?? null)}</dd></div>
-                <div><dt>Progress</dt><dd>{selected.totalSteps > 0 ? `${selected.completedSteps}/${selected.totalSteps} steps` : `${selected.attempt_count} attempt(s)`}</dd></div>
-                <div><dt>Runner</dt><dd>{selectedJob?.runner_name ?? (run.github ? 'GitHub Actions' : 'Isolated worker')}</dd></div>
-                <div><dt>Dependencies</dt><dd>{selectedSpec.dependencies.join(', ') || 'None'}</dd></div>
+                <div><dt>Duration</dt><dd>{elapsed(activeSelected.started_at ?? activeSelectedJob?.started_at ?? null, activeSelected.completed_at ?? activeSelectedJob?.completed_at ?? null)}</dd></div>
+                <div><dt>Progress</dt><dd>{activeSelected.totalSteps > 0 ? `${activeSelected.completedSteps}/${activeSelected.totalSteps} steps` : `${activeSelected.attempt_count} attempt(s)`}</dd></div>
+                <div><dt>Runner</dt><dd>{activeSelectedJob?.runner_name ?? (run.github ? 'GitHub Actions' : 'Isolated worker')}</dd></div>
+                <div><dt>Dependencies</dt><dd>{activeSelectedSpec.dependencies.join(', ') || 'None'}</dd></div>
               </dl>
-              {selected.failure && <div className="error-block" style={{ marginBottom: 10 }}>{selected.failure}</div>}
-              {selectedJob && selectedJob.steps.length > 0 && (
-                <details style={{ marginBottom: 10 }} open><summary style={{ fontSize: 12, fontWeight: 600 }}>GitHub steps ({selectedJob.steps.length})</summary>
-                  <ul style={{ margin: '6px 0 0 16px', fontSize: 12 }}>{selectedJob.steps.map(st =>
+              {activeSelected.failure && <div className="error-block" style={{ marginBottom: 10 }}>{activeSelected.failure}</div>}
+              {activeSelectedJob && activeSelectedJob.steps.length > 0 && (
+                <details style={{ marginBottom: 10 }} open><summary style={{ fontSize: 12, fontWeight: 600 }}>GitHub steps ({activeSelectedJob.steps.length})</summary>
+                  <ul style={{ margin: '6px 0 0 16px', fontSize: 12 }}>{activeSelectedJob.steps.map(st =>
                     <li key={st.number}>{st.name} · <strong>{st.conclusion ?? st.status}</strong></li>)}</ul>
                 </details>
               )}
-              {selectedMetrics?.tests && (
+              {activeSelectedMetrics?.tests && (
                 <p className="muted" style={{ fontSize: 12, marginBottom: 6 }}>
-                  Tests: {selectedMetrics.tests.passed} passed, {selectedMetrics.tests.failed} failed, {selectedMetrics.tests.skipped} skipped
+                  Tests: {activeSelectedMetrics.tests.passed} passed, {activeSelectedMetrics.tests.failed} failed, {activeSelectedMetrics.tests.skipped} skipped
                 </p>
               )}
-              {(selectedMetrics?.findings ?? 0) > 0 && (
+              {(activeSelectedMetrics?.findings ?? 0) > 0 && (
                 <p className="pipeline-pending" style={{ marginBottom: 8 }}>
-                  <ShieldAlert size={13} /> {selectedMetrics?.findings} security finding(s) recorded
+                  <ShieldAlert size={13} /> {activeSelectedMetrics?.findings} security finding(s) recorded
                 </p>
               )}
               <div className="pipeline-filters" style={{ marginTop: 8 }}>
-                <Button size="small" variant="outline" onClick={() => { setStage(selected.id); setTab('Logs') }}><Terminal size={13} /> View logs</Button>
-                {selectedSpec.adapter === 'test' && <Button size="small" variant="outline" onClick={() => setTab('Test results')}>View test report</Button>}
-                {selectedSpec.adapter === 'scan' && <Button size="small" variant="outline" onClick={() => setTab('Security')}>View findings</Button>}
-                {(selectedMetrics?.artifacts ?? 0) > 0 && <Button size="small" variant="outline" onClick={() => setTab('Artifacts')}>View artifacts</Button>}
-                {(['failed', 'blocked', 'timed_out'].includes(selected.status) || selectedSpec.adapter === 'scan' || (selectedMetrics?.findings ?? 0) > 0) && (
+                <Button size="small" variant="outline" onClick={() => { setStage(activeSelected.id); setTab('Logs') }}><Terminal size={13} /> View logs</Button>
+                {activeSelectedSpec.adapter === 'test' && <Button size="small" variant="outline" onClick={() => setTab('Test results')}>View test report</Button>}
+                {activeSelectedSpec.adapter === 'scan' && <Button size="small" variant="outline" onClick={() => setTab('Security')}>View findings</Button>}
+                {(activeSelectedMetrics?.artifacts ?? 0) > 0 && <Button size="small" variant="outline" onClick={() => setTab('Artifacts')}>View artifacts</Button>}
+                {(['failed', 'blocked', 'timed_out'].includes(activeSelected.status) || activeSelectedSpec.adapter === 'scan' || (activeSelectedMetrics?.findings ?? 0) > 0) && (
                   <Button size="small" variant="outline" disabled={startInvestigation.isPending}
-                    onClick={() => handleLaunchAgent(selectedSpec.name, selected.failedSteps[0] ?? selected.failure ?? undefined)}>
+                    onClick={() => handleLaunchAgent(activeSelectedSpec.name, activeSelected.failedSteps[0] ?? activeSelected.failure ?? undefined)}>
                     <Sparkles size={13} /> {startInvestigation.isPending ? 'Launching…' : 'Launch Agent'}
                   </Button>
                 )}
@@ -845,10 +857,10 @@ function ExecutionDetail({ projectId, runId }: { projectId: string; runId: strin
           onClick={() => setTab(label)}>{label}</button>)}</nav>
         <div className="pipeline-tab-content" role="tabpanel" aria-label={tab}>
           {tab === 'Overview' && <div className="pipeline-stages-list">
-            {resolvedStages.map(item => {
-              return <button key={item.id} type="button" onClick={() => setStage(item.id)} aria-pressed={item.id === stage}>
+            {executableStages.map(item => {
+              return <button key={item.id} type="button" onClick={() => setStage(item.id)} aria-pressed={item.id === activeSelected?.id}>
                 <strong>{item.spec?.name ?? item.key}</strong><small>{item.spec?.service} · {item.totalSteps > 0 ? `${item.completedSteps}/${item.totalSteps} steps` : `${item.attempt_count} attempts`}</small>
-                <StatusPill status={item.status} unavailable={item.spec?.adapter === 'unavailable'} findings={metricsByStage[item.id]?.findings ?? 0} /></button>
+                <StatusPill status={item.status} findings={metricsByStage[item.id]?.findings ?? 0} /></button>
             })}
           </div>}
           {tab === 'Logs' && <LiveLog path={path} run={run} events={stream.events} stream={stream.stream} stage={stage} select={setStage} />}

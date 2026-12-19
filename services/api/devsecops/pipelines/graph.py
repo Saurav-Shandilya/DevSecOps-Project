@@ -510,7 +510,7 @@ def stage_catalog(detection: dict, build: dict, *, snyk_enabled: bool = False, h
               reason="" if has_dockerfile else "Requires a Dockerfile in the repository.",
               commands=["docker build -t app:${GITHUB_SHA} ."] if has_dockerfile else [],
               description="Build an immutable OCI container image and capture content digest."),
-        entry("scan-syft", "SBOM Generation (Syft)", "Release & Governance", 7, "scan", "scanner", scanner="syft",
+        entry("scan-syft", "SBOM Generation (Syft)", "Source Security", 4, "scan", "scanner", scanner="syft",
               description="Generate CycloneDX and SPDX Software Bill of Materials."),
         entry("policy-gate", "Security Policy Gate", "Release & Governance", 7, "package", "policy_gate",
               deps=["checkout"], tools=["Severity & Coverage Gate"],

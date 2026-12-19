@@ -283,6 +283,8 @@ def _ingest_job_logs(db, run, workflow, detail, row, attempt, job) -> str:
 
 
 def collect(db, run, workflow, detail, row, spec, attempt, job, artifacts):
+    if row.status in {"skipped", "canceled"} or job.get("conclusion") in {"skipped", "cancelled"}:
+        return {"logs": "skipped", "report": "skipped"}
     result = {}
     if spec.adapter != "unavailable":
         result["logs"] = _ingest_job_logs(db, run, workflow, detail, row, attempt, job)

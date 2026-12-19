@@ -36,7 +36,7 @@ def selections(evidence: dict, build: dict) -> list[tuple[str, int, str, str]]:
         found.extend([
             ("trivy", 4, ".", "Detected manifests and lockfiles support dependency inventory and vulnerability checks."),
             ("grype", 4, ".", "The source tree has dependency manifests for an additional advisory match."),
-            ("syft", 7, ".", "Generate a CycloneDX inventory from the detected project manifests."),
+            ("syft", 4, ".", "Generate a CycloneDX inventory from the detected project manifests."),
         ])
     for path in dockerfiles[:8]:
         found.append(("hadolint", 5, path, "Project detection found this Dockerfile."))

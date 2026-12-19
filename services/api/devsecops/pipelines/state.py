@@ -111,6 +111,12 @@ def advance(db: Session, run: Run, *, stage_rows: dict[str, StageRun] | None = N
             ) for item in scans):
                 set_stage(db, run, row, "blocked", "Mandatory scan coverage or severity policy blocked packaging.")
                 continue
+        prior_stages = [rows[item.id] for item in graph.stages if item.phase < spec.phase and specs[item.id].adapter != "unavailable"]
+        if any(item.status not in TERMINAL for item in prior_stages):
+            continue
+        if any(item.status in FAILED for item in prior_stages) and (spec.condition != "always" or spec.adapter in {"package", "deploy"} or policy.stop_on_failure):
+            set_stage(db, run, row, "blocked", "Stopped because a previous stage failed.")
+            continue
         if any(item.status not in TERMINAL for item in dependencies):
             continue
         if spec.condition == "on_success" and any(item.status != "succeeded" for item in dependencies):
